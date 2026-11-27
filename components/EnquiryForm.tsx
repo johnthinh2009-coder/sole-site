@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { type FormEvent, useCallback, useId, useRef, useState, useSyncExternalStore } from "react";
 import { bookingDays, formatTime, shortDate, slotGroups, toIsoDate } from "@/lib/booking";
 import {
   CATERING_PEOPLE,
@@ -17,10 +17,10 @@ import {
   plattersFor,
   validateEnquiry,
 } from "@/lib/functions";
-import { type ImageAsset, site } from "@/lib/content";
+import { site } from "@/lib/content";
 import { type SavedEnquiry, bookings } from "@/lib/store";
-import { IconClose, IconMinus, IconPlus } from "@/components/Icons";
-import { FunctionScene, PlatterScene } from "@/components/EnquiryScenes";
+import { IconMinus, IconPlus } from "@/components/Icons";
+import { CardHead, InkField, PickLine, PickerTray, SealedLetter, SelectLine, StepLine, noSubscription } from "@/components/Reservation";
 
 const HEAD: Record<EnquiryKind, [string, string, string]> = {
   function: ["Functions", site.book.function, "Birthdays, showers, long lunches. Tell us the plan; we’ll call you with a quote."],
@@ -28,18 +28,15 @@ const HEAD: Record<EnquiryKind, [string, string, string]> = {
 };
 
 type Picker = "date" | "time" | null;
-const noSubscription = () => () => {};
-/** the order the sentence reads in: the first problem in this order takes the focus */
+/** the order of the lines on the card: the first problem in this order takes the focus */
 const order: EnquiryField[] = ["occasion", "people", "date", "time", "package", "platters", "phone", "email", "notes"];
 
 /**
- * Function or catering: a quote request in the same fill-in-the-sentence
- * style as a table booking. Nothing is confirmed: ŚOLE calls back with a
- * quote. Stored in this browser only; listed under My bookings.
+ * Function or catering: a quote request on the reservation card. Nothing is
+ * confirmed: ŚOLE calls back with a quote. Stored in this browser only;
+ * listed under My bookings.
  */
-export type SceneAssets = { settings: ImageAsset[]; food: ImageAsset[]; garnish: ImageAsset[]; marble: ImageAsset; board: ImageAsset };
-
-export function EnquiryForm({ kind, scene: assets }: { kind: EnquiryKind; scene: SceneAssets }) {
+export function EnquiryForm({ kind }: { kind: EnquiryKind }) {
   const uid = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const hydrated = useSyncExternalStore(noSubscription, () => true, () => false);
@@ -67,18 +64,12 @@ export function EnquiryForm({ kind, scene: assets }: { kind: EnquiryKind; scene:
   // errors show (and update live) once a submit has been tried
   const errors: EnquiryErrors = submitted ? validateEnquiry(input(), isPast) : {};
 
-  useEffect(() => {
-    if (!picker) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setPicker(null);
-      formRef.current?.querySelector<HTMLElement>(`[data-field="${picker}"]`)?.focus();
-    };
-    document.addEventListener("keydown", onKey);
-    formRef.current?.querySelector<HTMLElement>(".bk-tray-panel button:not([disabled])")?.focus({ preventScroll: true });
-    return () => document.removeEventListener("keydown", onKey);
-  }, [picker]);
-
+  const closePicker = useCallback(() => {
+    setPicker((open) => {
+      if (open) formRef.current?.querySelector<HTMLElement>(`[data-field="${open}"]`)?.focus();
+      return null;
+    });
+  }, []);
   const step = (delta: number) => setPeople((n) => Math.max(range.min, Math.min(range.max, n + delta)));
   const setCount = (id: string, n: number) => setCounts((c) => ({ ...c, [id]: Math.max(0, Math.min(20, n)) }));
 
@@ -109,49 +100,29 @@ export function EnquiryForm({ kind, scene: assets }: { kind: EnquiryKind; scene:
 
   const pkg = packages.find((p) => p.id === packageId) ?? packages[0];
   const needed = plattersFor(people);
-  const describe = (field: EnquiryField) => (errors[field] ? `${uid}-${field}-error` : undefined);
-  const error = (field: EnquiryField) =>
-    errors[field] ? (
-      <p id={`${uid}-${field}-error`} className="bk-error" data-testid={`error-${field}`}>
-        {errors[field]}
-      </p>
-    ) : null;
-
   const platterTotal = Object.values(counts).reduce((a, b) => a + b, 0);
-  const scene =
-    kind === "function" ? (
-      <FunctionScene guests={people} settings={assets.settings} marble={assets.marble} />
-    ) : (
-      <PlatterScene platters={platterTotal} food={assets.food} garnish={assets.garnish} board={assets.board} marble={assets.marble} />
-    );
-  const head = (
-    <header className="bk-head">
-      <p className="caps caps--gold">{HEAD[kind][0]}</p>
-      <h1 className="page-title">{HEAD[kind][1]}</h1>
-      <p className="page-sub">{HEAD[kind][2]}</p>
-    </header>
-  );
 
   if (sent) {
     return (
-      <div className="bk-grid">
-        {head}
-        <div className="bk-scene">{scene}</div>
-        <div className="bk-form" role="status" data-testid="enquiry-sent">
-          <p className="bk-sentence bk-sentence--done">{site.book.quote}</p>
-          <p className="bk-received">
-            {sent.summary}, {shortDate(sent.date)} at {formatTime(sent.time)}. We&rsquo;ll call you on <span className="tabular-nums">{sent.phone}</span>.
-          </p>
-          <div className="bk-actions">
-            <button type="button" className="btn btn-ghost" onClick={() => setSent(null)} data-testid="enquiry-again">
-              Change details
-            </button>
-          </div>
-          <p className="note bk-demo">
-            Demo only: this request stayed in your browser and was not sent to the café. Reference {sent.reference}. It&rsquo;s listed under My bookings.
-          </p>
+      <SealedLetter
+        label={kind === "function" ? "Function enquiry" : "Catering enquiry"}
+        lines={[sent.summary, `${shortDate(sent.date)} · ${formatTime(sent.time)}`]}
+        flap={[sent.phone, sent.notes].filter(Boolean)}
+        message={site.book.quote}
+        testId="enquiry-sent"
+      >
+        <p className="rv-received">
+          {sent.summary}, {shortDate(sent.date)} at {formatTime(sent.time)}. We&rsquo;ll call you on <span className="tabular-nums">{sent.phone}</span>.
+        </p>
+        <div className="rv-actions">
+          <button type="button" className="btn btn-gold" onClick={() => setSent(null)} data-testid="enquiry-again">
+            Change details
+          </button>
         </div>
-      </div>
+        <p className="note rv-demo">
+          Demo only: this request stayed in your browser and was not sent to the café. Reference {sent.reference}. It&rsquo;s listed under My bookings.
+        </p>
+      </SealedLetter>
     );
   }
 
@@ -159,229 +130,159 @@ export function EnquiryForm({ kind, scene: assets }: { kind: EnquiryKind; scene:
   const groups = hydrated ? slotGroups(date) : [];
   const dayLabel = date ? shortDate(date) : "";
   const timeLabel = time ? formatTime(time) : "";
-
-  const stepper = (
-    <span className="bk-token bk-stepper" role="group" aria-label={kind === "function" ? "Guests" : "People"} data-invalid={errors.people ? true : undefined}>
-      <button type="button" onClick={() => step(-1)} disabled={people <= range.min} aria-label="One fewer" data-testid="people-minus">
-        <IconMinus size={14} />
-      </button>
-      <output className="bk-token-value bk-token-value--wide" aria-live="polite" data-testid="people-value">
-        {people} {kind === "function" ? "guests" : "people"}
-      </output>
-      <button type="button" onClick={() => step(1)} disabled={people >= range.max} aria-label="One more" data-field="people" data-testid="people-plus">
-        <IconPlus size={14} />
-      </button>
-    </span>
-  );
-  const dayToken = (
-    <button
-      type="button"
-      className="bk-token bk-token-btn"
-      data-field="date"
-      data-empty={!date || undefined}
-      aria-haspopup="dialog"
-      aria-expanded={picker === "date"}
-      data-invalid={errors.date ? true : undefined}
-      aria-describedby={describe("date")}
-      onClick={() => setPicker(picker === "date" ? null : "date")}
-      data-testid="token-date"
-    >
-      {dayLabel || "a day"}
-    </button>
-  );
-  const timeToken = (
-    <button
-      type="button"
-      className="bk-token bk-token-btn"
-      data-field="time"
-      data-empty={!time || undefined}
-      aria-haspopup="dialog"
-      aria-expanded={picker === "time"}
-      data-invalid={errors.time ? true : undefined}
-      aria-describedby={describe("time")}
-      onClick={() => setPicker(picker === "time" ? null : "time")}
-      data-testid="token-time"
-    >
-      {timeLabel || "a time"}
-    </button>
-  );
-  /** an inline select styled as a token */
-  const selectToken = (field: EnquiryField, value: string, onChange: (v: string) => void, options: Array<[string, string]>, label: string, testId: string) => (
-    <span className="bk-token bk-select" data-invalid={errors[field] ? true : undefined}>
-      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} data-field={field} data-testid={testId}>
-        {options.map(([v, l]) => (
-          <option key={v} value={v}>
-            {l}
-          </option>
-        ))}
-      </select>
-    </span>
-  );
+  const peopleLabel = `${people} ${kind === "function" ? "guests" : "people"}`;
 
   return (
-    <div className="bk-grid">
-      {head}
-      <div className="bk-scene">{scene}</div>
-      <form ref={formRef} className="bk-form" onSubmit={submit} noValidate data-testid={`${kind}-form`} data-ready={hydrated || undefined}>
+    <form ref={formRef} className="rv-form" onSubmit={submit} noValidate data-testid={`${kind}-form`} data-ready={hydrated || undefined}>
+      <CardHead label={HEAD[kind][0]} title={HEAD[kind][1]} sub={HEAD[kind][2]} />
+      <div className="rv-lines">
         {kind === "function" ? (
-          <p className="bk-sentence">
-            A {selectToken("occasion", occasion, setOccasion, occasions.map((o) => [o, o]), "Occasion", "token-occasion")} for {stepper} on {dayToken} at {timeToken}
-            , with the {selectToken("package", packageId, setPackageId, packages.map((p) => [p.id, p.name]), "Package", "token-package")} package.
-          </p>
+          <SelectLine id={`${uid}-occasion`} field="occasion" label="Occasion" value={occasion} onChange={setOccasion} options={occasions.map((o) => [o, o])} testId="token-occasion" />
         ) : (
-          <p className="bk-sentence">
-            Platters for {stepper},{" "}
-            {selectToken(
-              "people",
-              method,
-              (v) => setMethod(v as "pick-up" | "delivery"),
-              [
-                ["pick-up", "pick-up"],
-                ["delivery", "delivery"],
-              ],
-              "Pick-up or delivery",
-              "token-method",
-            )}
-            , on {dayToken} at {timeToken}.
-          </p>
+          <div className="rv-line">
+            <span className="rv-label" id={`${uid}-method`}>
+              Pick-up or delivery
+            </span>
+            <span className="rv-toggle" role="radiogroup" aria-labelledby={`${uid}-method`} data-testid="token-method">
+              {(["pick-up", "delivery"] as const).map((m) => (
+                <button key={m} type="button" role="radio" aria-checked={method === m} onClick={() => setMethod(m)} data-method={m}>
+                  {m === "pick-up" ? "Pick-up" : "Delivery"}
+                </button>
+              ))}
+            </span>
+          </div>
         )}
+        <StepLine
+          label={kind === "function" ? "Guests" : "People"}
+          value={peopleLabel}
+          onStep={step}
+          min={people <= range.min}
+          max={people >= range.max}
+          error={errors.people}
+          field="people"
+          ids={{ minus: "people-minus", plus: "people-plus", value: "people-value" }}
+        />
+        <PickLine id={`${uid}-date`} field="date" label="Day" value={dayLabel} empty="Choose a day" open={picker === "date"} onToggle={() => setPicker(picker === "date" ? null : "date")} error={errors.date} testId="token-date" />
+        <PickLine id={`${uid}-time`} field="time" label="Time" value={timeLabel} empty="Choose a time" open={picker === "time"} onToggle={() => setPicker(picker === "time" ? null : "time")} error={errors.time} testId="token-time" />
 
         {picker && (
-          <div className="bk-tray" role="dialog" aria-label={picker === "date" ? "Choose a day" : "Choose a time"} data-testid={`picker-${picker}`}>
-            <button type="button" className="bk-tray-scrim" onClick={() => setPicker(null)} aria-label="Close" tabIndex={-1} />
-            <div className="bk-tray-panel">
-              <div className="bk-tray-head">
-                <p className="bk-tray-title">{picker === "date" ? "Choose a day" : date ? `Choose a time for ${dayLabel}` : "Choose a time"}</p>
-                <button type="button" className="bk-tray-close" onClick={() => setPicker(null)} aria-label="Close">
-                  <IconClose size={16} />
-                </button>
-              </div>
-              {picker === "date" ? (
-                <ul className="bk-chips" data-testid="day-chips">
-                  {days.map((day) => (
-                    <li key={day.iso}>
-                      <button type="button" className="bk-chip" aria-pressed={date === day.iso} disabled={day.disabled} onClick={() => chooseDate(day.iso)} data-day={day.iso}>
-                        {day.label}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                groups.map((group) => (
-                  <div key={group.label} className="bk-slot-group">
-                    <p className="bk-slot-label">{group.label}</p>
-                    <ul className="bk-chips">
-                      {group.slots.map((slot) => (
-                        <li key={slot.time}>
-                          <button
-                            type="button"
-                            className="bk-chip"
-                            aria-pressed={time === slot.time}
-                            disabled={slot.disabled}
-                            onClick={() => {
-                              setTime(slot.time);
-                              setPicker(null);
-                            }}
-                            data-slot={slot.time}
-                          >
-                            {slot.label}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+          <PickerTray title={picker === "date" ? "Choose a day" : date ? `Choose a time for ${dayLabel}` : "Choose a time"} onClose={closePicker} testId={`picker-${picker}`}>
+            {picker === "date" ? (
+              <ul className="bk-chips" data-testid="day-chips">
+                {days.map((day) => (
+                  <li key={day.iso}>
+                    <button type="button" className="bk-chip" aria-pressed={date === day.iso} disabled={day.disabled} onClick={() => chooseDate(day.iso)} data-day={day.iso}>
+                      {day.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              groups.map((group) => (
+                <div key={group.label} className="bk-slot-group">
+                  <p className="bk-slot-label">{group.label}</p>
+                  <ul className="bk-chips">
+                    {group.slots.map((slot) => (
+                      <li key={slot.time}>
+                        <button
+                          type="button"
+                          className="bk-chip"
+                          aria-pressed={time === slot.time}
+                          disabled={slot.disabled}
+                          onClick={() => {
+                            setTime(slot.time);
+                            setPicker(null);
+                          }}
+                          data-slot={slot.time}
+                        >
+                          {slot.label}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            )}
+          </PickerTray>
         )}
 
-        <div className="bk-errors">
-          {error("occasion")}
-          {error("people")}
-          {error("date")}
-          {error("time")}
-          {error("package")}
-        </div>
-
-        {kind === "function" ? (
-          <div className="fx-package" data-testid="package-detail">
-            <p className="fx-package-name">
-              {pkg.name} <span className="fx-price">{formatPP(pkg.perPerson)}</span>
-            </p>
-            <p className="fx-package-line">{pkg.line}</p>
-            <ul className="fx-courses">
-              {pkg.courses.map((course) => (
-                <li key={course.label}>
-                  <b>{course.label}:</b> {course.choices.map((c) => c.name).join(", ")}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : (
-          <div className="fx-platters" data-testid="platter-list">
-            <ul>
-              {platters.map((platter) => (
-                <li key={platter.id} className="fx-platter">
-                  <span>
-                    <span className="fx-package-name">
-                      {platter.name} <span className="fx-price">{formatPP(platter.perPerson)}</span>
-                    </span>
-                    <span className="fx-package-line">
-                      {platter.line} Serves {platter.serves}.
-                    </span>
-                  </span>
-                  <span className="qty" role="group" aria-label={`${platter.name} platters`}>
-                    <button type="button" onClick={() => setCount(platter.id, (counts[platter.id] ?? 0) - 1)} disabled={!counts[platter.id]} aria-label={`One fewer ${platter.name} platter`} data-testid={`platter-minus-${platter.id}`}>
-                      <IconMinus size={14} />
-                    </button>
-                    <span className="price" data-testid={`platter-qty-${platter.id}`}>
-                      {counts[platter.id] ?? 0}
-                    </span>
-                    <button type="button" onClick={() => setCount(platter.id, (counts[platter.id] ?? 0) + 1)} aria-label={`One more ${platter.name} platter`} data-field={platter.id === platters[0].id ? "platters" : undefined} data-testid={`platter-plus-${platter.id}`}>
-                      <IconPlus size={14} />
-                    </button>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="fx-platters-note" data-testid="platter-note">
-              {platterTotal} {platterTotal === 1 ? "platter" : "platters"} chosen; about {needed} {needed === 1 ? "feeds" : "feed"} {people} people.
-            </p>
-            {error("platters")}
-          </div>
+        {kind === "function" && (
+          <SelectLine id={`${uid}-package`} field="package" label="Package" value={packageId} onChange={setPackageId} options={packages.map((p) => [p.id, p.name])} testId="token-package" wide />
         )}
-        <p className="note">Demo pricing, from the sample menu prices; your quote may differ.</p>
+      </div>
 
-        <div className="bk-fields">
-          <div className="bk-field">
-            <label htmlFor={`${uid}-phone`}>Phone</label>
-            <input id={`${uid}-phone`} name="phone" data-field="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="04xx xxx xxx" value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={errors.phone ? true : undefined} aria-describedby={describe("phone")} required />
-            {error("phone")}
-          </div>
-          <div className="bk-field">
-            <label htmlFor={`${uid}-email`}>
-              Email <span>(optional)</span>
-            </label>
-            <input id={`${uid}-email`} name="email" data-field="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={errors.email ? true : undefined} aria-describedby={describe("email")} />
-            {error("email")}
-          </div>
-          <div className="bk-field bk-field--wide">
-            <label htmlFor={`${uid}-notes`}>
-              Notes <span>(dietaries, budget)</span>
-            </label>
-            <input id={`${uid}-notes`} name="notes" data-field="notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Vegetarian, gluten free, a rough budget…" maxLength={600} aria-invalid={errors.notes ? true : undefined} aria-describedby={describe("notes")} />
-            {error("notes")}
-          </div>
+      {kind === "function" ? (
+        <div className="rv-list" data-testid="package-detail">
+          <p className="rv-list-name">
+            {pkg.name} <span className="rv-price">{formatPP(pkg.perPerson)}</span>
+          </p>
+          <p className="rv-list-line">{pkg.line}</p>
+          <ul className="rv-courses">
+            {pkg.courses.map((course) => (
+              <li key={course.label}>
+                <b>{course.label}:</b> {course.choices.map((c) => c.name).join(", ")}
+              </li>
+            ))}
+          </ul>
+          {errors.package && <p className="rv-error">{errors.package}</p>}
         </div>
+      ) : (
+        <div className="rv-list" data-testid="platter-list">
+          <ul>
+            {platters.map((platter) => (
+              <li key={platter.id} className="rv-platter">
+                <span>
+                  <span className="rv-list-name">
+                    {platter.name} <span className="rv-price">{formatPP(platter.perPerson)}</span>
+                  </span>
+                  <span className="rv-list-line">
+                    {platter.line} Serves {platter.serves}.
+                  </span>
+                </span>
+                <span className="qty" role="group" aria-label={`${platter.name} platters`}>
+                  <button type="button" onClick={() => setCount(platter.id, (counts[platter.id] ?? 0) - 1)} disabled={!counts[platter.id]} aria-label={`One fewer ${platter.name} platter`} data-testid={`platter-minus-${platter.id}`}>
+                    <IconMinus size={14} />
+                  </button>
+                  <span className="price" data-testid={`platter-qty-${platter.id}`}>
+                    {counts[platter.id] ?? 0}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setCount(platter.id, (counts[platter.id] ?? 0) + 1)}
+                    aria-label={`One more ${platter.name} platter`}
+                    data-field={platter.id === platters[0].id ? "platters" : undefined}
+                    data-testid={`platter-plus-${platter.id}`}
+                  >
+                    <IconPlus size={14} />
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="rv-list-note" data-testid="platter-note">
+            {platterTotal} {platterTotal === 1 ? "platter" : "platters"} chosen; about {needed} {needed === 1 ? "feeds" : "feed"} {people} people.
+          </p>
+          {errors.platters && (
+            <p className="rv-error" data-testid="error-platters">
+              {errors.platters}
+            </p>
+          )}
+        </div>
+      )}
+      <p className="note rv-pricing">Demo pricing, from the sample menu prices; your quote may differ.</p>
 
-        <div className="bk-submit">
-          <button type="submit" className="btn btn-primary bk-submit-btn" data-testid="enquiry-submit">
-            Request a quote
-          </button>
-          <p className="note">Demo form: nothing is sent.</p>
-        </div>
-      </form>
-    </div>
+      <div className="rv-lines">
+        <InkField id={`${uid}-phone`} field="phone" label="Phone" value={phone} onChange={setPhone} error={errors.phone} type="tel" inputMode="tel" autoComplete="tel" required />
+        <InkField id={`${uid}-email`} field="email" label="Email" hint="(optional)" value={email} onChange={setEmail} error={errors.email} type="email" autoComplete="email" />
+        <InkField id={`${uid}-notes`} field="notes" label="Notes" hint="(dietaries, budget)" value={notes} onChange={setNotes} error={errors.notes} maxLength={600} wide />
+      </div>
+
+      <div className="rv-submit">
+        <button type="submit" className="btn btn-primary" data-testid="enquiry-submit">
+          Request a quote
+        </button>
+        <p className="note">Demo form: nothing is sent.</p>
+      </div>
+    </form>
   );
 }

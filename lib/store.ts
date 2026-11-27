@@ -194,7 +194,12 @@ export interface BookingStore {
   useEnquiries(): SavedEnquiry[];
   saveBooking(booking: Booking): SavedBooking;
   saveEnquiry(enquiry: Omit<SavedEnquiry, "reference" | "createdAt">): SavedEnquiry;
+  /** before the doors open: a name and an email on the opening list */
+  joinList(entry: { name: string; email: string }): void;
 }
+
+export type ListEntry = { name: string; email: string; createdAt: string };
+const EMPTY_LIST: ListEntry[] = [];
 
 const EMPTY_BOOKINGS: SavedBooking[] = [];
 const bookingStore = createStore<SavedBooking[]>("sole.bookings.v1", EMPTY_BOOKINGS, (value) =>
@@ -216,6 +221,10 @@ const enquiryStore = createStore<SavedEnquiry[]>("sole.enquiries.v1", EMPTY_ENQU
     : EMPTY_ENQUIRIES,
 );
 
+const listStore = createStore<ListEntry[]>("sole.openinglist.v1", EMPTY_LIST, (value) =>
+  Array.isArray(value) ? value.filter((entry): entry is ListEntry => typeof entry === "object" && entry !== null && typeof (entry as ListEntry).email === "string") : EMPTY_LIST,
+);
+
 const reference = (prefix: string) => `${prefix}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
 
 export const localBookingStore: BookingStore = {
@@ -231,6 +240,9 @@ export const localBookingStore: BookingStore = {
     const saved: SavedEnquiry = { ...enquiry, reference: reference("SQ"), createdAt: new Date().toISOString() };
     enquiryStore.set((list) => [saved, ...list].slice(0, 20));
     return saved;
+  },
+  joinList(entry) {
+    listStore.set((list) => [{ ...entry, createdAt: new Date().toISOString() }, ...list.filter((e) => e.email !== entry.email)].slice(0, 20));
   },
 };
 
