@@ -3,10 +3,13 @@
  *
  * Into qa/<page>/:
  *   <page>-375.png / -768.png / -1440.png   full page, settled (reduced motion, intro already seen)
- *   key states                              menu search / drawer / cart, book filled / confirmed, society 3 stamps / ticket, login sealed …
- * Into qa/home/frames-intro/                 the intro at 0, 0.4, 0.8, 1.2 and 1.8s, plus a contact sheet
- * Into qa/society/frames-stamp/              the gold seal pressing in, plus a contact sheet
- * Into qa/home/hero-200.png                  the packaging at 200% zoom (is the lettering printed? any halos?)
+ *   key states                              menu search / drawer / cart, book filled / sealed, society 3 stamps / ticket …
+ * Into qa/home/frames-intro-<w>/             the intro at 0, 0.4, 0.8, 1.2 and 1.8s, plus a contact sheet
+ * Into qa/home/frames-hero/                  intro end, floating, hover, mid-scroll landing, landed
+ * Into qa/home/hero-200.png                  the line-up at 200% zoom (is the lettering printed? any halos?)
+ * Into qa/book/frames-flip/, frames-seal/    the card turning to Function; the card folding and taking the wax seal
+ * Into qa/signup/frames-arch/                the arch: at rest, a mistake, the light running round, opening up
+ * Into qa/society/frames-stamp/              a wax seal pressing in, plus a contact sheet
  *
  * Serve the static export first:  npx serve out -l 4320
  */
@@ -143,19 +146,41 @@ for (const [width, height] of [
   await context.close();
 }
 
-/* ── home: the packaging at 200%, a hovered item, and the hero on a phone ── */
+/* ── home: the line-up at 200%, then intro end, float, hover, mid-scroll landing and landed ── */
 {
   const folder = await dir("home");
   let page = await open(1440, 900, { reduced: true, scale: 2 });
   await loadImages(page);
-  await page.locator(".hero-stage").screenshot({ path: path.join(folder, "hero-200.png") });
+  await page.waitForTimeout(400);
+  await page.locator(".hero-row").screenshot({ path: path.join(folder, "hero-200.png") });
   for (const key of ["coffee", "brunch", "deli", "bar"]) await page.locator(`[data-pack="${key}"]`).screenshot({ path: path.join(folder, `pack-${key}-200.png`) });
   await page.context().close();
-  page = await open(1440, 900);
+
+  const target = await fresh("home", "frames-hero");
+  const files = [];
+  const shot = async (p, name) => {
+    const file = path.join(target, `${name}.png`);
+    await p.screenshot({ path: file });
+    files.push(file);
+  };
+  // the end of the intro: the items have just come up from behind the counter
+  page = await open(1440, 900, { intro: true });
   await loadImages(page);
-  await page.getByTestId("pack-deli").hover({ position: { x: 200, y: 60 } });
+  await page.waitForTimeout(2000);
+  await shot(page, "1-intro-end");
+  await page.waitForTimeout(1500);
+  await shot(page, "2-float");
+  await page.getByTestId("pack-deli").hover({ position: { x: 150, y: 300 } });
+  await page.waitForTimeout(800);
+  await shot(page, "3-hover-deli");
+  await page.mouse.move(100, 200);
+  await page.evaluate(() => window.scrollTo({ top: 270, behavior: "instant" }));
   await page.waitForTimeout(700);
-  await page.screenshot({ path: path.join(folder, "hero-hover-deli-1440.png") });
+  await shot(page, "4-landing-mid");
+  await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
+  await page.waitForTimeout(900);
+  await shot(page, "5-landed");
+  await sheet(files, target, { width: 1440, height: 900 });
   await page.context().close();
 }
 
@@ -200,7 +225,7 @@ for (const [width, height] of [
   await page.context().close();
 }
 
-/* ── book: filled, confirmed (the card turns and takes the seal), 12 guests ── */
+/* ── book: errors, the day picker, filled; the card turning; the fold and the seal ── */
 {
   const folder = await dir("book");
   const now = new Date(2026, 10, 26, 10, 15);
@@ -218,28 +243,35 @@ for (const [width, height] of [
   await page.getByTestId("token-name").fill("Ada Lovell");
   await page.getByLabel("Phone").fill("0412 345 678");
   await page.getByLabel(/Anything we should know/).fill("High chair, please");
-  await loadImages(page);
-  await page.waitForTimeout(900);
+  await page.getByLabel("Phone").focus();
+  await page.waitForTimeout(600);
   await page.screenshot({ path: path.join(folder, "state-filled-1440.png") });
+  const seal = await fresh("book", "frames-seal");
+  const sealFiles = [];
   await page.getByTestId("booking-submit").click();
-  await page.waitForTimeout(1700);
-  await page.screenshot({ path: path.join(folder, "state-confirmed-1440.png") });
+  for (let i = 0; i < 8; i++) {
+    const file = path.join(seal, `seal-${i}.png`);
+    await page.screenshot({ path: file });
+    sealFiles.push(file);
+    await page.waitForTimeout(160);
+  }
+  await sheet(sealFiles, seal, { width: 1440, height: 900 });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: path.join(folder, "state-sealed-1440.png") });
   await page.context().close();
 
   page = await open(1440, 900, { route: "/book/", clock: now });
   await page.locator('[data-testid="booking-form"][data-ready]').waitFor();
-  for (let i = 0; i < 10; i++) await page.getByTestId("guests-plus").click();
-  await loadImages(page);
-  await page.waitForTimeout(1000);
-  await page.getByTestId("table-scene").screenshot({ path: path.join(folder, "table-12-guests.png") });
-  await page.context().close();
-
-  page = await open(1440, 900, { route: "/book/?type=catering", clock: now, scale: 2, reduced: true });
-  await page.locator('[data-testid="catering-form"][data-ready]').waitFor();
-  for (let i = 0; i < 2; i++) await page.getByTestId("platter-plus-mixed").click();
-  await loadImages(page);
-  await page.waitForTimeout(400);
-  await page.getByTestId("platter-scene").screenshot({ path: path.join(folder, "catering-board-200.png") });
+  const flip = await fresh("book", "frames-flip");
+  const flipFiles = [];
+  await page.getByTestId("book-tab-function").click();
+  for (let i = 0; i < 6; i++) {
+    const file = path.join(flip, `flip-${i}.png`);
+    await page.screenshot({ path: file });
+    flipFiles.push(file);
+    await page.waitForTimeout(90);
+  }
+  await sheet(flipFiles, flip, { width: 1440, height: 900 });
   await page.context().close();
 
   page = await open(375, 812, { route: "/book/", clock: now });
@@ -247,10 +279,17 @@ for (const [width, height] of [
   await page.getByTestId("token-date").click();
   await page.waitForTimeout(600);
   await page.screenshot({ path: path.join(folder, "state-day-sheet-375.png") });
+  await page.locator('[data-day="2026-11-27"]').click();
+  await page.locator('[data-slot="10:00"]').click();
+  await page.getByTestId("token-name").fill("Ada Lovell");
+  await page.getByLabel("Phone").fill("0412 345 678");
+  await page.getByTestId("booking-submit").click();
+  await page.waitForTimeout(1900);
+  await page.screenshot({ path: path.join(folder, "state-sealed-375.png") });
   await page.context().close();
 }
 
-/* ── society: the seal pressing in, three stamps, the reward ticket ── */
+/* ── society: a wax seal pressing in, three stamps, the reward ticket ── */
 {
   const folder = await dir("society");
   let page = await open(1440, 900, { route: "/society/" });
@@ -286,19 +325,30 @@ for (const [width, height] of [
   await page.context().close();
 }
 
-/* ── login: the card tilting and taking its seal ── */
+/* ── login: through the arch: at rest, a mistake, the light running round, opening up ── */
 {
-  const folder = await dir("signup");
+  const target = await fresh("signup", "frames-arch");
+  const files = [];
   const page = await open(1440, 900, { route: "/signup/" });
   await page.locator("[data-testid=signup-form][data-ready]").waitFor();
+  const shot = async (name) => {
+    const file = path.join(target, `${name}.png`);
+    await page.screenshot({ path: file });
+    files.push(file);
+  };
+  await shot("1-rest");
+  await page.getByTestId("signup-submit").click();
+  await page.waitForTimeout(140);
+  await shot("2-flicker");
   await page.getByLabel("Your name").fill("Ada Lovell");
-  await page.waitForTimeout(700);
-  await page.screenshot({ path: path.join(folder, "state-typing-1440.png") });
   await page.getByLabel("Email").fill("ada@example.com");
   await page.getByLabel("Password").fill("demo-pass-123");
   await page.getByTestId("signup-submit").click();
-  await page.waitForTimeout(1000);
-  await page.screenshot({ path: path.join(folder, "state-sealed-1440.png") });
+  await page.waitForTimeout(330);
+  await shot("3-light-running");
+  await page.waitForTimeout(650);
+  await shot("4-opening");
+  await sheet(files, target, { width: 1440, height: 900 });
   await page.context().close();
 }
 
