@@ -99,7 +99,7 @@ export function BookingTable() {
         label="Table reservation"
         lines={[confirmed.name, party, `${shortDate(confirmed.date)} · ${formatTime(confirmed.time)}`]}
         flap={[confirmed.phone, confirmed.notes].filter(Boolean)}
-        message="We’ll call you to confirm."
+        message={site.book.requested}
         testId="booking-confirmation"
       >
         <p className="rv-received">

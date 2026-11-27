@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useReducedMotion } from "@/components/Reservation";
+import { useTilt } from "@/lib/useTilt";
 
 export type BookType = "table" | "function" | "catering";
 const TYPES: Array<[BookType, string]> = [
@@ -38,6 +39,8 @@ export function BookTabs({ table, fn, catering }: { table: ReactNode; fn: ReactN
   const reduced = useReducedMotion();
   const [turn, setTurn] = useState<"out" | "in" | null>(null);
   const timers = useRef<number[]>([]);
+  const cardRef = useRef<HTMLDivElement>(null);
+  useTilt(cardRef, 3);
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
 
   const show = (next: BookType) => {
@@ -60,7 +63,7 @@ export function BookTabs({ table, fn, catering }: { table: ReactNode; fn: ReactN
 
   return (
     <div className="rv-stage">
-      <div className="rv-card" data-turn={turn ?? undefined} data-type={type} data-testid="book-card">
+      <div ref={cardRef} className="rv-card" data-turn={turn ?? undefined} data-type={type} data-testid="book-card">
         <div className="rv-tabs" role="tablist" aria-label="What would you like to book?" data-testid="book-tabs">
           {TYPES.map(([key, label]) => (
             <button key={key} type="button" role="tab" id={`book-tab-${key}`} aria-selected={type === key} aria-controls="book-panel" onClick={() => choose(key)} data-testid={`book-tab-${key}`}>

@@ -108,7 +108,7 @@ export function EnquiryForm({ kind }: { kind: EnquiryKind }) {
         label={kind === "function" ? "Function enquiry" : "Catering enquiry"}
         lines={[sent.summary, `${shortDate(sent.date)} · ${formatTime(sent.time)}`]}
         flap={[sent.phone, sent.notes].filter(Boolean)}
-        message={site.book.quote}
+        message={site.book.quoted}
         testId="enquiry-sent"
       >
         <p className="rv-received">

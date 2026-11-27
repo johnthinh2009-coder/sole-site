@@ -247,9 +247,8 @@ export function CardHead({ label, title, sub }: { label: string; title: string; 
 }
 
 /**
- * Once a request is made, the card folds in half (two steps: up to edge-on,
- * then flat), a wax seal is pressed onto the fold, and the message appears on
- * the wall below it.
+ * Once a request is made, the card folds once (in 3D, 600ms), a wax seal with
+ * an Ś is pressed onto the fold, and the message appears on the wall below it.
  */
 export function SealedLetter({
   label,
@@ -278,8 +277,8 @@ export function SealedLetter({
   }, []);
   useEffect(() => {
     if (phase !== "fold") return;
-    const seal = window.setTimeout(() => setPhase("seal"), 760);
-    const done = window.setTimeout(() => setPhase("done"), 1250);
+    const seal = window.setTimeout(() => setPhase("seal"), 620);
+    const done = window.setTimeout(() => setPhase("done"), 1120);
     return () => {
       window.clearTimeout(seal);
       window.clearTimeout(done);
@@ -313,7 +312,7 @@ export function SealedLetter({
             <span className="mark mark-wordmark rv-flap-mark" />
           </div>
         </div>
-        <div className="rv-letter-seal">{phase !== "fold" && <WaxSeal pressing={phase === "seal"} tilt={-6} sizes="(max-width: 767px) 72px, 112px" testId="book-seal" />}</div>
+        <div className="rv-letter-seal">{phase !== "fold" && <WaxSeal pressing tilt={-6} sizes="(max-width: 767px) 72px, 112px" testId="book-seal" />}</div>
       </div>
       <div className="rv-message on-dark">
         <p className="rv-message-title" data-testid="sealed-message">

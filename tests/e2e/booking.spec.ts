@@ -5,16 +5,20 @@ const ready = (page: Page, kind: string) => page.locator(`[data-testid=${kind}-f
 
 test.describe("/book: the reservation card", () => {
   test("Table · Function · Catering as small caps on the card; switching turns the card; deep-linkable with ?type=", async ({ page }) => {
-    await page.goto("/book/");
+    await page.goto("/book/", { waitUntil: "networkidle" });
     const card = page.getByTestId("book-card");
     await expect(page.getByTestId("book-tabs").getByRole("tab")).toHaveText(["Table", "Function", "Catering"]);
     await expect(page.getByTestId("book-tab-table")).toHaveAttribute("aria-selected", "true");
     await expect(page.locator("h1")).toHaveText("Save us a seat.");
 
+    await card.evaluate((el) => {
+      const seen: string[] = [];
+      (window as unknown as { turns: string[] }).turns = seen;
+      new MutationObserver(() => seen.push((el as HTMLElement).dataset.turn ?? "")).observe(el, { attributes: true, attributeFilter: ["data-turn"] });
+    });
     await page.getByTestId("book-tab-function").click();
     // the card turns edge-on about its upright axis, then the other face comes round
-    await expect(card).toHaveAttribute("data-turn", "out");
-    await expect.poll(() => card.evaluate((el) => getComputedStyle(el).transform)).not.toBe("none");
+    await expect.poll(() => page.evaluate(() => (window as unknown as { turns: string[] }).turns)).toEqual(["out", "in", ""]);
     await expect(page).toHaveURL(/\?type=function$/);
     await expect(page.locator("h1")).toHaveText("Host it at ŚOLE.");
     await expect(card).not.toHaveAttribute("data-turn", /.+/);
@@ -35,13 +39,17 @@ test.describe("/book: the reservation card", () => {
     }
   });
 
-  test("an ivory poster card on the burgundy wall: double gold frame, ◆ divider, centred serif title, underline-only lines", async ({ page }) => {
+  test("an ivory poster card on the burgundy plaster under the pendants: double gold frame, ◆ divider, centred serif title, underline-only lines", async ({ page }) => {
     await page.goto("/book/");
     await ready(page, "booking");
     const card = page.getByTestId("book-card");
     expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(246, 240, 230)");
     expect(await card.evaluate((el) => [getComputedStyle(el, "::before").borderTopWidth, getComputedStyle(el, "::after").borderTopWidth])).toEqual(["1px", "1px"]);
-    expect(await page.locator(".rv").evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/91, 18, 32|5b1220/i);
+    expect(await page.locator(".rv").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(91, 18, 32)");
+    await expect(page.locator(".rv-pendants .pendant")).toHaveCount(3);
+    // the double frame at full contrast, a soft drop shadow
+    expect(await card.evaluate((el) => getComputedStyle(el, "::before").borderTopColor)).toBe("rgb(132, 100, 58)");
+    expect(await card.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe("none");
     await expect(card.locator(".rv-head .diamond-rule")).toHaveCount(1);
     expect(await page.locator("h1").evaluate((el) => getComputedStyle(el).textAlign)).toBe("center");
     // no fill-in sentence, no table scene: lines on a card
@@ -93,7 +101,7 @@ test.describe("/book: the reservation card", () => {
     await expect(page.getByTestId("book-seal")).toHaveCSS("animation-name", "wax-press");
     await expect(page.getByTestId("book-seal").locator("img")).toHaveAttribute("src", /wax-seal/);
     await expect(done).toHaveAttribute("data-phase", "done");
-    await expect(page.getByTestId("sealed-message")).toHaveText("We’ll call you to confirm.");
+    await expect(page.getByTestId("sealed-message")).toHaveText("Requested. We'll confirm by email.");
     await expect(done).toContainText("A table for 3 guests on Thu 26 Nov at 12:30pm, under the name Ada Lovell.");
     await expect(done).toContainText("Request received, Ada.");
     await expect(done).toContainText("was not sent to the café");
@@ -140,7 +148,7 @@ test.describe("/book: the reservation card", () => {
 
     const sent = page.getByTestId("enquiry-sent");
     await expect(page.getByTestId("book-seal")).toBeVisible();
-    await expect(page.getByTestId("sealed-message")).toHaveText("Thanks — we’ll call you within 24 hours with a quote.");
+    await expect(page.getByTestId("sealed-message")).toHaveText("Quote requested");
     await expect(sent).toContainText("Baby shower for 20 guests, Brunch Table package");
     await expect(sent).not.toContainText(/confirmed/i);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("sole.enquiries.v1") ?? "[]"));
@@ -180,7 +188,7 @@ test.describe("/book: the reservation card", () => {
     await page.getByLabel("Phone").fill("0412345678");
     await page.getByTestId("enquiry-submit").click();
     await expect(page.getByTestId("enquiry-sent")).toContainText("Platters for 10 people, delivery");
-    await expect(page.getByTestId("sealed-message")).toHaveText("Thanks — we’ll call you within 24 hours with a quote.");
+    await expect(page.getByTestId("sealed-message")).toHaveText("Quote requested");
   });
 
   test("phones: the card fills the width, the flip still works, the seal is smaller; the day picker is a bottom sheet", async ({ page }) => {
@@ -209,6 +217,7 @@ test.describe("/book: the reservation card", () => {
     await page.getByLabel("Phone").fill("0412 345 678");
     await page.getByTestId("booking-submit").click();
     await expect(page.getByTestId("book-seal")).toBeVisible();
-    expect((await page.getByTestId("book-seal").boundingBox())!.width).toBeLessThanOrEqual(90);
+    // once it has been pressed down (it starts a little larger, in the air)
+    await expect.poll(async () => (await page.getByTestId("book-seal").boundingBox())!.width).toBeLessThanOrEqual(90);
   });
 });

@@ -1,10 +1,11 @@
+import "../book.css";
 import type { Metadata } from "next";
 import { business, opening } from "@/lib/content";
-import { SiteHeader } from "@/components/SiteHeader";
 import { BookingTable } from "@/components/BookingTable";
 import { BookTabs } from "@/components/BookTabs";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { OpeningList } from "@/components/OpeningList";
+import { Pendant } from "@/components/graphic/Kit";
 
 export const metadata: Metadata = {
   title: "Book",
@@ -12,12 +13,16 @@ export const metadata: Metadata = {
   alternates: { canonical: "/book/" },
 };
 
-/** The reservation card on the burgundy wall (or, before the doors open, the opening list). */
+/** The reservation poster on the burgundy plaster, under the pendants (or, before the doors open, the opening list). */
 export default function BookPage() {
   return (
     <main>
-      <SiteHeader tone="wall" />
       <section className="rv" aria-label={opening.book === "list" ? "The opening list" : "Book a table, a function or catering"}>
+        <div className="rv-pendants" aria-hidden="true">
+          <Pendant rod={70} width={58} />
+          <Pendant rod={92} width={66} />
+          <Pendant rod={70} width={58} />
+        </div>
         {opening.book === "list" ? (
           <div className="rv-stage">
             <div className="rv-card" data-testid="book-card">
