@@ -1,364 +1,803 @@
 {
-  "pack-cup": {
-    "file": "/img/pack-cup",
+  "tear-lip-r": {
+    "file": "/img/tear-lip-r",
     "widths": [
-      180,
-      260,
-      390,
-      520
+      110,
+      170,
+      240
     ],
-    "width": 520,
-    "height": 845,
-    "alt": "A burgundy takeaway coffee cup with an ivory lid",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
-  },
-  "pack-brunch-box": {
-    "file": "/img/pack-brunch-box",
-    "widths": [
-      240,
-      360,
-      540,
-      720
-    ],
-    "width": 720,
-    "height": 427,
-    "alt": "A kraft brunch box with an ivory band",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
-  },
-  "pack-deli-bag": {
-    "file": "/img/pack-deli-bag",
-    "widths": [
-      180,
-      260,
-      390,
-      520
-    ],
-    "width": 520,
-    "height": 844,
-    "alt": "An ivory paper bag with rosemary focaccia",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
-  },
-  "pack-spritz": {
-    "file": "/img/pack-spritz",
-    "widths": [
-      180,
-      260,
-      390,
-      520
-    ],
-    "width": 520,
-    "height": 866,
-    "alt": "An orange spritz in a stemmed glass",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
-  },
-  "bit-bean-1": {
-    "file": "/img/bit-bean-1",
-    "widths": [
-      72,
-      144,
-      288
-    ],
-    "width": 288,
-    "height": 298,
-    "alt": "A roasted coffee bean",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
-  },
-  "bit-bean-2": {
-    "file": "/img/bit-bean-2",
-    "widths": [
-      72,
-      144,
-      288
-    ],
-    "width": 288,
-    "height": 207,
-    "alt": "A roasted coffee bean",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
-  },
-  "bit-bean-3": {
-    "file": "/img/bit-bean-3",
-    "widths": [
-      72,
-      144,
-      288
-    ],
-    "width": 288,
-    "height": 429,
-    "alt": "A roasted coffee bean",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
-  },
-  "bit-rosemary-1": {
-    "file": "/img/bit-rosemary-1",
-    "widths": [
-      72,
-      144,
-      288
-    ],
-    "width": 288,
-    "height": 280,
-    "alt": "A sprig of rosemary",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
-  },
-  "bit-rosemary-2": {
-    "file": "/img/bit-rosemary-2",
-    "widths": [
-      72,
-      144,
-      288
-    ],
-    "width": 288,
-    "height": 163,
-    "alt": "A sprig of rosemary",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
-  },
-  "bit-acai": {
-    "file": "/img/bit-acai",
-    "widths": [
-      72,
-      144,
-      288
-    ],
-    "width": 288,
-    "height": 269,
-    "alt": "Açaí berries",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
-  },
-  "intro-bean": {
-    "file": "/img/intro-bean",
-    "widths": [
-      480,
-      800,
-      1200
-    ],
-    "width": 1200,
-    "height": 990,
+    "width": 240,
+    "height": 1084,
     "alt": "",
     "source": "ai-demo",
     "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
   },
-  "demo-cappuccino": {
-    "file": "/img/demo-cappuccino",
+  "tear-lip-l": {
+    "file": "/img/tear-lip-l",
     "widths": [
-      480,
-      800,
-      1200
+      110,
+      170,
+      240
     ],
-    "width": 1200,
-    "height": 960,
-    "alt": "A cappuccino with latte art on the marble counter",
+    "width": 240,
+    "height": 1084,
+    "alt": "",
     "source": "ai-demo",
     "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
   },
-  "demo-cappuccino-tile": {
-    "file": "/img/demo-cappuccino-tile",
+  "bean-l": {
+    "file": "/img/bean-l",
+    "widths": [
+      240,
+      360,
+      485
+    ],
+    "width": 485,
+    "height": 634,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "bean-l-soft": {
+    "file": "/img/bean-l-soft",
     "widths": [
       280,
       420,
-      560,
-      840
+      565
     ],
-    "width": 840,
-    "height": 1009,
-    "alt": "A cappuccino with latte art on the marble counter",
+    "width": 565,
+    "height": 714,
+    "alt": "",
     "source": "ai-demo",
     "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
   },
-  "demo-iced-latte": {
-    "file": "/img/demo-iced-latte",
+  "bean-r": {
+    "file": "/img/bean-r",
     "widths": [
-      480,
-      800,
-      1200
+      240,
+      360,
+      485
     ],
-    "width": 1200,
-    "height": 960,
-    "alt": "An iced latte in a ribbed glass on the marble counter",
+    "width": 485,
+    "height": 634,
+    "alt": "",
     "source": "ai-demo",
     "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
   },
-  "demo-iced-latte-tile": {
-    "file": "/img/demo-iced-latte-tile",
-    "widths": [
-      280,
-      420,
-      560,
-      840
-    ],
-    "width": 840,
-    "height": 1009,
-    "alt": "An iced latte in a ribbed glass on the marble counter",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
-  },
-  "demo-eggs-toast": {
-    "file": "/img/demo-eggs-toast",
-    "widths": [
-      480,
-      800,
-      1200
-    ],
-    "width": 1200,
-    "height": 960,
-    "alt": "Soft scrambled eggs on sourdough with roast cherry tomatoes",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
-  },
-  "demo-eggs-toast-tile": {
-    "file": "/img/demo-eggs-toast-tile",
+  "bean-r-soft": {
+    "file": "/img/bean-r-soft",
     "widths": [
       280,
       420,
-      560,
-      840
+      565
     ],
-    "width": 840,
-    "height": 1009,
-    "alt": "Soft scrambled eggs on sourdough with roast cherry tomatoes",
+    "width": 565,
+    "height": 714,
+    "alt": "",
     "source": "ai-demo",
     "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
   },
-  "demo-focaccia": {
-    "file": "/img/demo-focaccia",
+  "shard-1": {
+    "file": "/img/shard-1",
+    "widths": [
+      64,
+      128,
+      192
+    ],
+    "width": 192,
+    "height": 187,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "shard-2": {
+    "file": "/img/shard-2",
+    "widths": [
+      64,
+      128,
+      192
+    ],
+    "width": 192,
+    "height": 111,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "shard-3": {
+    "file": "/img/shard-3",
+    "widths": [
+      64,
+      128,
+      192
+    ],
+    "width": 192,
+    "height": 216,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "shard-4": {
+    "file": "/img/shard-4",
+    "widths": [
+      64,
+      128,
+      192
+    ],
+    "width": 192,
+    "height": 138,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "shard-5": {
+    "file": "/img/shard-5",
+    "widths": [
+      64,
+      128,
+      192
+    ],
+    "width": 192,
+    "height": 137,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "shard-6": {
+    "file": "/img/shard-6",
+    "widths": [
+      64,
+      128,
+      192
+    ],
+    "width": 192,
+    "height": 138,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "shard-7": {
+    "file": "/img/shard-7",
+    "widths": [
+      64,
+      128,
+      192
+    ],
+    "width": 192,
+    "height": 124,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "m1-coffee-land": {
+    "file": "/img/m1-coffee-land",
+    "widths": [
+      960,
+      1280,
+      1536
+    ],
+    "width": 1536,
+    "height": 1024,
+    "alt": "A cappuccino in a patterned paper cup set down on the marble counter in morning light",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "m1-coffee-port": {
+    "file": "/img/m1-coffee-port",
     "widths": [
       480,
-      800,
-      1200
+      720,
+      1024
     ],
-    "width": 1200,
-    "height": 960,
-    "alt": "A mortadella, stracciatella and pistachio focaccia, cut in half",
+    "width": 1024,
+    "height": 1536,
+    "alt": "A cappuccino in a patterned paper cup set down on the marble counter in morning light",
     "source": "ai-demo",
     "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
   },
-  "demo-focaccia-tile": {
-    "file": "/img/demo-focaccia-tile",
+  "m2-brunch-land": {
+    "file": "/img/m2-brunch-land",
     "widths": [
-      280,
-      420,
-      560,
-      840
+      960,
+      1280,
+      1536
     ],
-    "width": 840,
-    "height": 1009,
-    "alt": "A mortadella, stracciatella and pistachio focaccia, cut in half",
+    "width": 1536,
+    "height": 1024,
+    "alt": "Eggs on toast, smashed avocado and a flat white on a linen table by the window",
     "source": "ai-demo",
     "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
   },
-  "demo-acai": {
-    "file": "/img/demo-acai",
-    "widths": [
-      480,
-      800,
-      1200
-    ],
-    "width": 1200,
-    "height": 960,
-    "alt": "An açaí bowl with banana, berries and granola",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
-  },
-  "demo-acai-tile": {
-    "file": "/img/demo-acai-tile",
-    "widths": [
-      280,
-      420,
-      560,
-      840
-    ],
-    "width": 840,
-    "height": 1009,
-    "alt": "An açaí bowl with banana, berries and granola",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
-  },
-  "demo-spritz": {
-    "file": "/img/demo-spritz",
+  "m2-brunch-port": {
+    "file": "/img/m2-brunch-port",
     "widths": [
       480,
-      800,
-      1200
+      720,
+      1024
     ],
-    "width": 1200,
-    "height": 960,
-    "alt": "An orange spritz with ice and an orange slice",
+    "width": 1024,
+    "height": 1536,
+    "alt": "Eggs on toast, smashed avocado and a flat white on a linen table by the window",
     "source": "ai-demo",
     "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
   },
-  "demo-spritz-tile": {
-    "file": "/img/demo-spritz-tile",
+  "m3-deli-land": {
+    "file": "/img/m3-deli-land",
     "widths": [
-      280,
-      420,
-      560,
-      840
+      960,
+      1280,
+      1536
     ],
-    "width": 840,
-    "height": 1009,
-    "alt": "An orange spritz with ice and an orange slice",
+    "width": 1536,
+    "height": 1024,
+    "alt": "Mortadella and caprese focaccia on a marble board, one lifted by hand",
     "source": "ai-demo",
     "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
   },
-  "venue-arch": {
-    "file": "/img/venue-arch",
+  "m3-deli-port": {
+    "file": "/img/m3-deli-port",
     "widths": [
-      320,
+      480,
+      720,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "Mortadella and caprese focaccia on a marble board, one lifted by hand",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "m4-bar-land": {
+    "file": "/img/m4-bar-land",
+    "widths": [
+      960,
+      1280,
+      1536
+    ],
+    "width": 1536,
+    "height": 1024,
+    "alt": "An Aperol spritz on the marble counter in front of the lit arch at night",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "m4-bar-port": {
+    "file": "/img/m4-bar-port",
+    "widths": [
+      480,
+      720,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "An Aperol spritz on the marble counter in front of the lit arch at night",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "sig-01-cappuccino": {
+    "file": "/img/sig-01-cappuccino",
+    "widths": [
       640,
+      960,
+      1280,
+      1536
+    ],
+    "width": 1536,
+    "height": 1024,
+    "alt": "A cappuccino in a patterned paper cup, its lid beside it, on ivory",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "sig-02-iced-latte": {
+    "file": "/img/sig-02-iced-latte",
+    "widths": [
+      640,
+      960,
+      1280,
+      1536
+    ],
+    "width": 1536,
+    "height": 1024,
+    "alt": "An iced latte in a tall glass on a gold-beige backdrop",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "sig-03-spritz": {
+    "file": "/img/sig-03-spritz",
+    "widths": [
+      640,
+      960,
+      1280,
+      1536
+    ],
+    "width": 1536,
+    "height": 1024,
+    "alt": "An Aperol spritz in a wine glass on burgundy",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-espresso-tile": {
+    "file": "/img/niche-espresso-tile",
+    "widths": [
+      220,
+      330,
+      440,
+      600,
+      801
+    ],
+    "width": 801,
+    "height": 1216,
+    "alt": "An espresso on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-espresso": {
+    "file": "/img/niche-espresso",
+    "widths": [
+      480,
+      720,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "An espresso on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-cappuccino-tile": {
+    "file": "/img/niche-cappuccino-tile",
+    "widths": [
+      220,
+      330,
+      440,
+      600,
+      801
+    ],
+    "width": 801,
+    "height": 1216,
+    "alt": "A cappuccino on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-cappuccino": {
+    "file": "/img/niche-cappuccino",
+    "widths": [
+      480,
+      720,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "A cappuccino on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-iced-latte-tile": {
+    "file": "/img/niche-iced-latte-tile",
+    "widths": [
+      220,
+      330,
+      440,
+      600,
+      801
+    ],
+    "width": 801,
+    "height": 1216,
+    "alt": "An iced latte on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-iced-latte": {
+    "file": "/img/niche-iced-latte",
+    "widths": [
+      480,
+      720,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "An iced latte on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-eggs-on-toast-tile": {
+    "file": "/img/niche-eggs-on-toast-tile",
+    "widths": [
+      220,
+      330,
+      440,
+      600,
+      801
+    ],
+    "width": 801,
+    "height": 1216,
+    "alt": "Eggs on toast on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-eggs-on-toast": {
+    "file": "/img/niche-eggs-on-toast",
+    "widths": [
+      480,
+      720,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "Eggs on toast on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-smashed-avocado-tile": {
+    "file": "/img/niche-smashed-avocado-tile",
+    "widths": [
+      220,
+      330,
+      440,
+      600,
+      801
+    ],
+    "width": 801,
+    "height": 1216,
+    "alt": "Smashed avocado on toast on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-smashed-avocado": {
+    "file": "/img/niche-smashed-avocado",
+    "widths": [
+      480,
+      720,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "Smashed avocado on toast on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-brunch-bagel-tile": {
+    "file": "/img/niche-brunch-bagel-tile",
+    "widths": [
+      220,
+      330,
+      440,
+      600,
+      801
+    ],
+    "width": 801,
+    "height": 1216,
+    "alt": "A brunch bagel on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-brunch-bagel": {
+    "file": "/img/niche-brunch-bagel",
+    "widths": [
+      480,
+      720,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "A brunch bagel on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-mediterranean-omelette-tile": {
+    "file": "/img/niche-mediterranean-omelette-tile",
+    "widths": [
+      220,
+      330,
+      440,
+      600,
+      801
+    ],
+    "width": 801,
+    "height": 1216,
+    "alt": "A Mediterranean omelette on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-mediterranean-omelette": {
+    "file": "/img/niche-mediterranean-omelette",
+    "widths": [
+      480,
+      720,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "A Mediterranean omelette on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-mortadella-focaccia-tile": {
+    "file": "/img/niche-mortadella-focaccia-tile",
+    "widths": [
+      220,
+      330,
+      440,
+      600,
+      801
+    ],
+    "width": 801,
+    "height": 1216,
+    "alt": "A mortadella focaccia on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-mortadella-focaccia": {
+    "file": "/img/niche-mortadella-focaccia",
+    "widths": [
+      480,
+      720,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "A mortadella focaccia on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-caprese-focaccia-tile": {
+    "file": "/img/niche-caprese-focaccia-tile",
+    "widths": [
+      220,
+      330,
+      440,
+      600,
+      801
+    ],
+    "width": 801,
+    "height": 1216,
+    "alt": "A caprese focaccia on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-caprese-focaccia": {
+    "file": "/img/niche-caprese-focaccia",
+    "widths": [
+      480,
+      720,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "A caprese focaccia on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-mezze-board-tile": {
+    "file": "/img/niche-mezze-board-tile",
+    "widths": [
+      220,
+      330,
+      440,
+      600,
+      801
+    ],
+    "width": 801,
+    "height": 1216,
+    "alt": "A mezze board on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-mezze-board": {
+    "file": "/img/niche-mezze-board",
+    "widths": [
+      480,
+      720,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "A mezze board on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-aperol-spritz-tile": {
+    "file": "/img/niche-aperol-spritz-tile",
+    "widths": [
+      220,
+      330,
+      440,
+      600,
+      801
+    ],
+    "width": 801,
+    "height": 1216,
+    "alt": "An Aperol spritz on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-aperol-spritz": {
+    "file": "/img/niche-aperol-spritz",
+    "widths": [
+      480,
+      720,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "An Aperol spritz on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-espresso-martini-tile": {
+    "file": "/img/niche-espresso-martini-tile",
+    "widths": [
+      220,
+      330,
+      440,
+      600,
+      801
+    ],
+    "width": 801,
+    "height": 1216,
+    "alt": "An espresso martini on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "niche-espresso-martini": {
+    "file": "/img/niche-espresso-martini",
+    "widths": [
+      480,
+      720,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "An espresso martini on a marble stand in a lit arched niche",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "about-hero-land": {
+    "file": "/img/about-hero-land",
+    "widths": [
+      960,
+      1440,
+      1536
+    ],
+    "width": 1536,
+    "height": 1024,
+    "alt": "The fluted counter at ŚOLE, the burgundy wall and its lit arches behind",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "about-hero-port": {
+    "file": "/img/about-hero-port",
+    "widths": [
+      480,
+      768,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "The fluted counter at ŚOLE, the burgundy wall and its lit arches behind",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "about-detail-pendant": {
+    "file": "/img/about-detail-pendant",
+    "widths": [
+      400,
+      640,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "An amber ribbed-glass pendant glowing against the burgundy wall",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "about-detail-cups": {
+    "file": "/img/about-detail-cups",
+    "widths": [
+      400,
+      640,
+      1024
+    ],
+    "width": 1024,
+    "height": 1024,
+    "alt": "A stack of patterned paper cups beside a brass tamper",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "about-detail-hands": {
+    "file": "/img/about-detail-hands",
+    "widths": [
+      480,
+      800,
+      1200,
+      1536
+    ],
+    "width": 1536,
+    "height": 1024,
+    "alt": "Hands pouring latte art into a cappuccino",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "about-detail-counter": {
+    "file": "/img/about-detail-counter",
+    "widths": [
+      480,
+      800,
+      1200,
+      1536
+    ],
+    "width": 1536,
+    "height": 1024,
+    "alt": "Along the white fluted counter, warm light",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "cup-still": {
+    "file": "/img/cup-still",
+    "widths": [
+      280,
+      420,
+      560,
+      760,
       960
     ],
     "width": 960,
-    "height": 1440,
-    "alt": "The burgundy wall at ŚOLE with its lit arched alcoves",
-    "source": "venue",
-    "demo": true,
-    "note": "From the venue's own Instagram story (sharpened copy)"
-  },
-  "venue-counter": {
-    "file": "/img/venue-counter",
-    "widths": [
-      480,
-      840,
-      1280,
-      1776
-    ],
-    "width": 1776,
-    "height": 634,
-    "alt": "The white fluted counter at ŚOLE with its gold lettering",
-    "source": "venue",
-    "demo": true,
-    "note": "From the venue's own Instagram story (sharpened copy)"
+    "height": 1231,
+    "alt": "A burgundy ŚOLE takeaway cup with a gold double rule and the gold wordmark",
+    "source": "rendered",
+    "demo": false
   },
   "wax-seal": {
     "file": "/img/wax-seal",
@@ -373,6 +812,6 @@
     "alt": "",
     "source": "ai-demo",
     "demo": true,
-    "note": "AI-generated demo — replace with a real photo when available"
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
   }
 }

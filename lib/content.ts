@@ -74,44 +74,42 @@ const menuSchema = z.object({
     .min(1),
 });
 
-const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
 const link = z.object({ label: z.string(), href: z.string() });
 
 const siteSchema = z.object({
   opening: z.object({
-    heroLine: z.string(),
+    statusLine: z.object({ "grand-opening": z.string(), "opening-soon": z.string(), open: z.string() }),
     poster: z.object({ title: z.string(), text: z.string(), cta: z.string() }),
-    soonHeadline: z.string(),
-    soonAccent: z.string(),
+    openPoster: z.object({ title: z.string() }),
     list: z.object({ title: z.string(), sub: z.string(), submit: z.string(), thanks: z.string() }),
     menuPreview: z.string(),
   }),
   kicker: z.string(),
-  announcement: z.string(),
-  hero: z.object({
-    headline: z.string(),
-    accent: z.string(),
-    ctas: z.array(link).length(2),
-    packs: z
-      .array(z.object({ key: z.enum(["coffee", "brunch", "deli", "bar"]), label: z.string(), line: z.string(), image: z.string() }))
-      .length(4),
+  hero: z.object({ headline: z.string(), accent: z.string(), ctas: z.array(link).length(2) }),
+  journey: z.object({
+    title: z.string(),
+    moments: z.array(z.object({ key: z.string(), label: z.string(), line: z.string(), image: z.string() })).length(4),
   }),
-  story: z.object({ title: z.string(), signoff: z.string(), image: z.string() }),
-  entries: z.array(z.object({ title: z.string(), line: z.string(), href: z.string() })).length(3),
+  signatures: z.object({
+    kicker: z.string(),
+    panels: z.array(z.object({ name: z.string(), image: z.string(), tone: z.enum(["ivory", "beige", "burgundy"]) })).length(3),
+  }),
+  niches: z.object({ kicker: z.string(), title: z.string(), accent: z.string(), link: z.string(), items: z.array(z.string()).length(4) }),
   menu: z.object({
+    kicker: z.string(),
     title: z.string(),
     sub: z.string(),
     demoNote: z.string(),
     hostQuestion: z.string(),
     hostAnswer: z.string(),
-    tabs: z.array(z.object({ id: z.string(), label: z.string(), panel: hex, ink: hex, rule: hex })).min(1),
+    tabs: z.array(z.object({ id: z.string(), label: z.string() })).min(1),
   }),
   cart: z.object({ demoNote: z.string() }),
-  book: z.object({ table: z.string(), function: z.string(), catering: z.string(), quote: z.string() }),
-  society: z.object({ title: z.string(), sub: z.string(), stampsForReward: z.number().int().positive(), reward: z.string() }),
+  book: z.object({ table: z.string(), function: z.string(), catering: z.string(), requested: z.string(), quoted: z.string(), quote: z.string() }),
+  society: z.object({ title: z.string(), sub: z.string(), steps: z.array(z.string()).length(3), stampsForReward: z.number().int().positive(), reward: z.string() }),
   auth: z.object({ login: z.string(), signup: z.string() }),
-  about: z.object({ title: z.string(), quote: z.string(), ending: z.string(), image: z.string() }),
-  visit: z.object({ title: z.string(), opening: z.string() }),
+  about: z.object({ title: z.string(), quote: z.string(), captions: z.array(z.string()).length(4), close: z.string(), signoff: z.string() }),
+  visit: z.object({ title: z.string(), opening: z.string(), findUs: z.object({ value: z.array(z.string()).length(3), demo: demoFlag }) }),
   footer: z.object({ tagline: z.string(), family: z.string(), demoNote: z.string(), functions: z.string() }),
 });
 
@@ -142,7 +140,7 @@ export type ImageAsset = z.infer<typeof imageSchema> & { id: string };
 /** A value that may still be a placeholder. */
 export type Flagged<T> = { value: T; demo: boolean };
 
-export type MenuTab = { id: string; label: string; panel: string; ink: string; rule: string };
+export type MenuTab = { id: string; label: string };
 
 export type MenuItem = {
   /** Stable id: "<tab>--<name-slug>". */
@@ -156,7 +154,7 @@ export type MenuItem = {
   /** the menu tab it sits under: coffee, brunch, deli, bar, acai */
   tab: string;
   tabLabel: string;
-  /** the whole photo (item drawer) and its portrait crop (the arch tile), when the item has one */
+  /** the whole photo (item drawer) and its arch crop (the niche tile), when the item has one */
   photo?: ImageAsset;
   tile?: ImageAsset;
   demo: boolean;
@@ -276,11 +274,26 @@ export const site = siteData;
 export const opening = openingView(businessData.status.value, siteData.opening);
 export const societyRules = { stampsForReward: siteData.society.stampsForReward, reward: siteData.society.reward };
 
-export type HeroPack = { key: "coffee" | "brunch" | "deli" | "bar"; label: string; line: string; image: ImageAsset; href: string };
-export const heroPacks: HeroPack[] = siteData.hero.packs.map((pack) => {
-  if (!menuTabs.some((tab) => tab.id === pack.key)) throw new Error(`content: hero pack "${pack.key}" has no menu tab`);
-  return { key: pack.key, label: pack.label, line: pack.line, image: image(pack.image), href: `/menu/#${pack.key}` };
+export type Moment = { key: string; label: string; line: string; land: ImageAsset; port: ImageAsset };
+export const moments: Moment[] = siteData.journey.moments.map((m) => ({ key: m.key, label: m.label, line: m.line, land: image(`${m.image}-land`), port: image(`${m.image}-port`) }));
+
+export type Signature = { item: MenuItem; image: ImageAsset; tone: "ivory" | "beige" | "burgundy" };
+export const signaturePanels: Signature[] = siteData.signatures.panels.map((panel) => {
+  const item = signatures.find((entry) => entry.name === panel.name);
+  if (!item) throw new Error(`content: signature panel "${panel.name}" is not in menu.json signatures`);
+  return { item, image: image(panel.image), tone: panel.tone };
 });
+
+export const nicheItems: MenuItem[] = siteData.niches.items.map((name) => {
+  const item = menuItems.find((entry) => entry.name === name);
+  if (!item?.tile) throw new Error(`content: niche "${name}" is not on the menu with a photo`);
+  return item;
+});
+
+export const findUs = flagged(siteData.visit.findUs);
+
+/** the cup, rendered from the three.js scene (npm run cup); missing only before the first render */
+export const cupStill: ImageAsset | undefined = optionalImage("cup-still");
 
 export const allImages: ImageAsset[] = Object.keys(imagesData).map(image);
 

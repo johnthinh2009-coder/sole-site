@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { cartTotalCents, countItems, formatCents, toCents } from "@/lib/cart";
 import { STAMPS_FOR_REWARD } from "@/lib/society";
-import { business, menuItem, menuTabs, site } from "@/lib/content";
+import { business, menuItem, site } from "@/lib/content";
 import { cart, cartDrawer, societyActions, useCart, useCartDrawer, useSocietyCard } from "@/lib/store";
 import { IconArrowUpRight, IconCheck, IconClose, IconMinus, IconPlus } from "@/components/Icons";
 import { Picture } from "@/components/Picture";
@@ -103,10 +103,9 @@ export function CartDrawer() {
               {lines.map((line) => {
                 const item = menuItem(line.id);
                 if (!item) return null;
-                const tab = menuTabs.find((entry) => entry.id === item.tab);
                 return (
                   <li key={line.id} className="drawer-line" data-testid={`cart-line-${line.id}`}>
-                    <div className="drawer-thumb arch" style={{ background: tab?.panel, color: tab?.ink }}>
+                    <div className="drawer-thumb">
                       {item.tile ? <Picture image={item.tile} sizes="56px" alt="" /> : <span aria-hidden="true">{item.name.charAt(0)}</span>}
                     </div>
                     <div className="drawer-line-main">

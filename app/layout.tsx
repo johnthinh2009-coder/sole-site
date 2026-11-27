@@ -1,16 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import "./ui.css";
-import "./home.css";
-import "./pages.css";
-import "./menu.css";
-import "./book.css";
-import "./society.css";
+import "./shell.css";
 import { business, hasDemoContent, opening, pageTitle, siteUrl } from "@/lib/content";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CartButton } from "@/components/CartButton";
 import { Footer } from "@/components/Footer";
+import { Nav } from "@/components/Nav";
 
 // Subset locally to Latin + Ś (scripts/build-fonts.mjs), so the name never falls back to another face.
 const cormorant = localFont({
@@ -38,14 +34,6 @@ const jost = localFont({
   src: [{ path: "./fonts/jost-400.woff2", weight: "400", style: "normal" }],
   fallback: ["Arial", "sans-serif"],
   adjustFontFallback: "Arial",
-});
-// the printed lettering on the hero packaging: one weight heavier, capitals only (9 KB)
-const cormorantPrint = localFont({
-  variable: "--font-print",
-  display: "swap",
-  preload: false,
-  src: [{ path: "./fonts/cormorant-700-caps.woff2", weight: "700", style: "normal" }],
-  fallback: ["Times New Roman", "serif"],
 });
 // the medium cut (small caps, buttons) follows straight after: not preloaded
 const jostMedium = localFont({
@@ -106,9 +94,10 @@ const jsonLd = hasDemoContent
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-AU" className={`${cormorant.variable} ${cormorantText.variable} ${jost.variable} ${jostMedium.variable} ${cormorantPrint.variable}`} suppressHydrationWarning>
+    <html lang="en-AU" className={`${cormorant.variable} ${cormorantText.variable} ${jost.variable} ${jostMedium.variable}`} suppressHydrationWarning>
       <body>
         <div id="top" />
+        <Nav />
         {children}
         <Footer />
         {opening.shop && <CartButton floating />}

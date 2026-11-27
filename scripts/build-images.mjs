@@ -1,43 +1,49 @@
 /**
  * Image pipeline:  node scripts/build-images.mjs
  *
- * Reads the source material in _reference/ (read-only) plus any client photos
- * dropped into content/photos/, and writes AVIF + WebP files at the sizes the
- * site actually displays to public/img/, with the typed manifest
- * content/images.json. Originals are never modified.
+ * Reads the approved v2 photography in _reference/v2-images (read-only; see its
+ * MANIFEST.md), the wax seal blank in _reference/gpt-images, the cup still in
+ * content/renders (rendered from the three.js cup by `npm run cup`) and any
+ * client photos in content/photos/, and writes AVIF + WebP files at the sizes
+ * the site displays to public/img/, with the typed manifest content/images.json,
+ * the human-readable AI image log content/ai-manifest.md and the torn-paper
+ * contour content/tear.json. Originals are never modified.
  *
  * Every manifest entry carries
- *   source: "ai-demo"   an AI-generated demo image from _reference/gpt-images (see its MANIFEST.md)
- *           "venue"     a crop of the venue's own interior photo
+ *   source: "ai-demo"   an AI-generated image from _reference/v2-images (or the wax seal blank)
+ *           "rendered"  rendered in code (the three.js cup)
  *           "client"    a real photo supplied by the client (content/photos/)
- *   demo:   true for everything except "client"
+ *   demo:   true for everything except "client" and "rendered"
  *
  * To give a menu item a real photo: drop  content/photos/<id>.jpg  (or .png),
  * run `npm run images`, and set  "image": "<id>"  on the item in content/menu.json.
  */
-import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ref = (...p) => path.join(root, "_reference", ...p);
-const gpt = (name) => ref("gpt-images", `${name}.png`);
+const v2 = (name) => ref("v2-images", `${name}.png`);
 const outDir = path.join(root, "public", "img");
-const DEMO_NOTE = "AI-generated demo — replace with a real photo when available";
+const DEMO_NOTE = "AI-generated demo (Codex v2 set) — replace with a real photo when available";
 
 sharp.cache(false);
 const manifest = {};
+/** the AI manifest: one line per image, with the source file and what it shows */
+const log = [];
 
 /** Write one image at several widths in AVIF + WebP and record it. */
 async function emit(id, pipeline, meta, widths, { alpha = false, quality } = {}) {
   const base = await pipeline.png().toBuffer();
   const { width, height } = await sharp(base).metadata();
   const sizes = [...new Set(widths.map((w) => Math.min(w, width)))].sort((a, b) => a - b);
+  const q = quality ?? (alpha ? 60 : 54);
   for (const w of sizes) {
     const resized = sharp(base).resize({ width: w, kernel: "lanczos3" });
-    await resized.clone().avif({ quality: quality ?? (alpha ? 58 : 52), effort: 5 }).toFile(path.join(outDir, `${id}-${w}.avif`));
-    await resized.clone().webp({ quality: (quality ?? (alpha ? 58 : 52)) + 26, alphaQuality: 90, effort: 5 }).toFile(path.join(outDir, `${id}-${w}.webp`));
+    await resized.clone().avif({ quality: q, effort: 5 }).toFile(path.join(outDir, `${id}-${w}.avif`));
+    await resized.clone().webp({ quality: Math.min(92, q + 24), alphaQuality: 90, effort: 5 }).toFile(path.join(outDir, `${id}-${w}.webp`));
   }
   const largest = sizes.at(-1);
   manifest[id] = {
@@ -47,49 +53,273 @@ async function emit(id, pipeline, meta, widths, { alpha = false, quality } = {})
     height: Math.round((height / width) * largest),
     alt: meta.alt,
     source: meta.source,
-    demo: meta.source !== "client",
+    demo: meta.source === "ai-demo",
     ...(meta.note ? { note: meta.note } : {}),
   };
+  log.push({ id, from: meta.from ?? "", shows: meta.shows ?? "", source: meta.source });
   process.stdout.write(`  ${id}  ${sizes.join("/")}\n`);
 }
 
-/** Trim the transparent margin (keeping `pad` px) and report the box that was kept, in source pixels. */
-async function trimmed(file, pad = 6) {
-  const { info } = await sharp(file).trim({ threshold: 1 }).toBuffer({ resolveWithObject: true });
-  const meta = await sharp(file).metadata();
-  const left = Math.max(0, -info.trimOffsetLeft - pad);
-  const top = Math.max(0, -info.trimOffsetTop - pad);
-  const width = Math.min(meta.width - left, info.width + pad * 2);
-  const height = Math.min(meta.height - top, info.height + pad * 2);
-  return { pipeline: sharp(file).extract({ left, top, width, height }), box: { left, top, width, height } };
+const exists = (file) =>
+  access(file).then(
+    () => true,
+    () => false,
+  );
+
+/** RGBA buffer helpers */
+async function rgba(file) {
+  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return { data, width: info.width, height: info.height };
+}
+const fromRaw = (data, width, height) => sharp(data, { raw: { width, height, channels: 4 } });
+const smooth = (a, b, x) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/* ───────────── the torn-paper edge ─────────────
+   The contour of the real torn edge in paper-tear-edge.png (row by row), given a slow
+   extra wander so the tear reads at screen size. Both lips are built from the photo,
+   row by row, so their edges follow exactly the same line: the right lip is the photo
+   shifted, the left lip is each row mirrored about the contour. The line is written
+   to content/tear.json for the clip-paths in code. */
+const TEAR_H = 1536;
+const BAND = 340;
+const BAND_MID = 170;
+
+function wander(t) {
+  return 40 * Math.sin(2 * Math.PI * (0.92 * t + 0.13)) + 21 * Math.sin(2 * Math.PI * (2.35 * t + 0.41)) + 9 * Math.sin(2 * Math.PI * (4.6 * t + 0.77));
 }
 
-const ellipse = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`;
-/* ───────────── small helpers ───────────── */
-
-function mulberry(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-/** dark and light specks at a few low alphas only, so the PNG stays tiny */
-function grainTile(size) {
-  const rand = mulberry(5);
-  const grain = Buffer.alloc(size * size * 4);
-  for (let i = 0; i < size * size; i++) {
-    const dark = rand() < 0.5;
-    const level = Math.floor(rand() * 3);
-    grain[i * 4] = dark ? 60 : 255;
-    grain[i * 4 + 1] = dark ? 40 : 255;
-    grain[i * 4 + 2] = dark ? 20 : 255;
-    grain[i * 4 + 3] = level * (dark ? 4 : 5);
+async function tear() {
+  const src = await rgba(v2("paper-tear-edge"));
+  const { data, width: W, height: H } = src;
+  if (H !== TEAR_H) throw new Error("paper-tear-edge.png: unexpected height");
+  const edge = [];
+  for (let y = 0; y < H; y++) {
+    let x = 0;
+    while (x < W && data[(y * W + x) * 4 + 3] < 128) x++;
+    edge.push(x);
   }
-  return grain;
+  const mean = edge.reduce((a, b) => a + b, 0) / H;
+  const contour = edge.map((x, y) => BAND_MID + (x - mean) + wander(y / H));
+  const right = Buffer.alloc(BAND * H * 4);
+  const left = Buffer.alloc(BAND * H * 4);
+  const sample = (x, y, out, o) => {
+    const xi = Math.round(x);
+    if (xi < 0 || xi >= W) {
+      // beyond the photo: flat paper (right of the edge) or nothing (left of it)
+      if (xi >= W) data.copy(out, o, (y * W + W - 1) * 4, (y * W + W) * 4);
+      return;
+    }
+    data.copy(out, o, (y * W + xi) * 4, (y * W + xi) * 4 + 4);
+  };
+  for (let y = 0; y < H; y++) {
+    const c = contour[y];
+    for (let bx = 0; bx < BAND; bx++) {
+      const o = (y * BAND + bx) * 4;
+      sample(bx - c + edge[y], y, right, o);
+      sample(edge[y] + (c - bx), y, left, o);
+    }
+  }
+  const meta = (side) => ({ alt: "", source: "ai-demo", note: DEMO_NOTE, from: "paper-tear-edge.png", shows: `torn paper lip (${side})` });
+  await emit("tear-lip-r", fromRaw(right, BAND, H), meta("right"), [110, 170, 240], { alpha: true, quality: 62 });
+  await emit("tear-lip-l", fromRaw(left, BAND, H), meta("left"), [110, 170, 240], { alpha: true, quality: 62 });
+  // the line, every 8 rows: x is in source pixels from the band's middle, per 1536 of height
+  const step = 8;
+  const points = [];
+  for (let y = 0; y <= H; y += step) {
+    const c = contour[Math.min(H - 1, y)];
+    points.push([Number(((c - BAND_MID) / TEAR_H).toFixed(5)), Number((y / H).toFixed(5))]);
+  }
+  await writeFile(
+    path.join(root, "content", "tear.json"),
+    JSON.stringify({ _note: "Generated by scripts/build-images.mjs from paper-tear-edge.png. x: offset from the middle, in tear heights; y: 0-1 down. band: the lip image width per tear height; mid: where x=0 sits in it.", band: BAND / TEAR_H, mid: BAND_MID / BAND, points }) + "\n",
+  );
+  return { contour };
+}
+
+/* ───────────── the intro bean, split along the tear ─────────────
+   The bean is cut out of its dark backdrop (its own silhouette, softened at the
+   edge) and split in two along the same line as the screen: the bean box is shown
+   at BEAN_H of the tear's height, centred, so screen and bean line up exactly. */
+const BEAN_CROP = { left: 500, top: 200, width: 485, height: 634 };
+const BEAN_H = 0.5;
+
+async function bean(contour) {
+  const src = await rgba(v2("intro-bean"));
+  const { width: CW, height: CH } = BEAN_CROP;
+  const cut = Buffer.alloc(CW * CH * 4);
+  const cx = 742.5;
+  const cy = 517;
+  const rx = 206;
+  const ry = 296;
+  for (let y = 0; y < CH; y++) {
+    for (let x = 0; x < CW; x++) {
+      const sx = x + BEAN_CROP.left;
+      const sy = y + BEAN_CROP.top;
+      const i = (sy * src.width + sx) * 4;
+      const o = (y * CW + x) * 4;
+      const r = src.data[i];
+      const g = src.data[i + 1];
+      const b = src.data[i + 2];
+      const lum = 0.3 * r + 0.55 * g + 0.15 * b;
+      // inside the ellipse: solid; near its edge: by brightness (the backdrop is near-black)
+      const d = Math.hypot((sx - cx) / rx, (sy - cy) / ry);
+      const inner = 1 - smooth(0.9, 0.97, d);
+      const bright = smooth(16, 34, lum) * (1 - smooth(1.0, 1.06, d));
+      const a = Math.max(inner, bright);
+      cut[o] = r;
+      cut[o + 1] = g;
+      cut[o + 2] = b;
+      cut[o + 3] = Math.round(255 * a);
+    }
+  }
+  // which side of the tear each bean pixel is on (with a 1px soft edge)
+  const halves = { l: Buffer.from(cut), r: Buffer.from(cut) };
+  for (let y = 0; y < CH; y++) {
+    const t = 0.5 + ((y - CH / 2) / CH) * BEAN_H;
+    const row = Math.max(0, Math.min(TEAR_H - 1, Math.round(t * TEAR_H)));
+    const off = ((contour[row] - BAND_MID) / TEAR_H) * (CH / BEAN_H);
+    const split = CW / 2 + off;
+    for (let x = 0; x < CW; x++) {
+      const o = (y * CW + x) * 4 + 3;
+      const k = Math.max(0, Math.min(1, split - x + 0.5));
+      halves.l[o] = Math.round(halves.l[o] * k);
+      halves.r[o] = Math.round(halves.r[o] * (1 - k));
+    }
+  }
+  const meta = (side) => ({ alt: "", source: "ai-demo", note: DEMO_NOTE, from: "intro-bean.png", shows: `coffee bean, ${side} half` });
+  for (const side of ["l", "r"]) {
+    await emit(`bean-${side}`, fromRaw(halves[side], CW, CH), meta(side === "l" ? "left" : "right"), [240, 360, 485], { alpha: true, quality: 58 });
+    // the soft-focus copy for the hero, blurred once here rather than in the browser
+    const pad = 40;
+    const blurred = fromRaw(halves[side], CW, CH).extend({ top: pad, bottom: pad, left: pad, right: pad, background: { r: 0, g: 0, b: 0, alpha: 0 } }).blur(3.2);
+    await emit(`bean-${side}-soft`, blurred, meta(`${side === "l" ? "left" : "right"}, soft focus`), [280, 420, 565], { alpha: true, quality: 52 });
+  }
+  return { crop: BEAN_CROP, ratio: BEAN_H };
+}
+
+/* ───────────── the bean shards: one image each ───────────── */
+async function shards() {
+  const src = await rgba(v2("intro-bean-fragments"));
+  const { data, width: W, height: H } = src;
+  const S = 4;
+  const gw = Math.ceil(W / S);
+  const gh = Math.ceil(H / S);
+  const grid = new Uint8Array(gw * gh);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (data[(y * W + x) * 4 + 3] > 24) grid[Math.floor(y / S) * gw + Math.floor(x / S)] = 1;
+  const seen = new Int32Array(gw * gh).fill(-1);
+  const boxes = [];
+  for (let start = 0; start < gw * gh; start++) {
+    if (!grid[start] || seen[start] !== -1) continue;
+    const box = { x0: gw, y0: gh, x1: 0, y1: 0, n: 0 };
+    const stack = [start];
+    seen[start] = boxes.length;
+    while (stack.length) {
+      const p = stack.pop();
+      const px = p % gw;
+      const py = (p - px) / gw;
+      box.x0 = Math.min(box.x0, px);
+      box.y0 = Math.min(box.y0, py);
+      box.x1 = Math.max(box.x1, px);
+      box.y1 = Math.max(box.y1, py);
+      box.n++;
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+        [1, 1],
+        [-1, -1],
+        [1, -1],
+        [-1, 1],
+      ]) {
+        const nx = px + dx;
+        const ny = py + dy;
+        if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue;
+        const q = ny * gw + nx;
+        if (grid[q] && seen[q] === -1) {
+          seen[q] = boxes.length;
+          stack.push(q);
+        }
+      }
+    }
+    boxes.push(box);
+  }
+  const pieces = boxes
+    .filter((b) => b.n > 30)
+    .sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0)
+    .map((b) => {
+      const pad = 6;
+      const left = Math.max(0, b.x0 * S - pad);
+      const top = Math.max(0, b.y0 * S - pad);
+      return { left, top, width: Math.min(W, (b.x1 + 1) * S + pad) - left, height: Math.min(H, (b.y1 + 1) * S + pad) - top };
+    });
+  let n = 0;
+  for (const box of pieces) {
+    n++;
+    await emit(`shard-${n}`, sharp(v2("intro-bean-fragments")).extract(box), { alt: "", source: "ai-demo", note: DEMO_NOTE, from: "intro-bean-fragments.png", shows: "coffee bean shard / husk flake" }, [64, 128, 192], {
+      alpha: true,
+      quality: 60,
+    });
+  }
+  return n;
+}
+
+/* ───────────── photographs ───────────── */
+
+/** the niche photos: the arch's LED line runs at x 118–883, top y 92, down to y≈1270 (all twelve share the framing) */
+export const NICHE_CROP = { left: 100, top: 74, width: 801, height: 1216 };
+
+const MOMENTS = [
+  ["m1-coffee", "A cappuccino in a patterned paper cup set down on the marble counter in morning light", "Cappuccino"],
+  ["m2-brunch", "Eggs on toast, smashed avocado and a flat white on a linen table by the window", "Eggs on Toast, Smashed Avocado, Flat White"],
+  ["m3-deli", "Mortadella and caprese focaccia on a marble board, one lifted by hand", "Mortadella Focaccia, Caprese Focaccia"],
+  ["m4-bar", "An Aperol spritz on the marble counter in front of the lit arch at night", "Aperol Spritz"],
+];
+const SIGS = [
+  ["sig-01-cappuccino", "A cappuccino in a patterned paper cup, its lid beside it, on ivory", "Cappuccino"],
+  ["sig-02-iced-latte", "An iced latte in a tall glass on a gold-beige backdrop", "Iced Latte"],
+  ["sig-03-spritz", "An Aperol spritz in a wine glass on burgundy", "Aperol Spritz"],
+];
+const NICHES = [
+  ["niche-espresso", "An espresso on a marble stand in a lit arched niche", "Espresso"],
+  ["niche-cappuccino", "A cappuccino on a marble stand in a lit arched niche", "Cappuccino"],
+  ["niche-iced-latte", "An iced latte on a marble stand in a lit arched niche", "Iced Latte"],
+  ["niche-eggs-on-toast", "Eggs on toast on a marble stand in a lit arched niche", "Eggs on Toast"],
+  ["niche-smashed-avocado", "Smashed avocado on toast on a marble stand in a lit arched niche", "Smashed Avocado"],
+  ["niche-brunch-bagel", "A brunch bagel on a marble stand in a lit arched niche", "Brunch Bagel"],
+  ["niche-mediterranean-omelette", "A Mediterranean omelette on a marble stand in a lit arched niche", "Mediterranean Omelette"],
+  ["niche-mortadella-focaccia", "A mortadella focaccia on a marble stand in a lit arched niche", "Mortadella Focaccia"],
+  ["niche-caprese-focaccia", "A caprese focaccia on a marble stand in a lit arched niche", "Caprese Focaccia"],
+  ["niche-mezze-board", "A mezze board on a marble stand in a lit arched niche", "Mezze Board"],
+  ["niche-aperol-spritz", "An Aperol spritz on a marble stand in a lit arched niche", "Aperol Spritz"],
+  ["niche-espresso-martini", "An espresso martini on a marble stand in a lit arched niche", "Espresso Martini"],
+];
+const ABOUT = [
+  ["about-hero-land", "The fluted counter at ŚOLE, the burgundy wall and its lit arches behind", "Venue interior", [960, 1440, 1536]],
+  ["about-hero-port", "The fluted counter at ŚOLE, the burgundy wall and its lit arches behind", "Venue interior", [480, 768, 1024]],
+  ["about-detail-pendant", "An amber ribbed-glass pendant glowing against the burgundy wall", "Venue fixture", [400, 640, 1024]],
+  ["about-detail-cups", "A stack of patterned paper cups beside a brass tamper", "Venue equipment", [400, 640, 1024]],
+  ["about-detail-hands", "Hands pouring latte art into a cappuccino", "Cappuccino", [480, 800, 1200, 1536]],
+  ["about-detail-counter", "Along the white fluted counter, warm light", "Venue interior", [480, 800, 1200, 1536]],
+];
+
+async function photos() {
+  const ai = (from, shows) => ({ source: "ai-demo", note: DEMO_NOTE, from: `${from}.png`, shows });
+  for (const [id, alt, shows] of MOMENTS) {
+    await emit(`${id}-land`, sharp(v2(`${id}-land`)), { alt, ...ai(`${id}-land`, shows) }, [960, 1280, 1536]);
+    await emit(`${id}-port`, sharp(v2(`${id}-port`)), { alt, ...ai(`${id}-port`, shows) }, [480, 720, 1024]);
+  }
+  for (const [id, alt, shows] of SIGS) await emit(id, sharp(v2(id)), { alt, ...ai(id, shows) }, [640, 960, 1280, 1536]);
+  for (const [id, alt, shows] of NICHES) {
+    // the arch tile: cropped so the arch fills the frame (the LED line 18px inside the edge)
+    await emit(`${id}-tile`, sharp(v2(id)).extract(NICHE_CROP), { alt, ...ai(id, `${shows} (arch crop)`) }, [220, 330, 440, 600, 801]);
+    // the whole photo, for the item drawer
+    await emit(id, sharp(v2(id)), { alt, ...ai(id, shows) }, [480, 720, 1024]);
+  }
+  for (const [id, alt, shows, widths] of ABOUT) await emit(id, sharp(v2(id)), { alt, ...ai(id, shows) }, widths);
 }
 
 /* ───────────── main ───────────── */
@@ -97,123 +327,48 @@ function grainTile(size) {
 async function main() {
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
-  const boxes = {};
 
-  /* 1. the hero packaging: blank print areas, lettering is added in code */
-  console.log("packaging");
-  const packs = [
-    ["pack-cup", "A burgundy takeaway coffee cup with an ivory lid", [180, 260, 390, 520]],
-    ["pack-brunch-box", "A kraft brunch box with an ivory band", [240, 360, 540, 720]],
-    ["pack-deli-bag", "An ivory paper bag with rosemary focaccia", [180, 260, 390, 520]],
-    ["pack-spritz", "An orange spritz in a stemmed glass", [180, 260, 390, 520]],
-  ];
-  for (const [id, alt, widths] of packs) {
-    if (id === "pack-spritz") {
-      // the glass floats on its own: the paper napkin under its foot is cut away (the foot itself is kept).
-      // The box keeps the trimmed left/top/width, so the lettering's coordinates stay the same.
-      const box = { left: 81, top: 58, width: 1034, height: 1722 };
-      const { width, height } = await sharp(gpt(id)).metadata();
-      const keep = Buffer.from(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#000"/><g fill="#fff"><rect x="0" y="0" width="${width}" height="1462"/><path d="M552 1440L618 1440L672 1562L512 1562Z"/>${ellipse(584, 1660, 294, 114)}</g></svg>`,
-      );
-      const mask = await sharp(keep).blur(1.4).extractChannel(0).raw().toBuffer();
-      const rgba = await sharp(gpt(id)).ensureAlpha().raw().toBuffer();
-      for (let i = 0; i < width * height; i++) rgba[i * 4 + 3] = Math.round((rgba[i * 4 + 3] * mask[i]) / 255);
-      boxes[id] = box;
-      await emit(id, sharp(rgba, { raw: { width, height, channels: 4 } }).extract(box), { alt, source: "ai-demo", note: DEMO_NOTE }, widths, { alpha: true });
-      continue;
-    }
-    const { pipeline, box } = await trimmed(gpt(id));
-    boxes[id] = box;
-    await emit(id, pipeline, { alt, source: "ai-demo", note: DEMO_NOTE }, widths, { alpha: true });
-  }
+  console.log("tear + bean");
+  const { contour } = await tear();
+  await bean(contour);
+  console.log("shards");
+  const count = await shards();
+  console.log(`  ${count} shards`);
 
-  /* 2. floating bits */
-  console.log("bits");
-  const bits = {
-    "bit-bean-1": "A roasted coffee bean",
-    "bit-bean-2": "A roasted coffee bean",
-    "bit-bean-3": "A roasted coffee bean",
-    "bit-rosemary-1": "A sprig of rosemary",
-    "bit-rosemary-2": "A sprig of rosemary",
-    "bit-acai": "Açaí berries",
-  };
-  for (const [id, alt] of Object.entries(bits)) {
-    const { pipeline } = await trimmed(gpt(id), 4);
-    await emit(id, pipeline, { alt, source: "ai-demo", note: DEMO_NOTE }, [72, 144, 288], { alpha: true });
-  }
+  console.log("photographs");
+  await photos();
 
-  /* 3. the intro bean: cropped to the bean and faded out at the edges, so it sits on a CSS backdrop */
-  console.log("intro");
+  // the cup, rendered from the three.js scene (npm run cup); the hero still and the phone hero
+  const still = path.join(root, "content", "renders", "cup-still.png");
+  if (await exists(still)) {
+    await emit("cup-still", sharp(still), { alt: "A burgundy ŚOLE takeaway cup with a gold double rule and the gold wordmark", source: "rendered", from: "content/renders/cup-still.png", shows: "the 3D cup (three.js)" }, [280, 420, 560, 760, 960], {
+      alpha: true,
+      quality: 64,
+    });
+  } else console.log("  (no content/renders/cup-still.png yet: run `npm run cup`)");
+
+  // the wax seal: blank burgundy wax, the Ś is embossed on it in code
   {
-    const crop = { left: 480, top: 60, width: 1600, height: 1320 };
-    const fade = Buffer.from(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${crop.width}" height="${crop.height}"><defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0.62" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient></defs><rect width="100%" height="100%" fill="#000"/><ellipse cx="50%" cy="50%" rx="50%" ry="50%" fill="url(#g)"/></svg>`,
-    );
-    const mask = await sharp(fade).extractChannel(0).raw().toBuffer();
-    const rgb = await sharp(gpt("intro-bean")).extract(crop).removeAlpha().raw().toBuffer();
-    const rgba = Buffer.alloc(crop.width * crop.height * 4);
-    for (let i = 0, p = 0; i < crop.width * crop.height; i++, p += 4) {
-      rgba[p] = rgb[i * 3];
-      rgba[p + 1] = rgb[i * 3 + 1];
-      rgba[p + 2] = rgb[i * 3 + 2];
-      rgba[p + 3] = mask[i];
-    }
-    await emit("intro-bean", sharp(rgba, { raw: { width: crop.width, height: crop.height, channels: 4 } }), { alt: "", source: "ai-demo", note: DEMO_NOTE }, [480, 800, 1200], { alpha: true, quality: 50 });
+    const { info } = await sharp(ref("gpt-images", "wax-seal-blank.png")).trim({ threshold: 1 }).toBuffer({ resolveWithObject: true });
+    const meta = await sharp(ref("gpt-images", "wax-seal-blank.png")).metadata();
+    const pad = 2;
+    const left = Math.max(0, -info.trimOffsetLeft - pad);
+    const top = Math.max(0, -info.trimOffsetTop - pad);
+    const box = { left, top, width: Math.min(meta.width - left, info.width + pad * 2), height: Math.min(meta.height - top, info.height + pad * 2) };
+    await emit("wax-seal", sharp(ref("gpt-images", "wax-seal-blank.png")).extract(box), { alt: "", source: "ai-demo", note: DEMO_NOTE, from: "gpt-images/wax-seal-blank.png", shows: "blank wax seal (the Ś is SVG)" }, [72, 144, 216, 320], { alpha: true });
   }
 
-  /* 4. demo menu photos: the whole photo (item drawer) and a portrait crop (the arch tile) */
-  console.log("menu photos");
-  const demos = {
-    "demo-cappuccino": ["A cappuccino with latte art on the marble counter", 790],
-    "demo-iced-latte": ["An iced latte in a ribbed glass on the marble counter", 790],
-    "demo-eggs-toast": ["Soft scrambled eggs on sourdough with roast cherry tomatoes", 783],
-    "demo-focaccia": ["A mortadella, stracciatella and pistachio focaccia, cut in half", 800],
-    "demo-acai": ["An açaí bowl with banana, berries and granola", 771],
-    "demo-spritz": ["An orange spritz with ice and an orange slice", 800],
-  };
-  for (const [id, [alt, centre]] of Object.entries(demos)) {
-    await emit(id, sharp(gpt(id)), { alt, source: "ai-demo", note: DEMO_NOTE }, [480, 800, 1200]);
-    const width = 1066;
-    const left = Math.max(0, Math.min(1600 - width, Math.round(centre - width / 2)));
-    await emit(`${id}-tile`, sharp(gpt(id)).extract({ left, top: 0, width, height: 1280 }), { alt, source: "ai-demo", note: DEMO_NOTE }, [280, 420, 560, 840]);
-  }
-  // real photos from the client, when there are any: content/photos/<id>.(jpg|png)
+  // client photos, when there are any: content/photos/<id>.(jpg|png)
   const clientDir = path.join(root, "content", "photos");
   const clientFiles = await readdir(clientDir).catch(() => []);
   for (const file of clientFiles.filter((name) => /\.(jpe?g|png|webp)$/i.test(name))) {
     const id = file.replace(/\.[^.]+$/, "");
     const input = path.join(clientDir, file);
-    await emit(id, sharp(input).rotate(), { alt: "", source: "client" }, [480, 800, 1200]);
-    await emit(`${id}-tile`, sharp(input).rotate().resize({ width: 1066, height: 1280, fit: "cover" }), { alt: "", source: "client" }, [280, 420, 560, 840]);
+    await emit(id, sharp(input).rotate(), { alt: "", source: "client", from: `content/photos/${file}` }, [480, 720, 1024]);
+    await emit(`${id}-tile`, sharp(input).rotate().resize({ width: 801, height: 1216, fit: "cover" }), { alt: "", source: "client", from: `content/photos/${file}` }, [220, 330, 440, 600, 801]);
   }
 
-  /* 5. the venue: the lit arch (home story) and the fluted counter (about). No faces, no CCTV dome.
-        From the sharpened copies of the venue's own photos (same framing as _reference/interior, 5.78× and 2.11× larger). */
-  console.log("venue");
-  await emit(
-    "venue-arch",
-    sharp(gpt("enh-interior-arches")).extract({ left: 139, top: 162, width: 1803, height: 2705 }).modulate({ brightness: 1.03, saturation: 1.04 }),
-    { alt: "The burgundy wall at ŚOLE with its lit arched alcoves", source: "venue", note: "From the venue's own Instagram story (sharpened copy)" },
-    [320, 640, 960],
-  );
-  await emit(
-    "venue-counter",
-    sharp(gpt("enh-interior-counter")).extract({ left: 0, top: 2342, width: 1776, height: 634 }).modulate({ brightness: 1.02 }),
-    { alt: "The white fluted counter at ŚOLE with its gold lettering", source: "venue", note: "From the venue's own Instagram story (sharpened copy)" },
-    [480, 840, 1280, 1776],
-  );
-
-  /* 5b. the wax seal: blank burgundy wax, the Ś is embossed on it in code */
-  {
-    const { pipeline } = await trimmed(gpt("wax-seal-blank"), 2);
-    await emit("wax-seal", pipeline, { alt: "", source: "ai-demo", note: DEMO_NOTE }, [72, 144, 216, 320], { alpha: true });
-  }
-
-  /* 6b. paper grain: a faint tile laid over the ivory (about 3% at most) */
-  await sharp(grainTile(120), { raw: { width: 120, height: 120, channels: 4 } }).png({ compressionLevel: 9, palette: true, colours: 8 }).toFile(path.join(outDir, "grain.png"));
-
-  /* 7. brand: icon and social image (burgundy, gold lockup) */
+  /* brand: icon and social image (burgundy, gold lockup) */
   console.log("brand");
   const gold = "#B08D57";
   const burgundy = "#5B1220";
@@ -231,7 +386,6 @@ async function main() {
     .jpeg({ quality: 88 })
     .toFile(path.join(root, "public", "og.jpg"));
   const word = await tint(ref("brand", "wordmark-sole.svg"), 250, gold);
-  // the icon: the Ś of the wordmark on burgundy
   const sWidth = Math.round((await sharp(word).metadata()).width * 0.262);
   const sGlyph = await sharp(word).extract({ left: 0, top: 0, width: sWidth, height: 250 }).png().toBuffer();
   await sharp({ create: { width: 512, height: 512, channels: 4, background: burgundy } })
@@ -243,8 +397,12 @@ async function main() {
     .toFile(path.join(root, "app", "icon.png"));
 
   await writeFile(path.join(root, "content", "images.json"), JSON.stringify(manifest, null, 2) + "\n");
-  await writeFile(path.join(root, "scripts", "pack-boxes.json"), JSON.stringify(boxes, null, 2) + "\n");
-  console.log(`\n${Object.keys(manifest).length} images → content/images.json`);
+  const rows = log.map((entry) => `| \`${entry.id}\` | ${entry.source} | ${entry.from} | ${entry.shows} |`);
+  await writeFile(
+    path.join(root, "content", "ai-manifest.md"),
+    `# Image manifest\n\nGenerated by \`npm run images\`. Every image on the site, where it came from and what it shows.\n"ai-demo" images are AI-generated (the approved Codex v2 set in \`_reference/v2-images\`, see its MANIFEST.md): replace them with real photos before launch. "rendered" images are drawn in code.\n\n| id | source | from | shows |\n|---|---|---|---|\n${rows.join("\n")}\n`,
+  );
+  console.log(`\n${Object.keys(manifest).length} images → content/images.json, content/ai-manifest.md`);
 }
 
 main().catch((error) => {

@@ -3,10 +3,10 @@
 # ŚOLE Coffee House & Bar: working rules
 
 - Front end only. **No backend of any kind**: no API routes, no server, no database, no env secrets. Cart, bookings, quote requests, accounts and The ŚOLE Society are browser-only demos (localStorage) behind interfaces (`AuthProvider` in `lib/auth.ts`, the stores in `lib/store.ts`) so a real backend can plug in later.
-- `_reference/` is read-only source material. Never edit it. The image pipeline (`npm run images`) reads from it and writes to `public/img/`.
+- `_reference/` is read-only source material. Never edit it. The image pipeline (`npm run images`) reads from it (food and drink only from the approved set in `_reference/v2-images/`) and writes to `public/img/`, `content/images.json` and the image log `content/ai-manifest.md`. The cup still is rendered from the three.js scene by `npm run cup`.
 - Sister build `../le-bon-kumo` is the architecture reference only. Nothing here may look like Le Bon: no light blue, no Le Bon copy, no Le Bon photos.
 - Always write **ŚOLE** with the accent (U+015A). Slugs and file names use `sole`.
-- Copy: only what is in `content/*.json` (taken verbatim from the build prompt, Part 4, and `_reference/data`). Never invent headlines, slogans, facts, years, reviews, awards, staff names or opening dates.
+- Copy comes from the build briefs (SOLE-V2-*.md) and content/*.json (read through `lib/content.ts`). Never invent headlines, slogans, facts, years, reviews, awards, staff names or opening dates.
 - All content is read through `lib/content.ts` (zod-checked). No hard-coded content in components.
 - Demo values carry `demo: true`. `npm run check:content` lists them and exits 1 while any remain (the pre-launch gate).
 - Commit locally in logical commits. No `git push`.

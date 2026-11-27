@@ -1,47 +1,27 @@
 import Link from "next/link";
 import { business, hasDemoContent, site } from "@/lib/content";
-import { DEMO_NOTE_ID, Demo } from "@/components/Demo";
 import { NAV } from "@/lib/nav";
-
-/** The pleated glass pendant from the venue: a brass rod and a ribbed shade. Decoration only. */
-function Pendant() {
-  const pleats = Array.from({ length: 11 }, (_, i) => i);
-  return (
-    <svg className="footer-pendant" viewBox="0 0 60 96" width="60" height="96" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1">
-      <path d="M30 0v42" />
-      <path d="M27 42h6v5h-6z" />
-      <path d="M12 47h36c7 4 10 13 10 24 0 6-5 11-13 13H15C7 82 2 77 2 71c0-11 3-20 10-24z" />
-      {pleats.map((i) => {
-        const t = (i + 1) / 12;
-        const top = 12 + 36 * t;
-        const mid = 2 + 56 * t;
-        const bottom = 15 + 30 * t;
-        return <path key={i} d={`M${top.toFixed(1)} 47Q${mid.toFixed(1)} 66 ${bottom.toFixed(1)} 84`} strokeWidth="0.6" opacity="0.7" />;
-      })}
-    </svg>
-  );
-}
+import { DEMO_NOTE_ID, Demo } from "@/components/Demo";
+import { DoubleRule, Diamond, Pendant } from "@/components/graphic/Kit";
 
 /**
- * The footer: the burgundy wall, a double gold rule frame, and the giant gold
- * ŚOLE wordmark as the focal point. Explore and Visit columns, the family of
- * cafés (text only), and the demo note in small grey text.
+ * The footer: the burgundy plaster wall with one pendant hanging from its top
+ * edge, the giant gold ŚOLE wordmark and the tagline, the address and hours in
+ * a double gold frame, the pages, the family of cafés and the demo note.
  */
 export function Footer() {
   return (
-    <footer className="footer on-dark" data-testid="footer">
-      <div className="footer-frame frame frame--dark">
-        <Pendant />
+    <footer className="footer plaster on-dark" data-testid="footer">
+      <Pendant rod={78} width={64} className="footer-pendant" />
+      <div className="container footer-inner">
         <div className="footer-brand">
           <span className="mark mark-wordmark footer-wordmark" role="img" aria-label={business.name} data-testid="footer-wordmark" />
           <p className="caps footer-tagline">{site.footer.tagline}</p>
-          <span className="diamond-rule" aria-hidden="true">
-            <i />
-          </span>
+          <Diamond width={220} />
         </div>
 
-        <div className="footer-cols">
-          <nav aria-label="Explore">
+        <div className="footer-grid">
+          <nav className="footer-nav" aria-label="Explore">
             <h2 className="caps caps--gold">Explore</h2>
             <ul>
               {NAV.map((link) => (
@@ -56,27 +36,33 @@ export function Footer() {
               </li>
             </ul>
           </nav>
-          <div>
+
+          <DoubleRule tone="wall" className="footer-card" data-testid="footer-visit">
             <h2 className="caps caps--gold">Visit</h2>
-            <ul>
-              <li>{site.visit.title}</li>
-              <li>
-                <Demo demo={business.address.demo}>{business.address.value}</Demo>
-              </li>
+            <p className="footer-place">{site.visit.title}</p>
+            <p>
+              <Demo demo={business.address.demo}>{business.address.value}</Demo>
+            </p>
+            <Diamond width={120} />
+            <h2 className="caps caps--gold">Hours</h2>
+            <ul className="footer-hours">
               {business.hours.value.map((row) => (
                 <li key={row.days}>
+                  <span>{row.days}</span>
                   <Demo demo={business.hours.demo}>
-                    {row.days}: {row.open} – {row.close}
+                    {row.open} – {row.close}
                   </Demo>
                 </li>
               ))}
-              <li>
-                <a href={business.instagramUrl} target="_blank" rel="noreferrer" className="text-link">
-                  {business.instagramHandle}
-                  <span className="sr-only"> on Instagram (opens in a new tab)</span>
-                </a>
-              </li>
             </ul>
+          </DoubleRule>
+
+          <div className="footer-follow">
+            <h2 className="caps caps--gold">Follow</h2>
+            <a href={business.instagramUrl} target="_blank" rel="noreferrer" className="text-link">
+              {business.instagramHandle}
+              <span className="sr-only"> on Instagram (opens in a new tab)</span>
+            </a>
           </div>
         </div>
 

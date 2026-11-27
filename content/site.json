@@ -1,52 +1,67 @@
 {
-  "_note": "Site copy and wiring. The copy is taken verbatim from the build prompt (Part 4); edit it here, not in components.",
+  "_note": "Site copy and wiring. Copy comes from the v2 build briefs and content/*.json; edit it here, not in components.",
   "opening": {
-    "_note": "Shown by business.status (lib/status.ts). heroLine, poster and soonHeadline are verbatim from FIX-PROMPT-1; the opening-list microcopy is functional text written for the demo.",
-    "heroLine": "Now open in St Clair — grand opening soon.",
-    "poster": { "title": "Grand opening", "text": "Date coming soon. Follow us so you don't miss it.", "cta": "Instagram" },
-    "soonHeadline": "ŚOLE opens soon in St Clair.",
-    "soonAccent": "soon",
+    "_note": "Shown by business.status (lib/status.ts). statusLine and the poster are verbatim from the v2 full brief (opening-soon reuses FIX-PROMPT-1's line); the opening-list microcopy is functional text written for the demo.",
+    "statusLine": {
+      "grand-opening": "Now open in St Clair · grand opening soon",
+      "opening-soon": "ŚOLE opens soon in St Clair.",
+      "open": "Now open in St Clair"
+    },
+    "poster": {
+      "title": "Grand opening soon",
+      "text": "We're pouring in St Clair while we get ready for the big day. Follow along for the date.",
+      "cta": "Follow on Instagram"
+    },
+    "openPoster": { "title": "Now open in St Clair" },
     "list": { "title": "Join the opening list", "sub": "Your name and email. We'll let you know when the doors open.", "submit": "Join the list", "thanks": "You're on the list." },
     "menuPreview": "A preview of the menu. Ordering opens with the doors."
   },
-  "kicker": "COFFEE HOUSE & BAR · ST CLAIR",
-  "announcement": "Grand opening soon — follow @sole.coffee.house.bar for the date.",
+  "kicker": "ŚOLE · COFFEE HOUSE & BAR · ST CLAIR",
   "hero": {
     "headline": "A little European charm, a lot of soul.",
     "accent": "soul",
     "ctas": [
-      { "label": "Book a table", "href": "/book/" },
-      { "label": "See the menu", "href": "/menu/" }
-    ],
-    "packs": [
-      { "key": "coffee", "label": "COFFEE", "line": "Espresso from first light.", "image": "pack-cup" },
-      { "key": "brunch", "label": "BRUNCH", "line": "Long breakfasts, slow lunches.", "image": "pack-brunch-box" },
-      { "key": "deli", "label": "DELI", "line": "Artisan focaccia, made for sharing.", "image": "pack-deli-bag" },
-      { "key": "bar", "label": "BAR", "line": "Spritz, wine and cocktails.", "image": "pack-spritz" }
+      { "label": "See the menu", "href": "/menu/" },
+      { "label": "Book a table", "href": "/book/" }
     ]
   },
-  "story": {
-    "title": "A home away from home.",
-    "signoff": "With love, ŚOLE",
-    "image": "venue-arch"
+  "journey": {
+    "title": "From first coffee to last cocktail",
+    "moments": [
+      { "key": "coffee", "label": "7 AM · COFFEE", "line": "First light, first pour.", "image": "m1-coffee" },
+      { "key": "brunch", "label": "10 AM · BRUNCH", "line": "Long mornings, slow plates.", "image": "m2-brunch" },
+      { "key": "deli", "label": "1 PM · DELI", "line": "Focaccia, wrapped to go.", "image": "m3-deli" },
+      { "key": "bar", "label": "7 PM · BAR", "line": "Evenings under the arches.", "image": "m4-bar" }
+    ]
   },
-  "entries": [
-    { "title": "Menu", "line": "Coffee, brunch, deli and bar.", "href": "/menu/" },
-    { "title": "Book", "line": "Brunch, long lunches and functions.", "href": "/book/" },
-    { "title": "The ŚOLE Society", "line": "Eight stamps, a coffee on us.", "href": "/society/" }
-  ],
+  "signatures": {
+    "kicker": "SIGNATURES",
+    "panels": [
+      { "name": "Cappuccino", "image": "sig-01-cappuccino", "tone": "ivory" },
+      { "name": "Iced Latte", "image": "sig-02-iced-latte", "tone": "beige" },
+      { "name": "Aperol Spritz", "image": "sig-03-spritz", "tone": "burgundy" }
+    ]
+  },
+  "niches": {
+    "kicker": "THE MENU",
+    "title": "Every dish has its own arch.",
+    "accent": "arch",
+    "link": "See the full menu",
+    "items": ["Cappuccino", "Eggs on Toast", "Mortadella Focaccia", "Aperol Spritz"]
+  },
   "menu": {
-    "title": "The menu.",
+    "kicker": "THE MENU",
+    "title": "Coffee to cocktails.",
     "sub": "Coffee · Brunch · Deli · Bar",
     "demoNote": "Sample menu — our full menu is coming soon.",
     "hostQuestion": "Hosting something?",
     "hostAnswer": "Functions & catering",
     "tabs": [
-      { "id": "coffee", "label": "Coffee", "panel": "#ECE2D0", "ink": "#5B1220", "rule": "#84643A" },
-      { "id": "brunch", "label": "Brunch", "panel": "#C8A27A", "ink": "#3A0B14", "rule": "#5B1220" },
-      { "id": "deli", "label": "Deli", "panel": "#84643A", "ink": "#F6F0E6", "rule": "#E8D8B8" },
-      { "id": "bar", "label": "Bar", "panel": "#5B1220", "ink": "#C9A56B", "rule": "#B08D57" },
-      { "id": "acai", "label": "Açaí", "panel": "#3B1E3F", "ink": "#F6F0E6", "rule": "#C9A56B" }
+      { "id": "coffee", "label": "Coffee" },
+      { "id": "brunch", "label": "Brunch" },
+      { "id": "deli", "label": "Deli" },
+      { "id": "bar", "label": "Bar" },
+      { "id": "acai", "label": "Açaí" }
     ]
   },
   "cart": {
@@ -56,11 +71,14 @@
     "table": "Save us a seat.",
     "function": "Host it at ŚOLE.",
     "catering": "Focaccia, by the tray.",
+    "requested": "Requested. We'll confirm by email.",
+    "quoted": "Quote requested",
     "quote": "Thanks — we’ll call you within 24 hours with a quote."
   },
   "society": {
     "title": "The ŚOLE Society.",
     "sub": "One stamp for every visit. Eight stamps, a coffee on us.",
+    "steps": ["Order", "Get sealed", "Eighth one's on us."],
     "stampsForReward": 8,
     "reward": "coffee on us"
   },
@@ -71,12 +89,18 @@
   "about": {
     "title": "The journey of ŚOLE.",
     "quote": "The best moments happen around a table.",
-    "ending": "Come say hello.",
-    "image": "venue-counter"
+    "captions": ["The pendants", "The cups", "The pour", "The counter"],
+    "close": "Find us in St Clair.",
+    "signoff": "With love, ŚOLE"
   },
   "visit": {
     "title": "St Clair, Adelaide",
-    "opening": "Grand opening — details on Instagram"
+    "opening": "Grand opening — details on Instagram",
+    "findUs": {
+      "demo": true,
+      "_note": "Written from business.json's interior facts while the street address is unpublished; replace with real directions.",
+      "value": ["In St Clair, Adelaide SA.", "Look for the floor-to-ceiling windows and the deep burgundy wall.", "Inside: the white fluted counter, under the lit arches."]
+    }
   },
   "footer": {
     "tagline": "COFFEE HOUSE & BAR",

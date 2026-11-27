@@ -23,7 +23,7 @@ function walk(node, trail, file) {
   for (const [key, child] of Object.entries(node)) if (!key.startsWith("_")) walk(child, trail ? `${trail}.${key}` : key, file);
 }
 
-for (const file of ["business.json", "menu.json", "functions.json"]) walk(await load(file), "", file);
+for (const file of ["business.json", "menu.json", "functions.json", "site.json"]) walk(await load(file), "", file);
 const images = await load("images.json");
 const demoImages = Object.entries(images).filter(([, image]) => image.demo);
 

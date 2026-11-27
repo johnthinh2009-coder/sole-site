@@ -1,0 +1,34 @@
+# Image and demo menu index
+
+- `intro-bean.png` | Coffee bean motif
+- `intro-bean-fragments.png` | Coffee bean motif
+- `paper-tear-edge.png` | Paper reveal
+- `m1-coffee-land.png` | Cappuccino
+- `m1-coffee-port.png` | Cappuccino
+- `m2-brunch-land.png` | Eggs on Toast, Smashed Avocado, Flat White
+- `m2-brunch-port.png` | Eggs on Toast, Smashed Avocado, Flat White
+- `m3-deli-land.png` | Mortadella Focaccia, Caprese Focaccia
+- `m3-deli-port.png` | Mortadella Focaccia, Caprese Focaccia
+- `m4-bar-land.png` | Aperol Spritz
+- `m4-bar-port.png` | Aperol Spritz
+- `about-hero-land.png` | Venue interior
+- `about-hero-port.png` | Venue interior
+- `sig-01-cappuccino.png` | Cappuccino
+- `sig-02-iced-latte.png` | Iced Latte
+- `sig-03-spritz.png` | Aperol Spritz
+- `niche-espresso.png` | Espresso
+- `niche-cappuccino.png` | Cappuccino
+- `niche-iced-latte.png` | Iced Latte
+- `niche-eggs-on-toast.png` | Eggs on Toast
+- `niche-smashed-avocado.png` | Smashed Avocado
+- `niche-brunch-bagel.png` | Brunch Bagel
+- `niche-mediterranean-omelette.png` | Mediterranean Omelette
+- `niche-mortadella-focaccia.png` | Mortadella Focaccia
+- `niche-caprese-focaccia.png` | Caprese Focaccia
+- `niche-mezze-board.png` | Mezze Board
+- `niche-aperol-spritz.png` | Aperol Spritz
+- `niche-espresso-martini.png` | Espresso Martini
+- `about-detail-pendant.png` | Venue fixture
+- `about-detail-cups.png` | Venue equipment
+- `about-detail-hands.png` | Cappuccino
+- `about-detail-counter.png` | Venue interior
