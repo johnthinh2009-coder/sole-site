@@ -22,6 +22,8 @@ const isCurrent = (pathname: string, href: string) => pathname === href || pathn
 export function Nav() {
   const pathname = usePathname();
   const [hidden, setHidden] = useState(false);
+  // over the home hero, at the very top, the bar is see-through (the cups run up behind it, as in the video)
+  const [top, setTop] = useState(true);
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
@@ -36,6 +38,7 @@ export function Nav() {
     let down = false;
     const onScroll = () => {
       const y = window.scrollY;
+      setTop(y < 12);
       const delta = y - last;
       if (Math.abs(delta) < 6) return;
       const next = delta > 0 && y > 140;
@@ -51,7 +54,7 @@ export function Nav() {
 
   return (
     <>
-      <header className="nav" data-hidden={(hidden && !open) || undefined} data-testid="site-nav">
+      <header className="nav" data-hidden={(hidden && !open) || undefined} data-clear={(top && pathname === "/") || undefined} data-testid="site-nav">
         <div className="nav-inner">
           <nav className="nav-links nav-links--left" aria-label="Main">
             {NAV_LEFT.map(({ href, label }) => (

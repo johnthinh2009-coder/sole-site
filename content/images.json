@@ -784,18 +784,31 @@
     "demo": true,
     "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
   },
-  "cup-still": {
-    "file": "/img/cup-still",
+  "hero-cluster-desktop": {
+    "file": "/img/hero-cluster-desktop",
     "widths": [
-      280,
-      420,
-      560,
-      760,
-      960
+      960,
+      1440,
+      1920,
+      2400
     ],
-    "width": 960,
-    "height": 1231,
-    "alt": "A burgundy ŚOLE takeaway cup with a gold double rule and the gold wordmark",
+    "width": 2400,
+    "height": 1350,
+    "alt": "Four ŚOLE takeaway cups: burgundy with the gold wordmark, ivory COFFEE, charcoal BAR, gold-beige BRUNCH",
+    "source": "rendered",
+    "demo": false
+  },
+  "hero-cluster-phone": {
+    "file": "/img/hero-cluster-phone",
+    "widths": [
+      480,
+      720,
+      960,
+      1200
+    ],
+    "width": 1200,
+    "height": 1500,
+    "alt": "Four ŚOLE takeaway cups: burgundy with the gold wordmark, ivory COFFEE, charcoal BAR, gold-beige BRUNCH",
     "source": "rendered",
     "demo": false
   },

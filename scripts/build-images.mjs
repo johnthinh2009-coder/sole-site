@@ -18,7 +18,7 @@
  * To give a menu item a real photo: drop  content/photos/<id>.jpg  (or .png),
  * run `npm run images`, and set  "image": "<id>"  on the item in content/menu.json.
  */
-import { access, mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -322,9 +322,35 @@ async function photos() {
   for (const [id, alt, shows, widths] of ABOUT) await emit(id, sharp(v2(id)), { alt, ...ai(id, shows) }, widths);
 }
 
+/** the cup cluster, rendered from the three.js scene (npm run cup): the hero's still, desktop 16:9 and phone 4:5 */
+async function clusters() {
+  for (const [layout, widths] of [
+    ["desktop", [960, 1440, 1920, 2400]],
+    ["phone", [480, 720, 960, 1200]],
+  ]) {
+    const file = path.join(root, "content", "renders", `cluster-${layout}.png`);
+    if (!(await exists(file))) {
+      console.log(`  (no content/renders/cluster-${layout}.png yet: run \`npm run cup\`)`);
+      continue;
+    }
+    await emit(`hero-cluster-${layout}`, sharp(file), { alt: "Four ŚOLE takeaway cups: burgundy with the gold wordmark, ivory COFFEE, charcoal BAR, gold-beige BRUNCH", source: "rendered", from: `content/renders/cluster-${layout}.png`, shows: `the 3D cup cluster (three.js), ${layout} frame` }, widths, {
+      alpha: true,
+      quality: 60,
+    });
+  }
+
+}
+
 /* ───────────── main ───────────── */
 
 async function main() {
+  // `--only=cluster`: re-emit just the hero stills after `npm run cup`, keeping everything else as built
+  if (process.argv.includes("--only=cluster")) {
+    Object.assign(manifest, JSON.parse(await readFile(path.join(root, "content", "images.json"), "utf8")));
+    await clusters();
+    await writeFile(path.join(root, "content", "images.json"), JSON.stringify(manifest, null, 2) + "\n");
+    return;
+  }
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
 
@@ -338,14 +364,7 @@ async function main() {
   console.log("photographs");
   await photos();
 
-  // the cup, rendered from the three.js scene (npm run cup); the hero still and the phone hero
-  const still = path.join(root, "content", "renders", "cup-still.png");
-  if (await exists(still)) {
-    await emit("cup-still", sharp(still), { alt: "A burgundy ŚOLE takeaway cup with a gold double rule and the gold wordmark", source: "rendered", from: "content/renders/cup-still.png", shows: "the 3D cup (three.js)" }, [280, 420, 560, 760, 960], {
-      alpha: true,
-      quality: 64,
-    });
-  } else console.log("  (no content/renders/cup-still.png yet: run `npm run cup`)");
+  await clusters();
 
   // the wax seal: blank burgundy wax, the Ś is embossed on it in code
   {

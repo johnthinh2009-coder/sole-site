@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { business, cupStill, findUs, hasDemoContent, image, moments, menu, menuItems, menuTabs, nicheItems, signaturePanels, signatures, site, slugify } from "@/lib/content";
+import { business, findUs, heroStills, hasDemoContent, image, moments, menu, menuItems, menuTabs, nicheItems, signaturePanels, signatures, site, slugify } from "@/lib/content";
 import { LIP_BAND, tearLeft, tearRight, tearWindow } from "@/lib/tear";
 import { memberNumber, stampDate, stampTilt } from "@/lib/society";
 
@@ -94,8 +94,13 @@ describe("the content layer", () => {
     for (const id of ["bean-l", "bean-r", "tear-lip-l", "tear-lip-r", "m1-coffee-land", "m4-bar-port", "sig-03-spritz", "about-hero-land"]) {
       expect(image(id).source).toBe("ai-demo");
     }
-    expect(cupStill?.source).toBe("rendered");
-    expect(cupStill?.demo).toBe(false);
+    for (const still of [heroStills.desktop, heroStills.phone]) {
+      expect(still?.source).toBe("rendered");
+      expect(still?.demo).toBe(false);
+    }
+    // the stills keep the frames the scene renders: 16:9 and 4:5
+    expect(Math.abs(heroStills.desktop!.width / heroStills.desktop!.height - 16 / 9)).toBeLessThan(0.01);
+    expect(Math.abs(heroStills.phone!.width / heroStills.phone!.height - 4 / 5)).toBeLessThan(0.01);
     expect(read("content/ai-manifest.md")).toContain("intro-bean.png");
   });
 });

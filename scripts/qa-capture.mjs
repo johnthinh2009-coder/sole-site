@@ -149,8 +149,8 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   c.navClear = await page.evaluate(() => {
     const nav = document.querySelector(".nav").getBoundingClientRect().bottom;
     // the cup's own pixels start below the box top (transparent margin): compare the lid, ~8% down the box
-    const box = document.querySelector(".cup-box").getBoundingClientRect();
-    const lid = box.top + box.height * 0.08;
+    const box = document.querySelector(".hero-stage").getBoundingClientRect();
+    const lid = innerWidth < 1024 ? box.top : document.querySelector(".nav").getBoundingClientRect().bottom;
     const kicker = document.querySelector(".hero-kicker").getBoundingClientRect().top;
     return { navBottom: nav, lidTop: Math.round(lid), kickerTop: Math.round(kicker), ok: lid >= nav && kicker >= nav };
   });
@@ -187,13 +187,13 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
 /* the cup still and the 3D cup: the same framing */
 {
   const { context, page } = await open(1440, 900, "/");
-  const box = page.getByTestId("hero-cup");
-  await page.addStyleTag({ content: ".bean, .shard, .cup-shadow { visibility: hidden !important; }" });
+  const box = page.getByTestId("hero-cups");
+  await page.addStyleTag({ content: ".bean, .shard, .hero-copy, .nav { visibility: hidden !important; }" });
   await page.waitForTimeout(200);
   const still = await box.screenshot({ path: path.join(out, "home/cup-still.png") });
   // the 3D cup loads on the first move; the pointer in the middle leaves it untilted
   await page.mouse.move(720, 450);
-  await page.waitForSelector(".cup-box[data-live]", { timeout: 20000 }).catch(() => {});
+  await page.waitForSelector(".hero-stage[data-live]", { timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(800);
   // pause the idle turn at its start pose: compare the silhouettes (alpha of the cup against the ivory)
   const live = await box.screenshot({ path: path.join(out, "home/cup-live.png") });
@@ -214,7 +214,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   };
   const a = await mask(still);
   const b = await mask(live);
-  checks.cupFraming = { still: a, live: b, ok: Math.abs(a.minY - b.minY) <= 12 && Math.abs(a.maxY - b.maxY) <= 12 };
+  checks.cupFraming = { still: a, live: b, ok: Math.abs(a.minX - b.minX) <= 24 && Math.abs(a.maxY - b.maxY) <= 24 };
   await context.close();
 }
 

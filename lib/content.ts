@@ -292,8 +292,8 @@ export const nicheItems: MenuItem[] = siteData.niches.items.map((name) => {
 
 export const findUs = flagged(siteData.visit.findUs);
 
-/** the cup, rendered from the three.js scene (npm run cup); missing only before the first render */
-export const cupStill: ImageAsset | undefined = optionalImage("cup-still");
+/** the cup cluster, rendered from the three.js scene (npm run cup): the 16:9 and 4:5 frames; missing only before the first render */
+export const heroStills = { desktop: optionalImage("hero-cluster-desktop"), phone: optionalImage("hero-cluster-phone") };
 
 export const allImages: ImageAsset[] = Object.keys(imagesData).map(image);
 

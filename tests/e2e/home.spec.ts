@@ -18,7 +18,7 @@ test.describe("home: the intro", () => {
     expect(await page.locator(".hero-art").evaluate((el) => getComputedStyle(el).zIndex)).toBe("101");
     await expect(page.locator(".bean")).toHaveCount(2);
     await expect(page.locator(".bean").first()).toHaveCSS("animation-name", "intro-bean");
-    await expect(page.locator(".cup-box")).toHaveCSS("animation-name", "intro-cup");
+    await expect(page.getByTestId("hero-cups")).toHaveCSS("animation-name", "intro-stage");
     // it ends by itself (3.3s) on the resting hero
     await page.clock.runFor(3400);
     await expect(html).toHaveAttribute("data-intro", "done");
@@ -65,36 +65,64 @@ test.describe("home: the hero", () => {
     await expect(ctas).toHaveText(["See the menu", "Book a table"]);
     await expect(ctas.first()).toHaveAttribute("href", "/menu/");
     expect(await ctas.first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(91, 18, 32)");
-    // the cup stands centre-right on the fluted counter, its still painted first
-    const cup = (await page.getByTestId("hero-cup").boundingBox())!;
-    expect(cup.x + cup.width / 2).toBeGreaterThan(720);
-    await expect(page.getByTestId("hero-cup").locator(".cup-still img")).toHaveAttribute("src", /cup-still/);
-    await expect(page.locator(".hero-counter .fluted")).toHaveCount(1);
+    // the headline is compact, two lines, bottom left
+    const box = (await title.boundingBox())!;
+    expect(box.height).toBeLessThan(140);
+    expect(box.x).toBeLessThan(200);
+    expect(Math.round(parseFloat(await title.evaluate((el) => getComputedStyle(el).fontSize)))).toBe(56);
+    await expect(title.locator(".hero-line")).toHaveText(["A little European charm,", "a lot of soul."]);
+    const buttons = (await ctas.first().boundingBox())!;
+    expect(Math.round(buttons.height)).toBe(44);
+    expect(900 - (buttons.y + buttons.height)).toBeGreaterThanOrEqual(56);
+    expect(900 - (buttons.y + buttons.height)).toBeLessThanOrEqual(72);
+    // the cup cluster dominates the right: its still (16:9) covers the hero, painted first; no counter strip
+    const cups = page.getByTestId("hero-cups");
+    const stage = (await cups.boundingBox())!;
+    expect(stage.x + stage.width).toBe(1440);
+    expect(stage.height).toBeGreaterThanOrEqual(900);
+    await expect(cups.locator(".hero-still img")).toHaveJSProperty("complete", true);
+    expect(await cups.locator(".hero-still img").evaluate((el) => (el as HTMLImageElement).currentSrc)).toMatch(/hero-cluster-desktop/);
+    await expect(page.locator(".hero .fluted")).toHaveCount(0);
+    // one bean half settles, cropped, at the left edge; the other has left with the dark half
+    const left = (await page.locator(".bean--l").boundingBox())!;
+    expect(left.x).toBeLessThan(0);
+    expect((await page.locator(".bean--r").boundingBox())!.x).toBeGreaterThan(1440);
+    // seven bean pieces float around, some softer (further away)
+    await expect(page.locator(".shard")).toHaveCount(7);
+    const blurs = await page.locator(".shard-img").evaluateAll((els) => els.filter((el) => getComputedStyle(el).filter !== "none" && !getComputedStyle(el).filter.includes("blur(0px)")).length);
+    expect(blurs).toBeGreaterThanOrEqual(3);
+    // the bar is see-through over the hero at the top, as in the video
+    await expect(page.getByTestId("site-nav")).toHaveAttribute("data-clear");
   });
 
-  test("desktop: the three.js cup takes over from the still on the first move, not while loading", async ({ page }) => {
+  test("desktop: the three.js cups take over from the still on the first move, not while loading", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     await page.waitForTimeout(1500);
-    await expect(page.locator(".cup-canvas")).toHaveCount(0);
+    await expect(page.locator(".hero-canvas")).toHaveCount(0);
     await page.mouse.move(720, 450);
-    await expect(page.getByTestId("hero-cup")).toHaveAttribute("data-live", { timeout: 15000 });
-    await expect(page.locator(".cup-canvas")).toHaveCount(1);
+    await expect(page.getByTestId("hero-cups")).toHaveAttribute("data-live", { timeout: 20000 });
+    await expect(page.locator(".hero-canvas")).toHaveCount(1);
   });
 
-  test("phones (390×844): the cup above the words; the headline and both buttons on the first screen; no 3D", async ({ page }) => {
+  test("phones (390×844): the cluster in the top ~60% under the nav, the compact words below, all on the first screen; no 3D", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
-    const cup = (await page.getByTestId("hero-cup").boundingBox())!;
-    const title = (await page.getByTestId("hero-title").boundingBox())!;
-    expect(cup.y + cup.height).toBeLessThan(title.y);
-    expect(cup.y).toBeGreaterThan(56);
+    const stage = (await page.getByTestId("hero-cups").boundingBox())!;
+    const title = page.getByTestId("hero-title");
+    const box = (await title.boundingBox())!;
+    expect(stage.y).toBeGreaterThanOrEqual(56);
+    expect(stage.y + stage.height).toBeLessThanOrEqual(box.y);
+    expect((stage.y + stage.height) / 844).toBeGreaterThan(0.55);
+    expect(await page.getByTestId("hero-cups").locator(".hero-still img").evaluate((el) => (el as HTMLImageElement).currentSrc)).toMatch(/hero-cluster-phone/);
+    await expect(title.locator(".hero-line")).toHaveCount(2);
+    expect(Math.round(parseFloat(await title.evaluate((el) => getComputedStyle(el).fontSize)))).toBeGreaterThanOrEqual(32);
+    expect(box.height).toBeLessThan(90);
     for (const name of ["See the menu", "Book a table"]) {
-      const box = (await page.getByRole("link", { name, exact: true }).first().boundingBox())!;
-      expect(box.y + box.height, name).toBeLessThanOrEqual(844);
+      const button = (await page.getByRole("link", { name, exact: true }).first().boundingBox())!;
+      expect(button.y + button.height, name).toBeLessThanOrEqual(844);
     }
-    expect(title.y + title.height).toBeLessThan(844);
     await page.waitForTimeout(2500);
-    await expect(page.locator(".cup-canvas")).toHaveCount(0);
+    await expect(page.locator(".hero-canvas")).toHaveCount(0);
   });
 });
 

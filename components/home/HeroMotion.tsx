@@ -5,29 +5,27 @@ import { input, onTick } from "@/lib/ticker";
 
 type Scene = Awaited<ReturnType<typeof import("@/lib/cup/scene").createCupScene>>;
 
-const TAU = Math.PI * 2;
-const deg = (d: number) => (d * Math.PI) / 180;
-
 /**
- * The hero's motion, desktop only: the three.js cup (loaded after the intro,
- * on the visitor's first move and an idle moment) turns slowly (±18°), tilts towards the pointer
- * (10° at most) and makes a half turn as it lifts away with the scroll; the
- * bean halves and shards drift with the pointer (12px at most). One rAF loop
- * (lib/ticker), only while the hero is on screen and the tab is visible.
- * Phones, reduced motion and low-memory devices keep the pre-rendered still
- * and no per-frame script at all.
+ * The hero's motion, desktop only: the three.js cup cluster (loaded after the
+ * intro, on the visitor's first move and an idle moment) takes over from its
+ * identical still; the cups bob and sway slowly, lean towards the pointer and
+ * turn as the hero scrolls away; the bean half and the shards drift with the
+ * pointer (12px at most). One rAF loop (lib/ticker), only while the hero is on
+ * screen and the tab is visible. Phones, reduced motion and low-memory devices
+ * keep the pre-rendered still and no per-frame script at all.
  *
- * `/?cup=still` renders the still itself (scripts/render-cup.mjs).
+ * `/?cup=still&layout=desktop|phone` renders a still itself (scripts/render-cup.mjs).
  */
 export function HeroMotion() {
   useEffect(() => {
     const hero = document.getElementById("hero");
     const art = hero?.querySelector<HTMLElement>(".hero-art");
-    const box = hero?.querySelector<HTMLElement>(".cup-box");
-    if (!hero || !art || !box) return;
+    const stage = hero?.querySelector<HTMLElement>(".hero-stage");
+    if (!hero || !art || !stage) return;
 
-    if (new URLSearchParams(window.location.search).get("cup") === "still") {
-      void renderStill();
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("cup") === "still") {
+      void renderStill(params.get("layout") === "phone" ? "phone" : "desktop");
       return;
     }
 
@@ -36,18 +34,17 @@ export function HeroMotion() {
     let scene: Scene | null = null;
     let disposed = false;
     let heroH = hero.offsetHeight;
-    let boxW = box.clientWidth;
-    let boxH = box.clientHeight;
+    let stageW = stage.clientWidth;
+    let stageH = stage.clientHeight;
     const smooth = { x: 0, y: 0, p: 0 };
-    let t0 = 0;
 
     const motion =
       window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
       ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) >= 4;
 
+    let t0 = 0;
     const tick = (now: number) => {
-      if (!t0) t0 = now;
       smooth.x += (input.px - smooth.x) * 0.06;
       smooth.y += (input.py - smooth.y) * 0.06;
       const p = Math.max(0, Math.min(1, input.scrollY / heroH));
@@ -56,8 +53,8 @@ export function HeroMotion() {
       art.style.setProperty("--my", smooth.y.toFixed(4));
       art.style.setProperty("--hp", smooth.p.toFixed(4));
       if (scene) {
-        const idle = deg(18) * Math.sin(((now - t0) / 9000) * TAU);
-        scene.render({ yaw: idle + smooth.p * Math.PI + smooth.x * deg(4), pitch: smooth.y * deg(6), roll: -smooth.x * deg(7) });
+        if (!t0) t0 = now;
+        scene.render({ t: now - t0, px: smooth.x, py: smooth.y, p: smooth.p });
       }
     };
     const attach = () => {
@@ -78,17 +75,18 @@ export function HeroMotion() {
 
     const sizes = new ResizeObserver(() => {
       heroH = hero.offsetHeight;
-      boxW = box.clientWidth;
-      boxH = box.clientHeight;
-      scene?.resize(boxW, boxH, window.devicePixelRatio);
+      stageW = stage.clientWidth;
+      stageH = stage.clientHeight;
+      scene?.resize(stageW, stageH, window.devicePixelRatio);
     });
-    sizes.observe(box);
+    sizes.observe(stage);
     sizes.observe(hero);
 
-    if (!motion) return () => {
-      observer.disconnect();
-      sizes.disconnect();
-    };
+    if (!motion)
+      return () => {
+        observer.disconnect();
+        sizes.disconnect();
+      };
 
     const load = async () => {
       if (disposed) return;
@@ -96,19 +94,19 @@ export function HeroMotion() {
         const { createCupScene } = await import("@/lib/cup/scene");
         if (disposed) return;
         const canvas = document.createElement("canvas");
-        canvas.className = "cup-canvas";
-        box.append(canvas);
-        scene = await createCupScene(canvas);
+        canvas.className = "hero-canvas";
+        stage.append(canvas);
+        scene = await createCupScene(canvas, { layout: "desktop", maxDpr: 1.25, shadowSize: 1024 });
         if (disposed) return scene.dispose();
-        scene.resize(boxW, boxH, window.devicePixelRatio);
-        scene.render({ yaw: 0, pitch: 0, roll: 0 });
+        scene.resize(stageW, stageH, window.devicePixelRatio);
+        scene.render({ t: 0, px: 0, py: 0, p: 0 });
         // the first frame is up: cross over from the still
-        requestAnimationFrame(() => box.setAttribute("data-live", ""));
+        requestAnimationFrame(() => stage.setAttribute("data-live", ""));
       } catch {
         /* no WebGL: the still stays */
       }
     };
-    // the 3D cup replaces an identical still, so it waits for the visitor's first move (or key, or wheel)
+    // the 3D cups replace an identical still, so they wait for the visitor's first move (or key, or wheel)
     // and an idle moment: nothing heavy runs while the page is loading
     const wake = ["pointermove", "wheel", "keydown", "scroll"] as const;
     const onFirstInput = () => {
@@ -132,29 +130,29 @@ export function HeroMotion() {
       observer.disconnect();
       sizes.disconnect();
       scene?.dispose();
-      box.querySelector(".cup-canvas")?.remove();
-      box.removeAttribute("data-live");
+      stage.querySelector(".hero-canvas")?.remove();
+      stage.removeAttribute("data-live");
     };
   }, []);
   return null;
 }
 
-/** The still: the scene at rest, on a transparent canvas, for the build to capture. */
+/** A still: the cluster at rest, on a transparent canvas, for the build to capture. */
 let stillStarted = false;
-async function renderStill() {
+async function renderStill(layout: "desktop" | "phone") {
   if (stillStarted) return;
   stillStarted = true;
   document.documentElement.setAttribute("data-cup-still", "");
-  const { createCupScene, CUP_ASPECT } = await import("@/lib/cup/scene");
+  const { createCupScene, FRAME } = await import("@/lib/cup/scene");
   const canvas = document.createElement("canvas");
   canvas.id = "cup-still-canvas";
-  const h = 1000;
-  const w = Math.round(h * CUP_ASPECT);
+  const w = layout === "desktop" ? 1600 : 800;
+  const h = Math.round(w / FRAME[layout]);
   canvas.style.width = `${w}px`;
   canvas.style.height = `${h}px`;
   document.body.append(canvas);
-  const scene = await createCupScene(canvas, { maxDpr: 1.4 });
-  scene.resize(w, h, 1.4);
-  scene.render({ yaw: 0, pitch: 0, roll: 0 });
+  const scene = await createCupScene(canvas, { layout, maxDpr: 1.5, shadowSize: 4096 });
+  scene.resize(w, h, 1.5);
+  scene.render({ t: 0, px: 0, py: 0, p: 0 });
   canvas.setAttribute("data-ready", "");
 }
