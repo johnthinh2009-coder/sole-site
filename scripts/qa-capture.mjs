@@ -110,27 +110,37 @@ if (only) {
   process.exit(0);
 }
 
-/* ── home: the intro at 0, 0.4, 0.8, 1.2 and 1.8 seconds ── */
+/* ── home: the intro at exactly 0, 0.4, 0.8, 1.2 and 1.8 seconds ──
+   The intro is pure CSS, so each frame is taken with every animation paused and
+   set to that time (the page's own 1.7s clean-up timer is held back meanwhile). */
 for (const [width, height] of [
   [1440, 900],
   [375, 812],
 ]) {
   const target = await fresh("home", `frames-intro-${width}`);
-  const page = await open(width, height, { intro: true, wait: "commit" });
-  await page.waitForFunction(() => document.documentElement.dataset.intro !== undefined && performance.getEntriesByType("paint").length > 0);
-  await page.locator(".intro-bean img").first().evaluate((img) => img.decode().catch(() => null));
-  const sincePaint = await page.evaluate(() => performance.now() - (performance.getEntriesByType("paint")[0]?.startTime ?? 0));
-  const start = Date.now() - sincePaint;
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+  await context.addInitScript(() => {
+    const real = window.setTimeout;
+    window.setTimeout = (fn, ms, ...rest) => (ms === 1700 ? 0 : real(fn, ms, ...rest));
+  });
+  const page = await context.newPage();
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  await loadImages(page);
   const files = [];
   for (const t of [0, 400, 800, 1200, 1800]) {
-    const wait = start + t - Date.now();
-    if (wait > 0) await page.waitForTimeout(wait);
+    await page.evaluate((time) => {
+      for (const animation of document.getAnimations()) {
+        animation.pause();
+        animation.currentTime = time;
+      }
+    }, t);
+    await page.waitForTimeout(120);
     const file = path.join(target, `intro-${String(t).padStart(4, "0")}ms.png`);
     await page.screenshot({ path: file });
     files.push(file);
   }
   await sheet(files, target, { width, height });
-  await page.context().close();
+  await context.close();
 }
 
 /* ── home: the packaging at 200%, a hovered item, and the hero on a phone ── */
@@ -299,10 +309,13 @@ for (const [width, height] of [
   await page.waitForSelector('[data-testid="about-opening"][data-mode="scroll"]');
   await loadImages(page);
   await page.waitForTimeout(1600);
-  const distance = await page.evaluate(() => document.querySelector(".about-open").offsetHeight - innerHeight);
+  const { top, distance } = await page.evaluate(() => {
+    const section = document.querySelector(".about-open");
+    return { top: section.getBoundingClientRect().top + scrollY, distance: section.offsetHeight - innerHeight };
+  });
   const files = [];
   for (let i = 0; i < 5; i++) {
-    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), (distance * i) / 4);
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), i === 0 ? 0 : top + (distance * i) / 4);
     await page.waitForTimeout(200);
     const file = path.join(target, `frame-${i}.png`);
     await page.screenshot({ path: file });
