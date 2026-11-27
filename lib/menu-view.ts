@@ -44,7 +44,7 @@ export const isGrouped = (view: MenuView) => view.sort === "recommended" && view
 export function matches(item: MenuItem, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
-  return `${item.name} ${item.description} ${item.section} ${item.tabLabel}`.toLowerCase().includes(q);
+  return `${item.name} ${item.description} ${item.tabLabel}`.toLowerCase().includes(q);
 }
 
 export function sortItems(items: MenuItem[], sort: Sort): MenuItem[] {

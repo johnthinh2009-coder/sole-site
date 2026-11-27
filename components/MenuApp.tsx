@@ -149,8 +149,15 @@ export function MenuApp({ groups, signatures }: { groups: MenuGroup[]; signature
     const fromHash = window.location.hash.slice(1);
     const cat = groups.some((group) => group.id === fromHash) ? fromHash : store.get().cat;
     if (cat && isGrouped(store.get())) {
-      const id = window.setTimeout(() => scrollToSection(cat, "instant" as ScrollBehavior), 60);
-      return () => window.clearTimeout(id);
+      let live = true;
+      const land = () => live && scrollToSection(cat, "instant" as ScrollBehavior);
+      const id = window.setTimeout(land, 60);
+      // once the web fonts are in, the lines above have their final height: land again, exactly
+      void document.fonts.ready.then(() => window.setTimeout(land, 0));
+      return () => {
+        live = false;
+        window.clearTimeout(id);
+      };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

@@ -60,6 +60,14 @@ html[data-intro="play"] .intro {
   width: 100%;
   height: 100%;
   fill: #f6f0e6;
+  /* the paper only shows once it starts to tear */
+  opacity: 0;
+  animation: intro-fibre 0.12s linear 0.44s forwards;
+}
+@keyframes intro-fibre {
+  to {
+    opacity: 1;
+  }
 }
 @keyframes intro-slide {
   to {

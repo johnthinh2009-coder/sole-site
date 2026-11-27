@@ -9,13 +9,13 @@ import { Demo } from "@/components/Demo";
 
 /** Beans, rosemary and açaí around the group: left / top / size in % of the stage, never over the text. */
 const bits: HeroBit[] = [
-  { image: image("bit-bean-1"), left: -4.5, top: 44, size: 6, turn: -18, depth: 0.5, phone: true },
-  { image: image("bit-rosemary-1"), left: 30.5, top: 8, size: 8.2, turn: 24, depth: 0.3, phone: false },
-  { image: image("bit-bean-3"), left: 62, top: 14, size: 4.4, turn: 32, depth: 0.25, phone: true },
-  { image: image("bit-acai"), left: 93, top: 52, size: 6.6, turn: 0, depth: 0.7, phone: false },
-  { image: image("bit-bean-2"), left: 63, top: 90, size: 5.4, turn: -8, depth: 0.9, phone: true },
-  { image: image("bit-rosemary-2"), left: 3, top: 86, size: 8.4, turn: -12, depth: 1, phone: false },
-  { image: image("bit-bean-1"), left: 90.5, top: 17, size: 3.6, turn: 140, depth: 0.2, phone: false },
+  { image: image("bit-bean-1"), left: 5.5, top: 81, size: 6, turn: -18, depth: 0.9, phone: true },
+  { image: image("bit-rosemary-1"), left: 30.5, top: 5, size: 8.2, turn: 24, depth: 0.3, phone: false },
+  { image: image("bit-bean-3"), left: 34.5, top: 25, size: 4, turn: 32, depth: 0.25, phone: true },
+  { image: image("bit-acai"), left: 94.2, top: 55, size: 5.6, turn: 0, depth: 0.7, phone: false },
+  { image: image("bit-bean-2"), left: 77, top: 93, size: 5, turn: -8, depth: 1, phone: true },
+  { image: image("bit-rosemary-2"), left: 62, top: 87, size: 8.6, turn: -12, depth: 0.95, phone: false },
+  { image: image("bit-bean-1"), left: 91, top: 3, size: 3.6, turn: 140, depth: 0.2, phone: false },
 ];
 
 export default function HomePage() {
