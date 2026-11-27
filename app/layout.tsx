@@ -35,10 +35,16 @@ const cormorantText = localFont({
 const jost = localFont({
   variable: "--font-jost",
   display: "swap",
-  src: [
-    { path: "./fonts/jost-400.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/jost-500.woff2", weight: "500", style: "normal" },
-  ],
+  src: [{ path: "./fonts/jost-400.woff2", weight: "400", style: "normal" }],
+  fallback: ["Arial", "sans-serif"],
+  adjustFontFallback: "Arial",
+});
+// the medium cut (small caps, buttons) follows straight after: not preloaded
+const jostMedium = localFont({
+  variable: "--font-jost-medium",
+  display: "swap",
+  preload: false,
+  src: [{ path: "./fonts/jost-500.woff2", weight: "500", style: "normal" }],
   fallback: ["Arial", "sans-serif"],
   adjustFontFallback: "Arial",
 });
@@ -92,7 +98,7 @@ const jsonLd = hasDemoContent
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-AU" className={`${cormorant.variable} ${cormorantText.variable} ${jost.variable}`} suppressHydrationWarning>
+    <html lang="en-AU" className={`${cormorant.variable} ${cormorantText.variable} ${jost.variable} ${jostMedium.variable}`} suppressHydrationWarning>
       <body>
         <div id="top" />
         {children}

@@ -160,6 +160,21 @@ async function woodBoard(width, height) {
   return sharp(data, { raw: { width, height, channels: 3 } }).blur(0.6).modulate({ saturation: 0.92 });
 }
 
+/** dark and light specks at a few low alphas only, so the PNG stays tiny */
+function grainTile(size) {
+  const rand = mulberry(5);
+  const grain = Buffer.alloc(size * size * 4);
+  for (let i = 0; i < size * size; i++) {
+    const dark = rand() < 0.5;
+    const level = Math.floor(rand() * 3);
+    grain[i * 4] = dark ? 60 : 255;
+    grain[i * 4 + 1] = dark ? 40 : 255;
+    grain[i * 4 + 2] = dark ? 20 : 255;
+    grain[i * 4 + 3] = level * (dark ? 4 : 5);
+  }
+  return grain;
+}
+
 /* ───────────── main ───────────── */
 
 async function main() {
@@ -302,19 +317,7 @@ async function main() {
   await emit("scene-board", await woodBoard(1200, 760), { alt: "", source: "rendered", note: "Wood grain drawn by scripts/build-images.mjs: there is no wood photo in the reference. Swap for a photo of ŚOLE's own boards." }, [600, 1200]);
 
   /* 6b. paper grain: a faint tile laid over the ivory (about 3% at most) */
-  {
-    const size = 180;
-    const rand = mulberry(5);
-    const grain = Buffer.alloc(size * size * 4);
-    for (let i = 0; i < size * size; i++) {
-      const dark = rand() < 0.5;
-      grain[i * 4] = dark ? 60 : 255;
-      grain[i * 4 + 1] = dark ? 40 : 255;
-      grain[i * 4 + 2] = dark ? 20 : 255;
-      grain[i * 4 + 3] = Math.round(rand() * (dark ? 9 : 12));
-    }
-    await sharp(grain, { raw: { width: size, height: size, channels: 4 } }).png({ compressionLevel: 9 }).toFile(path.join(outDir, "grain.png"));
-  }
+  await sharp(grainTile(120), { raw: { width: 120, height: 120, channels: 4 } }).png({ compressionLevel: 9, palette: true, colours: 8 }).toFile(path.join(outDir, "grain.png"));
 
   /* 7. brand: icon and social image (burgundy, gold lockup) */
   console.log("brand");

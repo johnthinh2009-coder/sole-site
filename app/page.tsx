@@ -2,7 +2,7 @@ import Link from "next/link";
 import { business, heroPacks, image, site } from "@/lib/content";
 import { preloadImage } from "@/lib/preload";
 import { SiteHeader } from "@/components/SiteHeader";
-import { Intro } from "@/components/Intro";
+import { BEAN_SIZES, Intro } from "@/components/Intro";
 import { Hero, type HeroBit } from "@/components/Hero";
 import { Picture } from "@/components/Picture";
 import { Demo } from "@/components/Demo";
@@ -20,6 +20,8 @@ const bits: HeroBit[] = [
 
 export default function HomePage() {
   // the hero packaging is what the page opens on: fetch it before the CSS has even been parsed
+  // the intro bean is the very first thing painted on a first visit
+  preloadImage(image("intro-bean"), BEAN_SIZES);
   for (const pack of heroPacks) preloadImage(pack.image, "(max-width: 767px) 31vw, (max-width: 1100px) 26vw, 265px");
 
   return (

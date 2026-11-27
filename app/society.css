@@ -45,7 +45,7 @@
   gap: clamp(0.5rem, 2.2vw, 1rem);
   padding: clamp(1.7rem, 6vw, 2.6rem) clamp(1.8rem, 7vw, 3.1rem) clamp(1.6rem, 5vw, 2.2rem);
   background-image: url("/img/grain.png");
-  background-size: 180px 180px;
+  background-size: 120px 120px;
 }
 .soc-head {
   display: flex;

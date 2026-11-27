@@ -11,21 +11,17 @@
   position: relative;
   background: var(--burgundy);
 }
-.about-open[data-mode="scroll"] {
+/* tall enough to scroll through while the wall stays pinned (the layout never changes once the script starts) */
+.about-open {
   height: calc(100svh + 80vh);
 }
 .about-open-pin {
-  position: relative;
-  display: grid;
-  align-content: center;
-  min-height: max(calc(var(--bh) + 9rem), 560px);
-  overflow: hidden;
-}
-.about-open[data-mode="scroll"] .about-open-pin {
   position: sticky;
   top: 0;
+  display: grid;
+  align-content: center;
   height: 100svh;
-  min-height: 0;
+  overflow: hidden;
 }
 .about-open-copy {
   position: absolute;
@@ -110,6 +106,14 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .about-open {
+    height: auto;
+  }
+  .about-open-pin {
+    position: relative;
+    height: auto;
+    min-height: max(calc(var(--bh) + 9rem), 560px);
+  }
   .about-led path {
     stroke-dashoffset: 0;
   }
