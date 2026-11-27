@@ -144,6 +144,9 @@ function printCup(wordmark: HTMLImageElement) {
   return { colour, rough };
 }
 
+/** hand the main thread back between the heavy steps, so none of them is a long task */
+const yieldToMain = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
 export async function createCupScene(canvas: HTMLCanvasElement, { wordmarkUrl = "/brand/wordmark-sole.svg", maxDpr = 1.5 } = {}): Promise<CupScene> {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power", preserveDrawingBuffer: false });
   renderer.setClearColor(0x000000, 0);
@@ -152,6 +155,7 @@ export async function createCupScene(canvas: HTMLCanvasElement, { wordmarkUrl = 
   renderer.toneMappingExposure = 1.05;
 
   const scene = new Scene();
+  await yieldToMain();
   const pmrem = new PMREMGenerator(renderer);
   const room = new RoomEnvironment();
   const env = pmrem.fromScene(room, 0.04).texture;
@@ -176,8 +180,10 @@ export async function createCupScene(canvas: HTMLCanvasElement, { wordmarkUrl = 
   camera.position.set(0, 4.5, 13.1);
   camera.lookAt(0, 1.62, 0);
 
+  await yieldToMain();
   const wordmark = await loadWordmark(wordmarkUrl);
   const { colour, rough } = printCup(wordmark);
+  await yieldToMain();
   const map = new CanvasTexture(colour);
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -237,6 +243,9 @@ export async function createCupScene(canvas: HTMLCanvasElement, { wordmarkUrl = 
   cup.add(slot);
 
   scene.add(cup);
+  await yieldToMain();
+  // compile the shaders off the main thread where the browser can (KHR_parallel_shader_compile)
+  await renderer.compileAsync(scene, camera);
 
   const resize = (width: number, height: number, dpr: number) => {
     renderer.setPixelRatio(Math.min(dpr, maxDpr));

@@ -72,8 +72,11 @@ test.describe("home: the hero", () => {
     await expect(page.locator(".hero-counter .fluted")).toHaveCount(1);
   });
 
-  test("desktop: the three.js cup takes over from the still", async ({ page }) => {
-    await page.goto("/");
+  test("desktop: the three.js cup takes over from the still on the first move, not while loading", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.waitForTimeout(1500);
+    await expect(page.locator(".cup-canvas")).toHaveCount(0);
+    await page.mouse.move(720, 450);
     await expect(page.getByTestId("hero-cup")).toHaveAttribute("data-live", { timeout: 15000 });
     await expect(page.locator(".cup-canvas")).toHaveCount(1);
   });

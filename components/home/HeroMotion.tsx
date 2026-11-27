@@ -10,7 +10,7 @@ const deg = (d: number) => (d * Math.PI) / 180;
 
 /**
  * The hero's motion, desktop only: the three.js cup (loaded after the intro,
- * when the browser is idle) turns slowly (±18°), tilts towards the pointer
+ * on the visitor's first move and an idle moment) turns slowly (±18°), tilts towards the pointer
  * (10° at most) and makes a half turn as it lifts away with the scroll; the
  * bean halves and shards drift with the pointer (12px at most). One rAF loop
  * (lib/ticker), only while the hero is on screen and the tab is visible.
@@ -108,11 +108,18 @@ export function HeroMotion() {
         /* no WebGL: the still stays */
       }
     };
+    // the 3D cup replaces an identical still, so it waits for the visitor's first move (or key, or wheel)
+    // and an idle moment: nothing heavy runs while the page is loading
+    const wake = ["pointermove", "wheel", "keydown", "scroll"] as const;
+    const onFirstInput = () => {
+      wake.forEach((name) => window.removeEventListener(name, onFirstInput));
+      const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+      if (idle) idle(() => void load(), { timeout: 1500 });
+      else window.setTimeout(() => void load(), 300);
+    };
     const start = () => {
       attach();
-      const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
-      if (idle) idle(() => void load(), { timeout: 2500 });
-      else window.setTimeout(() => void load(), 600);
+      wake.forEach((name) => window.addEventListener(name, onFirstInput, { passive: true }));
     };
     if (document.documentElement.dataset.intro === "play") window.addEventListener("sole:intro", start, { once: true });
     else start();
@@ -120,6 +127,7 @@ export function HeroMotion() {
     return () => {
       disposed = true;
       window.removeEventListener("sole:intro", start);
+      wake.forEach((name) => window.removeEventListener(name, onFirstInput));
       detach();
       observer.disconnect();
       sizes.disconnect();

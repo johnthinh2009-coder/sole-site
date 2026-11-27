@@ -103,6 +103,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
 /* ── home: hero, moments, signatures, poster ── */
 for (const [w, h] of [[1440, 900], [390, 844]]) {
   const { context, page } = await open(w, h, "/");
+  if (w > 1000) await page.mouse.move(720, 450);
   await page.waitForTimeout(w > 1000 ? 4000 : 1200);
   await shot(page, `home/hero-${w}.png`);
   const journey = await page.getByTestId("journey").evaluate((el) => ({ top: el.getBoundingClientRect().top + window.scrollY, span: el.offsetHeight - window.innerHeight, h: el.offsetHeight }));
@@ -190,8 +191,9 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   await page.addStyleTag({ content: ".bean, .shard, .cup-shadow { visibility: hidden !important; }" });
   await page.waitForTimeout(200);
   const still = await box.screenshot({ path: path.join(out, "home/cup-still.png") });
+  // the 3D cup loads on the first move; the pointer in the middle leaves it untilted
+  await page.mouse.move(720, 450);
   await page.waitForSelector(".cup-box[data-live]", { timeout: 20000 }).catch(() => {});
-  await page.mouse.move(0, 0);
   await page.waitForTimeout(800);
   // pause the idle turn at its start pose: compare the silhouettes (alpha of the cup against the ivory)
   const live = await box.screenshot({ path: path.join(out, "home/cup-live.png") });
