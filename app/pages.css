@@ -4,7 +4,8 @@
    --p runs 0 → 1 as the section scrolls (AboutOpening); without it, the arch stays. */
 .about-open {
   --p: 0;
-  --bw: 100vw; /* the counter photo runs this wide */
+  /* the counter photo runs this wide: the screen, but never wider than the photo itself (1776px, shown at up to 1.14×) */
+  --bw: min(100vw, 1556px);
   --bh: calc(var(--bw) * 300 / 840);
   --al: 0.14; /* the arch: its left edge and its width, as parts of the photo's width */
   --aw: 0.22;
@@ -42,6 +43,7 @@
 }
 .about-band {
   position: relative;
+  justify-self: center;
   width: var(--bw);
   height: var(--bh);
 }
@@ -102,6 +104,7 @@
     font-size: clamp(2.6rem, 12vw, 3.6rem);
   }
   .about-band {
+    justify-self: start;
     margin-left: -8vw;
   }
 }

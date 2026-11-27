@@ -30,9 +30,12 @@ const faces = [
   ["jost", "500Medium", "jost-500.woff2"],
 ];
 
+// the hero's printed lettering only: one weight heavier, capitals and Ś
+faces.push(["cormorant-garamond", "700Bold", "cormorant-700-caps.woff2", "ABCDEFGHIJKLMNOPQRSTUVWXYZŚ"]);
+
 await mkdir(out, { recursive: true });
-for (const [family, style, file] of faces) {
-  const subset = await subsetFont(await readFile(src(family, style)), text, { targetFormat: "woff2" });
+for (const [family, style, file, only] of faces) {
+  const subset = await subsetFont(await readFile(src(family, style)), only ?? text, { targetFormat: "woff2" });
   await writeFile(path.join(out, file), subset);
   console.log(`${file}  ${(subset.length / 1024).toFixed(1)} KB`);
 }

@@ -15,3 +15,6 @@
 - `demo-focaccia.png` | Set D | mortadella, stracciatella and pistachio focaccia sandwich cut in half, show the fillings on ivory plate | AI-generated demo — replace with real photo when available
 - `demo-acai.png` | Set D | acai bowl with banana slices, berries and granola | AI-generated demo — replace with real photo when available
 - `demo-spritz.png` | Set D | orange spritz with ice and an orange slice in a stemmed balloon glass | AI-generated demo — replace with real photo when available
+- `enh-interior-counter.png` | Interior | Restored venue photograph of the fluted counter and original gold signage.
+- `enh-interior-arches.png` | Interior | Restored venue photograph of the lit alcoves, shelves and paper-cup stacks.
+- `wax-seal-blank.png` | Wax seal | Blank burgundy sealing wax, overhead cut-out | AI-generated demo — replace with real photo when available

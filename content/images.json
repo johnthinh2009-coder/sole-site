@@ -53,7 +53,7 @@
       520
     ],
     "width": 520,
-    "height": 952,
+    "height": 866,
     "alt": "An orange spritz in a stemmed glass",
     "source": "ai-demo",
     "demo": true,
@@ -334,161 +334,45 @@
   "venue-arch": {
     "file": "/img/venue-arch",
     "widths": [
-      312
+      320,
+      640,
+      960
     ],
-    "width": 312,
-    "height": 468,
+    "width": 960,
+    "height": 1440,
     "alt": "The burgundy wall at ŚOLE with its lit arched alcoves",
     "source": "venue",
     "demo": true,
-    "note": "From the venue's own Instagram story"
+    "note": "From the venue's own Instagram story (sharpened copy)"
   },
   "venue-counter": {
     "file": "/img/venue-counter",
     "widths": [
       480,
-      840
+      840,
+      1280,
+      1776
     ],
-    "width": 840,
-    "height": 300,
+    "width": 1776,
+    "height": 634,
     "alt": "The white fluted counter at ŚOLE with its gold lettering",
     "source": "venue",
     "demo": true,
-    "note": "From the venue's own Instagram story"
+    "note": "From the venue's own Instagram story (sharpened copy)"
   },
-  "scene-marble": {
-    "file": "/img/scene-marble",
+  "wax-seal": {
+    "file": "/img/wax-seal",
     "widths": [
-      560
+      72,
+      144,
+      216,
+      320
     ],
-    "width": 560,
-    "height": 540,
+    "width": 320,
+    "height": 313,
     "alt": "",
     "source": "ai-demo",
     "demo": true,
-    "note": "The marble counter top, cropped from a demo photo"
-  },
-  "scene-marble-b": {
-    "file": "/img/scene-marble-b",
-    "widths": [
-      560
-    ],
-    "width": 560,
-    "height": 338,
-    "alt": "",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "The marble counter top, cropped from a demo photo"
-  },
-  "set-cappuccino": {
-    "file": "/img/set-cappuccino",
-    "widths": [
-      120,
-      240,
-      360
-    ],
-    "width": 360,
-    "height": 297,
-    "alt": "A cappuccino",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "Cut out of a demo photo for the booking table"
-  },
-  "set-eggs": {
-    "file": "/img/set-eggs",
-    "widths": [
-      120,
-      240,
-      360
-    ],
-    "width": 360,
-    "height": 230,
-    "alt": "Eggs on toast",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "Cut out of a demo photo for the booking table"
-  },
-  "set-acai": {
-    "file": "/img/set-acai",
-    "widths": [
-      120,
-      240,
-      360
-    ],
-    "width": 360,
-    "height": 315,
-    "alt": "An açaí bowl",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "Cut out of a demo photo for the booking table"
-  },
-  "set-latte": {
-    "file": "/img/set-latte",
-    "widths": [
-      120,
-      240,
-      360
-    ],
-    "width": 360,
-    "height": 745,
-    "alt": "An iced latte",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "Cut out of a demo photo for the booking table"
-  },
-  "set-focaccia": {
-    "file": "/img/set-focaccia",
-    "widths": [
-      120,
-      240,
-      360
-    ],
-    "width": 360,
-    "height": 217,
-    "alt": "A focaccia on a plate",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "Cut out of a demo photo for the booking table"
-  },
-  "food-focaccia-a": {
-    "file": "/img/food-focaccia-a",
-    "widths": [
-      160,
-      320,
-      480
-    ],
-    "width": 480,
-    "height": 448,
-    "alt": "Half a mortadella focaccia",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "Cut out of a demo photo for the catering board"
-  },
-  "food-focaccia-b": {
-    "file": "/img/food-focaccia-b",
-    "widths": [
-      160,
-      320,
-      480
-    ],
-    "width": 480,
-    "height": 333,
-    "alt": "Half a mortadella focaccia",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "Cut out of a demo photo for the catering board"
-  },
-  "scene-board": {
-    "file": "/img/scene-board",
-    "widths": [
-      600,
-      1200
-    ],
-    "width": 1200,
-    "height": 760,
-    "alt": "",
-    "source": "rendered",
-    "demo": true,
-    "note": "Wood grain drawn by scripts/build-images.mjs: there is no wood photo in the reference. Swap for a photo of ŚOLE's own boards."
+    "note": "AI-generated demo — replace with a real photo when available"
   }
 }
