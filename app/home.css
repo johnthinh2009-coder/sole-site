@@ -1,0 +1,522 @@
+/* ───────────────────────── Home ───────────────────────── */
+
+/* ── the intro: an overlay only; the hero is fully rendered underneath ── */
+.intro {
+  display: none;
+}
+html[data-intro="play"] .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: block;
+  overflow: hidden;
+  cursor: pointer;
+  animation: intro-leave 0.01s linear 1.65s forwards;
+}
+.intro-defs {
+  position: absolute;
+}
+.intro-half {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  animation: intro-slide 1.1s var(--ease-in-out) 0.5s forwards;
+}
+.intro-half--l {
+  clip-path: url(#tear-l);
+  --slide: -55vw;
+}
+.intro-half--r {
+  clip-path: url(#tear-r);
+  --slide: 55vw;
+}
+/* near-black burgundy falling off into the wall colour, as in the photo */
+.intro-wall {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 62% 58% at 50% 54%, #5b1220 0%, #45101b 30%, #2f0912 62%, #2a0710 100%);
+}
+.intro-bean {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(92vw, 760px);
+  margin: calc(min(92vw, 760px) * -0.4125) 0 0 calc(min(92vw, 760px) * -0.5);
+  animation: intro-bean 1.1s var(--ease-in-out) 0.5s forwards;
+}
+.intro-bean img {
+  width: 100%;
+}
+.intro-half--l .intro-bean {
+  --drift: -3vw;
+}
+.intro-half--r .intro-bean {
+  --drift: 3vw;
+}
+/* the torn edge: a thin, uneven band of ivory paper fibre */
+.intro-fibre {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #f6f0e6;
+}
+@keyframes intro-slide {
+  to {
+    transform: translate3d(var(--slide), 0, 0);
+  }
+}
+@keyframes intro-bean {
+  to {
+    opacity: 0;
+    transform: translate3d(var(--drift), 0, 0);
+  }
+}
+@keyframes intro-leave {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* ── the hero: ivory poster paper ── */
+.hero {
+  position: relative;
+  overflow: clip;
+}
+.hero-defs {
+  position: absolute;
+}
+.hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.68fr) minmax(0, 1.32fr);
+  align-items: end;
+  gap: clamp(0.5rem, 2vw, 2rem);
+  min-height: min(calc(100svh - 116px), 820px);
+  padding-block: clamp(1.5rem, 4vh, 3rem) clamp(2.5rem, 7vh, 4.5rem);
+}
+.hero-copy {
+  position: relative;
+  z-index: 5;
+  padding-bottom: clamp(0.5rem, 3vh, 2rem);
+}
+.hero-kicker {
+  margin-bottom: 1.4rem;
+}
+.hero-title {
+  max-width: 11ch;
+  font-size: clamp(3rem, 5.9vw, 5.4rem);
+  color: var(--ink);
+}
+/* the hovered item's line: the space is always kept, so nothing moves */
+.hero-line {
+  min-height: 1.9rem;
+  margin-top: 1.1rem;
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: 1.35rem;
+  line-height: 1.4;
+  color: var(--gold-deep);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.hero-line[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.3rem;
+}
+
+/* the stage: every item stands on one ground plane */
+.hero-stage {
+  position: relative;
+  align-self: center;
+  width: 100%;
+  max-width: 880px;
+  margin-left: auto;
+  aspect-ratio: 820 / 610;
+  --px: 0;
+  --py: 0;
+}
+.pack {
+  position: absolute;
+  display: block;
+  border-radius: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+.pack:focus-visible {
+  outline-offset: 8px;
+}
+.pack-par,
+.pack-float,
+.pack-lift {
+  display: block;
+}
+/* pointer parallax: at most 12px, by depth */
+.pack-par {
+  transform: translate3d(calc(var(--px) * var(--depth) * -12px), calc(var(--py) * var(--depth) * -7px), 0);
+}
+/* a very slow float, each item on its own clock */
+.pack-float {
+  animation: idle-float calc(7s + var(--i) * 1.3s) ease-in-out calc(var(--i) * -2.1s) infinite;
+}
+.pack-lift {
+  position: relative;
+  transform: rotate(var(--turn));
+  transition: transform 0.45s var(--ease);
+}
+.pack img {
+  position: relative;
+  width: 100%;
+}
+/* a soft contact shadow on the shared ground, thrown down and to the right (light from the upper left) */
+.pack-shadow {
+  position: absolute;
+  left: 2%;
+  right: -10%;
+  bottom: -3.5%;
+  height: 13%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(58 30 16 / 0.34), rgb(58 30 16 / 0.12) 55%, rgb(58 30 16 / 0));
+  transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+}
+.pack[data-pack="brunch"] .pack-shadow {
+  left: 4%;
+  right: -4%;
+  bottom: -7%;
+  height: 26%;
+}
+.pack[data-pack="bar"] .pack-shadow {
+  left: 8%;
+  right: -6%;
+  bottom: 0;
+  height: 9%;
+}
+@media (hover: hover) {
+  .pack:hover .pack-lift,
+  .pack:focus-visible .pack-lift {
+    transform: translateY(-10px) rotate(var(--turn));
+  }
+  /* lifted off the paper: the shadow spreads and softens */
+  .pack:hover .pack-shadow,
+  .pack:focus-visible .pack-shadow {
+    opacity: 0.55;
+    transform: translateY(10px) scale(1.08);
+  }
+}
+
+/* the lettering, printed on */
+.pack-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+/* burgundy ink soaks into the paper: multiplied, so the paper's own shading and creases show through */
+.pack-ink--brunch,
+.pack-ink--deli {
+  fill: #5b1220;
+  mix-blend-mode: multiply;
+  opacity: 0.9;
+}
+/* gold foil on the cup: the cup's seam and shading still read through it */
+.pack-ink--coffee {
+  opacity: 0.93;
+}
+/* a pale gold decal on the glass: the drink shows through */
+.pack-ink--bar {
+  fill: #c9a56b;
+  mix-blend-mode: screen;
+  opacity: 0.94;
+}
+.pack-lift {
+  isolation: isolate;
+}
+
+/* beans, rosemary and açaí lying on the paper */
+.bit {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  transform: translate3d(calc(var(--px) * var(--depth) * -12px), calc(var(--py) * var(--depth) * -8px), 0);
+}
+.bit-drift {
+  display: block;
+  animation: idle-drift calc(9s + var(--i) * 1.7s) ease-in-out calc(var(--i) * -3.3s) infinite;
+}
+.bit img {
+  width: 100%;
+  transform: rotate(var(--turn));
+}
+@keyframes idle-float {
+  0%,
+  100% {
+    transform: translate3d(0, 4px, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+@keyframes idle-drift {
+  0%,
+  100% {
+    transform: translate3d(-3px, 2px, 0);
+  }
+  50% {
+    transform: translate3d(3px, -3px, 0);
+  }
+}
+/* off screen: nothing keeps animating */
+.hero[data-offscreen] .pack-float,
+.hero[data-offscreen] .bit-drift {
+  animation-play-state: paused;
+}
+
+/* the entrance, after the tear: the items rise into place, 90ms apart */
+html[data-intro="play"] .pack {
+  animation: pack-rise 0.75s var(--ease) calc(0.72s + var(--i) * 90ms) both;
+}
+html[data-intro="play"] .bit {
+  animation: bit-in 0.6s var(--ease) calc(1.1s + var(--i) * 50ms) both;
+}
+@keyframes pack-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 46px, 0);
+  }
+}
+@keyframes bit-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .hero-inner {
+    grid-template-columns: 1fr;
+    align-items: start;
+    min-height: 0;
+    padding-block: 0.5rem 3rem;
+  }
+  .hero-stage {
+    order: -1;
+    max-width: 620px;
+    margin-inline: auto;
+  }
+  .hero-copy {
+    padding-bottom: 0;
+  }
+  .hero-title {
+    max-width: 13ch;
+  }
+  .hero-line {
+    display: none;
+  }
+  .hero-ctas {
+    margin-top: 1.6rem;
+  }
+}
+@media (max-width: 767px) {
+  .hero-title {
+    font-size: clamp(2.6rem, 11.5vw, 3.4rem);
+  }
+  .hero-kicker {
+    margin-bottom: 1rem;
+  }
+  /* phones: a compact cluster, three bits, no parallax */
+  .bit:not([data-phone]) {
+    display: none;
+  }
+  .pack-par,
+  .bit {
+    transform: none;
+  }
+  .hero-ctas .btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* ── the story: a poster on the wall ── */
+.story {
+  padding-block: var(--rhythm);
+  background: var(--burgundy);
+}
+.story-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.55fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5.5rem);
+}
+.story-card {
+  padding: clamp(2.6rem, 6vw, 4.5rem) clamp(1.8rem, 6vw, 5rem);
+  text-align: center;
+}
+.story-title {
+  font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+  color: var(--burgundy);
+}
+.story-card .diamond-rule {
+  margin-block: 1.6rem 1.9rem;
+}
+.story-text {
+  display: grid;
+  gap: 1.05rem;
+  max-width: 54ch;
+  margin-inline: auto;
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: clamp(1.14rem, 1.5vw, 1.3rem);
+  line-height: 1.5;
+  color: rgb(30 26 24 / 0.9);
+}
+.story-signoff {
+  margin-top: 1.9rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.5rem;
+  color: var(--gold-deep);
+}
+.story-arch {
+  justify-self: center;
+  width: min(100%, 290px);
+  aspect-ratio: 312 / 468;
+  background: var(--burgundy-deep);
+}
+.story-arch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 899px) {
+  .story-inner {
+    grid-template-columns: 1fr;
+  }
+  .story-arch {
+    order: -1;
+    width: min(62%, 240px);
+  }
+}
+
+/* ── the three ways in: large serif lines, gold hairlines between them ── */
+.entries {
+  padding-block: var(--rhythm);
+}
+.entries-list {
+  border-top: 1px solid var(--rule);
+}
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem clamp(1rem, 3vw, 2.5rem);
+  padding-block: clamp(1.5rem, 3.4vw, 2.5rem);
+  border-bottom: 1px solid var(--rule);
+}
+.entry-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.3rem, 5.6vw, 4.6rem);
+  line-height: 1;
+  color: var(--burgundy);
+  transition: transform 0.45s var(--ease);
+}
+.entry-line {
+  max-width: 24ch;
+  font-size: 1.02rem;
+  color: var(--ink-soft);
+  text-align: right;
+}
+/* a small arch outline that lights up on hover, with the arrow inside it */
+.entry-arch {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  width: 46px;
+  height: 64px;
+  padding-bottom: 14px;
+  border: 1.5px solid var(--rule);
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+  color: var(--gold-deep);
+  transition: border-color 0.35s var(--ease), background-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+.entry-arrow {
+  display: block;
+  transition: transform 0.45s var(--ease);
+}
+.entry:hover .entry-title,
+.entry:focus-visible .entry-title {
+  transform: translateX(10px);
+}
+.entry:hover .entry-arch,
+.entry:focus-visible .entry-arch {
+  border-color: var(--arch-light);
+  background: var(--burgundy);
+  color: var(--arch-light);
+}
+.entry:hover .entry-arrow,
+.entry:focus-visible .entry-arrow {
+  transform: translateX(5px);
+}
+@media (max-width: 699px) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .entry-line {
+    grid-column: 1;
+    grid-row: 2;
+    max-width: none;
+    text-align: left;
+  }
+  .entry-arch {
+    grid-row: 1 / span 2;
+  }
+}
+
+/* ── hours and location ── */
+.strip {
+  padding-bottom: var(--rhythm);
+}
+.strip-inner {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem clamp(1.5rem, 4vw, 3.5rem);
+  padding: clamp(1.8rem, 4vw, 2.75rem) clamp(1.5rem, 4vw, 3rem);
+}
+.strip h2 {
+  margin-bottom: 0.7rem;
+}
+.strip-big {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.55rem;
+  line-height: 1.2;
+  color: var(--burgundy);
+}
+.strip p + p {
+  margin-top: 0.2rem;
+}
+.strip .btn {
+  margin-top: 1rem;
+}
+@media (max-width: 799px) {
+  .strip-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pack-float,
+  .bit-drift {
+    animation: none;
+  }
+}
