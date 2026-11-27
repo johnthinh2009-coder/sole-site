@@ -1,0 +1,81 @@
+{
+  "_note": "Site copy and wiring. The copy is taken verbatim from the build prompt (Part 4); edit it here, not in components.",
+  "flags": {
+    "grandOpening": true
+  },
+  "kicker": "COFFEE HOUSE & BAR · ST CLAIR",
+  "announcement": "Grand opening soon — follow @sole.coffee.house.bar for the date.",
+  "hero": {
+    "headline": "A little European charm, a lot of soul.",
+    "accent": "soul",
+    "ctas": [
+      { "label": "Book a table", "href": "/book/" },
+      { "label": "See the menu", "href": "/menu/" }
+    ],
+    "packs": [
+      { "key": "coffee", "label": "COFFEE", "line": "Espresso from first light.", "image": "pack-cup" },
+      { "key": "brunch", "label": "BRUNCH", "line": "Long breakfasts, slow lunches.", "image": "pack-brunch-box" },
+      { "key": "deli", "label": "DELI", "line": "Artisan focaccia, made for sharing.", "image": "pack-deli-bag" },
+      { "key": "bar", "label": "BAR", "line": "Spritz, wine and cocktails.", "image": "pack-spritz" }
+    ]
+  },
+  "story": {
+    "title": "A home away from home.",
+    "signoff": "With love, ŚOLE",
+    "image": "venue-arch"
+  },
+  "entries": [
+    { "title": "Menu", "line": "Coffee, brunch, deli and bar.", "href": "/menu/" },
+    { "title": "Book", "line": "Brunch, long lunches and functions.", "href": "/book/" },
+    { "title": "The ŚOLE Society", "line": "Eight stamps, a coffee on us.", "href": "/society/" }
+  ],
+  "menu": {
+    "title": "The menu.",
+    "sub": "Coffee · Brunch · Deli · Bar",
+    "demoNote": "Sample menu — our full menu is coming soon.",
+    "hostQuestion": "Hosting something?",
+    "hostAnswer": "Functions & catering",
+    "tabs": [
+      { "id": "coffee", "label": "Coffee", "panel": "#ECE2D0", "ink": "#5B1220", "rule": "#84643A" },
+      { "id": "brunch", "label": "Brunch", "panel": "#C8A27A", "ink": "#3A0B14", "rule": "#5B1220" },
+      { "id": "deli", "label": "Deli", "panel": "#84643A", "ink": "#F6F0E6", "rule": "#E8D8B8" },
+      { "id": "bar", "label": "Bar", "panel": "#5B1220", "ink": "#C9A56B", "rule": "#B08D57" },
+      { "id": "acai", "label": "Açaí", "panel": "#3B1E3F", "ink": "#F6F0E6", "rule": "#C9A56B" }
+    ]
+  },
+  "cart": {
+    "demoNote": "Demo — no payment is taken"
+  },
+  "book": {
+    "table": "Save us a seat.",
+    "function": "Host it at ŚOLE.",
+    "catering": "Focaccia, by the tray.",
+    "quote": "Thanks — we’ll call you within 24 hours with a quote."
+  },
+  "society": {
+    "title": "The ŚOLE Society.",
+    "sub": "One stamp for every visit. Eight stamps, a coffee on us.",
+    "stampsForReward": 8,
+    "reward": "coffee on us"
+  },
+  "auth": {
+    "login": "Welcome back.",
+    "signup": "Your first stamp is on us."
+  },
+  "about": {
+    "title": "The journey of ŚOLE.",
+    "quote": "The best moments happen around a table.",
+    "ending": "Come say hello.",
+    "image": "venue-counter"
+  },
+  "visit": {
+    "title": "St Clair, Adelaide",
+    "opening": "Grand opening — details on Instagram"
+  },
+  "footer": {
+    "tagline": "COFFEE HOUSE & BAR",
+    "family": "Our family of cafés: Lumi Lane · Lightsview — Le Bon · Dernancourt",
+    "demoNote": "Demo website — menu, prices, hours and contact details are placeholders.",
+    "functions": "Functions & Catering"
+  }
+}
