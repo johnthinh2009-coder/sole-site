@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { HeroPack, ImageAsset } from "@/lib/content";
+import { HERO_SIZES, type PackMotion, packPose, shadowPose } from "@/lib/float";
 
 /* ───────────── lettering: live text, placed on each item's blank print area ───────────── */
 
-/** Cormorant Garamond SemiBold capitals: advance widths in em (close enough for spacing along an arc). */
-const ADVANCE: Record<string, number> = { A: 0.68, B: 0.6, C: 0.66, D: 0.75, E: 0.57, F: 0.53, H: 0.78, I: 0.33, L: 0.53, N: 0.77, O: 0.76, R: 0.63, U: 0.73 };
-const TRACK = 0.06;
+/** Cormorant Garamond Bold capitals: advance widths in em (close enough for spacing along an arc). */
+const ADVANCE: Record<string, number> = { A: 0.7, B: 0.62, C: 0.68, D: 0.77, E: 0.59, F: 0.55, H: 0.8, I: 0.34, L: 0.55, N: 0.79, O: 0.78, R: 0.65, U: 0.75 };
 
 type Arc = {
   /** centre of the lettering, in the picture's own pixels */
@@ -18,6 +18,7 @@ type Arc = {
   radius: number;
   sag: number;
   size: number;
+  track: number;
 };
 
 /**
@@ -28,7 +29,7 @@ type Arc = {
  */
 function ArcWord({ word, arc, shade }: { word: string; arc: Arc; shade?: (t: number) => string }) {
   const letters = [...word];
-  const widths = letters.map((ch) => ((ADVANCE[ch] ?? 0.6) + TRACK) * arc.size);
+  const widths = letters.map((ch) => ((ADVANCE[ch] ?? 0.62) + arc.track) * arc.size);
   const total = widths.reduce((a, b) => a + b, 0);
   let run = 0;
   return (
@@ -55,17 +56,20 @@ const lerp = (a: number, b: number, t: number) => Math.round(a + (b - a) * t);
 /** gold foil under a light from the upper left: brighter on the lit side of the cup, deeper in its shade */
 const goldShade = (t: number) => {
   const k = Math.max(0, Math.min(1, t + 0.5));
-  return `rgb(${lerp(214, 150, k)} ${lerp(180, 118, k)} ${lerp(124, 70, k)})`;
+  return `rgb(${lerp(218, 150, k)} ${lerp(184, 118, k)} ${lerp(128, 70, k)})`;
 };
 
+/** each picture's own pixel size (the trimmed source), which the lettering is placed in */
+const VIEW: Record<HeroPack["key"], [number, number]> = { coffee: [762, 1238], brunch: [1385, 822], deli: [1069, 1735], bar: [1034, 1722] };
+
 function Lettering({ pack }: { pack: HeroPack }) {
-  const { width, height } = pack.image;
-  const common = { className: `pack-ink pack-ink--${pack.key}`, viewBox: `0 0 ${VIEW[pack.key][0]} ${VIEW[pack.key][1]}`, "aria-hidden": true, width, height } as const;
+  const [w, h] = VIEW[pack.key];
+  const common = { className: `pack-ink pack-ink--${pack.key}`, viewBox: `0 0 ${w} ${h}`, "aria-hidden": true, width: w, height: h } as const;
   if (pack.key === "coffee") {
     return (
       <svg {...common}>
         <g filter="url(#print-tooth)">
-          <ArcWord word={pack.label} arc={{ cx: 376, cy: 730, radius: 292, sag: 54, size: 150 }} shade={goldShade} />
+          <ArcWord word={pack.label} arc={{ cx: 378, cy: 742, radius: 300, sag: 56, size: 170, track: 0.02 }} shade={goldShade} />
         </g>
       </svg>
     );
@@ -74,7 +78,7 @@ function Lettering({ pack }: { pack: HeroPack }) {
     return (
       <svg {...common}>
         <g filter="url(#print-tooth)">
-          <ArcWord word={pack.label} arc={{ cx: 520, cy: 716, radius: 372, sag: 40, size: 196 }} />
+          <ArcWord word={pack.label} arc={{ cx: 520, cy: 748, radius: 380, sag: 42, size: 262, track: 0.05 }} />
         </g>
       </svg>
     );
@@ -82,7 +86,7 @@ function Lettering({ pack }: { pack: HeroPack }) {
   if (pack.key === "brunch") {
     return (
       <svg {...common}>
-        <text x="770" y="388" fontSize="98" textAnchor="middle" letterSpacing="5.9" transform="rotate(-0.6 770 388)" filter="url(#print-tooth)">
+        <text x="770" y="400" fontSize="106" textAnchor="middle" letterSpacing="2" transform="rotate(-0.6 770 400)" filter="url(#print-tooth)">
           {pack.label}
         </text>
       </svg>
@@ -90,30 +94,34 @@ function Lettering({ pack }: { pack: HeroPack }) {
   }
   return (
     <svg {...common}>
-      <text x="304" y="896" fontSize="182" textAnchor="middle" letterSpacing="11" transform="rotate(-1.4 304 896)" filter="url(#print-tooth)">
+      <text x="300" y="930" fontSize="238" textAnchor="middle" letterSpacing="8" transform="rotate(-1.4 300 930)" filter="url(#print-tooth)">
         {pack.label}
       </text>
     </svg>
   );
 }
 
-/** each picture's own pixel size (the trimmed source), which the lettering is placed in */
-const VIEW: Record<HeroPack["key"], [number, number]> = { coffee: [762, 1238], brunch: [1385, 822], deli: [1069, 1735], bar: [1034, 1894] };
+/* ───────────── the line-up: one row, each item at its own height and angle ───────────── */
 
-/* ───────────── where everything stands: one stage, one ground plane ───────────── */
-
-/** left / bottom / width in % of the stage, a small turn, depth for the parallax (0 back … 1 front) */
-const PLACE: Record<HeroPack["key"], { left: number; bottom: number; width: number; turn: number; depth: number; z: number; sizes: string }> = {
-  coffee: { left: 4, bottom: 27, width: 27.5, turn: -3.5, depth: 0.35, z: 1, sizes: "(max-width: 767px) 26vw, (max-width: 1100px) 22vw, 220px" },
-  bar: { left: 72, bottom: 24, width: 26, turn: 1.2, depth: 0.4, z: 1, sizes: "(max-width: 767px) 25vw, (max-width: 1100px) 21vw, 210px" },
-  deli: { left: 41, bottom: 15, width: 33.5, turn: 2.4, depth: 0.65, z: 2, sizes: "(max-width: 767px) 31vw, (max-width: 1100px) 26vw, 265px" },
-  brunch: { left: 15.5, bottom: 3, width: 44.5, turn: -2, depth: 1, z: 3, sizes: "(max-width: 767px) 42vw, (max-width: 1100px) 35vw, 355px" },
+/**
+ * Where each item floats, in units of --u (1% of the shorter screen side, roughly):
+ * x is its centre in % of the row, h its picture height, lift how high it floats
+ * above the counter, turn its tilt, fp the width of its foot (for its shadow).
+ * The order of the row is COFFEE, BRUNCH, DELI, BAR.
+ */
+const PLACE: Record<HeroPack["key"], PackMotion & { x: number; h: number; fp: number; phone: { x: number; bottom: number; lift: number } }> = {
+  coffee: { x: 11, h: 38, lift: 9, turn: -9, depth: 0.55, period: 4.6, phase: 0, fp: 0.62, phone: { x: 27, bottom: 55, lift: 2.5 } },
+  brunch: { x: 33, h: 17.8, lift: 34, turn: 7, depth: 0.85, period: 5.4, phase: 2.1, fp: 0.9, phone: { x: 71, bottom: 66, lift: 5 } },
+  deli: { x: 56, h: 46, lift: 4, turn: -5, depth: 0.7, period: 4.2, phase: 4.0, fp: 0.78, phone: { x: 29, bottom: 0, lift: 1.5 } },
+  bar: { x: 78, h: 58, lift: 7.5, turn: 10, depth: 0.4, period: 5.8, phase: 1.2, fp: 0.56, phone: { x: 72, bottom: 0, lift: 3 } },
 };
 
 export type HeroBit = { image: ImageAsset; left: number; top: number; size: number; turn: number; depth: number; phone: boolean };
 
 type Props = {
   kicker: string;
+  /** the small line above the kicker while the grand opening is still to come */
+  notice: string | null;
   headline: string;
   accent: string;
   ctas: Array<{ label: string; href: string }>;
@@ -124,58 +132,118 @@ type Props = {
 const srcSet = (image: ImageAsset, ext: string) => image.widths.map((w) => `${image.file}-${w}.${ext} ${w}w`).join(", ");
 
 /**
- * The hero, on ivory poster paper: the four packaging items stand together in
- * a loose arc, each with its word printed on (COFFEE, BRUNCH, DELI, BAR), a few
- * beans, rosemary sprigs and açaí berries lying around them, and the headline
- * bottom-left. Hovering an item lifts it and shows its line under the
- * headline; a click goes to that part of the menu.
+ * The hero: the four packaging items float in one row over ŚOLE's white
+ * fluted counter, each at its own height and angle, bobbing gently, each with
+ * a soft shadow on the counter top that follows its height. The headline sits
+ * bottom-left, just above the counter.
  *
- * Motion is transform / opacity only. The pointer parallax runs in one rAF
- * loop that sleeps when the pointer rests, the hero is off screen or the tab
- * is hidden; phones get no parallax.
+ * After the tear they launch up from behind the counter. The pointer moves the
+ * row a little by depth; hovering an item lifts it further and shows its line.
+ * Scrolling the hero away lands all four on the counter (their shadows tighten
+ * into contact shadows), and the story takes over.
+ *
+ * One rAF loop (lib/float does the maths) writes transforms and opacity only.
+ * It runs while the hero is on screen and the tab is visible; sizes are read
+ * on resize, the scroll position in a passive listener, never in the loop.
+ * Phones: a 2×2 grid, no parallax, no landing, the bob stays.
  */
-export function Hero({ kicker, headline, accent, ctas, packs, bits }: Props) {
+export function Hero({ kicker, notice, headline, accent, ctas, packs, bits }: Props) {
   const rootRef = useRef<HTMLElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const hoverRef = useRef<string | null>(null);
   const [active, setActive] = useState<string | null>(null);
   const line = packs.find((pack) => pack.key === active)?.line ?? "";
 
   useEffect(() => {
     const root = rootRef.current;
-    const stage = stageRef.current;
-    if (!root || !stage) return;
-    const fine = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
+    const scene = sceneRef.current;
+    if (!root || !scene) return;
+    const wide = window.matchMedia("(min-width: 768px)");
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1024px)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let width = window.innerWidth;
+    const items = [...scene.querySelectorAll<HTMLElement>("[data-slot]")].map((slot) => {
+      const key = slot.dataset.slot as HeroPack["key"];
+      return {
+        key,
+        place: PLACE[key],
+        move: slot.querySelector<HTMLElement>(".pack")!,
+        shadows: [...slot.querySelectorAll<HTMLElement>(".sh")],
+        hover: 0,
+      };
+    });
+    const row = scene.querySelector<HTMLElement>(".hero-row")!;
+
+    let u = 9;
     let height = window.innerHeight;
-    let targetX = 0;
-    let targetY = 0;
-    let x = 0;
-    let y = 0;
+    let width = window.innerWidth;
+    let scroll = window.scrollY;
+    let pointerX = 0;
+    let pointerY = 0;
+    let px = 0;
+    let py = 0;
     let frame = 0;
     let visible = true;
+    let lastLand = -1;
 
-    const tick = () => {
+    const measure = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      // --u is a registered <length>, so it reads back in px
+      const value = parseFloat(getComputedStyle(scene).getPropertyValue("--u"));
+      u = Number.isFinite(value) && value > 0 ? value : Math.min(height / 100, width * 0.00625);
+    };
+
+    const tick = (now: number) => {
       frame = 0;
-      x += (targetX - x) * 0.09;
-      y += (targetY - y) * 0.09;
-      stage.style.setProperty("--px", x.toFixed(3));
-      stage.style.setProperty("--py", y.toFixed(3));
-      if (Math.abs(targetX - x) > 0.002 || Math.abs(targetY - y) > 0.002) frame = window.requestAnimationFrame(tick);
+      const still = reduced.matches;
+      const phone = !wide.matches;
+      px += (pointerX - px) * 0.08;
+      py += (pointerY - py) * 0.08;
+      // the landing scrubs over the first 60% of a screen of scrolling; phones just fade
+      const progress = Math.max(0, Math.min(1, scroll / (height * 0.6)));
+      const land = phone ? 0 : progress;
+      if (phone) row.style.opacity = (1 - progress * 0.55).toFixed(3);
+      if (Math.abs(land - lastLand) > 0.004) {
+        scene.dataset.land = land.toFixed(2);
+        lastLand = land;
+      }
+      let moving = !still || Math.abs(pointerX - px) > 0.002 || Math.abs(pointerY - py) > 0.002;
+      for (const item of items) {
+        const target = hoverRef.current === item.key ? 1 : 0;
+        item.hover += (target - item.hover) * 0.16;
+        if (Math.abs(target - item.hover) > 0.002) moving = true;
+        else item.hover = target;
+        const lift = (phone ? item.place.phone.lift : item.place.lift) * u;
+        const pose = packPose({ ...item.place, lift }, { t: now / 1000, land, hover: item.hover, px: phone ? 0 : px, py: phone ? 0 : py, still });
+        item.move.style.transform = `translate3d(${pose.x.toFixed(2)}px, ${pose.y.toFixed(2)}px, 0) rotate(${pose.rotate.toFixed(2)}deg) scale(${pose.sx.toFixed(4)}, ${pose.sy.toFixed(4)})`;
+        const shade = shadowPose(pose.height, pose.x);
+        const [far, near, contact] = item.shadows;
+        far.style.transform = `translate3d(${shade.x.toFixed(2)}px, 0, 0) scale(${shade.farScale.toFixed(3)})`;
+        far.style.opacity = shade.far.toFixed(3);
+        near.style.transform = `translate3d(${shade.x.toFixed(2)}px, 0, 0) scale(${shade.nearScale.toFixed(3)})`;
+        near.style.opacity = shade.near.toFixed(3);
+        contact.style.transform = `translate3d(${shade.x.toFixed(2)}px, 0, 0)`;
+        contact.style.opacity = shade.contact.toFixed(3);
+      }
+      if (moving) wake();
     };
     const wake = () => {
       if (!frame && visible && !document.hidden) frame = window.requestAnimationFrame(tick);
     };
+
     const onMove = (event: PointerEvent) => {
       if (!fine.matches || reduced.matches) return;
-      targetX = (event.clientX / width - 0.5) * 2;
-      targetY = (event.clientY / height - 0.5) * 2;
+      pointerX = (event.clientX / width - 0.5) * 2;
+      pointerY = (event.clientY / height - 0.5) * 2;
       wake();
     };
-    // sizes are read on resize only, never inside the loop
+    const onScroll = () => {
+      scroll = window.scrollY;
+      wake();
+    };
     const onResize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
+      measure();
+      wake();
     };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -184,29 +252,52 @@ export function Hero({ kicker, headline, accent, ctas, packs, bits }: Props) {
         window.cancelAnimationFrame(frame);
         frame = 0;
       }
+      wake();
     });
-    observer.observe(root);
     const onVisibility = () => {
       if (document.hidden && frame) {
         window.cancelAnimationFrame(frame);
         frame = 0;
       }
+      wake();
     };
+    const onHover = () => wake();
+
+    measure();
+    observer.observe(root);
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
+    scene.addEventListener("sole:hover", onHover);
+    reduced.addEventListener("change", onResize);
+    wide.addEventListener("change", onResize);
+    scene.dataset.ready = "";
+    wake();
     return () => {
       window.cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);
+      scene.removeEventListener("sole:hover", onHover);
+      reduced.removeEventListener("change", onResize);
+      wide.removeEventListener("change", onResize);
     };
   }, []);
 
+  const hover = (key: string | null) => {
+    hoverRef.current = key;
+    setActive(key);
+    sceneRef.current?.dispatchEvent(new Event("sole:hover"));
+  };
+  const leave = (key: string) => {
+    if (hoverRef.current === key) hover(null);
+  };
+
   const [before, after] = headline.split(accent);
-  // back to front, so nearer items are later in the tab order too
-  const order: HeroPack["key"][] = ["coffee", "bar", "deli", "brunch"];
+  const order: HeroPack["key"][] = ["coffee", "brunch", "deli", "bar"];
   const sorted = order.map((key) => packs.find((pack) => pack.key === key)).filter((pack): pack is HeroPack => Boolean(pack));
 
   return (
@@ -222,8 +313,101 @@ export function Hero({ kicker, headline, accent, ctas, packs, bits }: Props) {
         </defs>
       </svg>
 
-      <div className="hero-inner container">
-        <div className="hero-copy">
+      <div ref={sceneRef} className="hero-scene" data-testid="hero-scene">
+        {/* the counter top: the marble the items land on */}
+        <div className="counter-top" aria-hidden="true" />
+
+        <div className="hero-row" data-testid="hero-stage">
+          {bits.map((bit, i) => (
+            <span
+              key={i}
+              className="bit"
+              data-phone={bit.phone || undefined}
+              style={{ left: `${bit.left}%`, top: `${bit.top}%`, width: `calc(${bit.size} * var(--u))`, ["--depth" as string]: bit.depth, ["--turn" as string]: `${bit.turn}deg`, ["--i" as string]: i } as CSSProperties}
+            >
+              <span className="bit-drift">
+                <picture>
+                  <source type="image/avif" srcSet={srcSet(bit.image, "avif")} sizes="72px" />
+                  <source type="image/webp" srcSet={srcSet(bit.image, "webp")} sizes="72px" />
+                  <img src={`${bit.image.file}-${bit.image.widths[0]}.webp`} width={bit.image.width} height={bit.image.height} alt="" decoding="async" draggable={false} />
+                </picture>
+              </span>
+            </span>
+          ))}
+
+          {sorted.map((pack, i) => {
+            const place = PLACE[pack.key];
+            const aspect = pack.image.width / pack.image.height;
+            return (
+              <div
+                key={pack.key}
+                className="pack-slot"
+                data-slot={pack.key}
+                style={
+                  {
+                    ["--x" as string]: `${place.x}%`,
+                    ["--h" as string]: place.h,
+                    ["--ar" as string]: aspect.toFixed(4),
+                    ["--lift" as string]: place.lift,
+                    ["--fp" as string]: place.fp,
+                    ["--turn" as string]: `${place.turn}deg`,
+                    ["--i" as string]: i,
+                    ["--px" as string]: `${place.phone.x}%`,
+                    ["--pb" as string]: place.phone.bottom,
+                    ["--plift" as string]: place.phone.lift,
+                  } as CSSProperties
+                }
+              >
+                {/* its shadow on the counter top: soft and small while it floats, a tight contact shadow once it lands */}
+                <span className="pack-shadows" aria-hidden="true">
+                  <i className="sh sh-far" />
+                  <i className="sh sh-near" />
+                  <i className="sh sh-contact" />
+                </span>
+                <Link
+                  href={pack.href}
+                  className="pack"
+                  data-pack={pack.key}
+                  data-testid={`pack-${pack.key}`}
+                  aria-label={`${pack.label[0]}${pack.label.slice(1).toLowerCase()}: ${pack.line} See it on the menu`}
+                  onPointerEnter={() => hover(pack.key)}
+                  onPointerLeave={() => leave(pack.key)}
+                  onFocus={() => hover(pack.key)}
+                  onBlur={() => leave(pack.key)}
+                >
+                  <span className="pack-launch">
+                    <picture>
+                      <source type="image/avif" srcSet={srcSet(pack.image, "avif")} sizes={HERO_SIZES[pack.key]} />
+                      <source type="image/webp" srcSet={srcSet(pack.image, "webp")} sizes={HERO_SIZES[pack.key]} />
+                      <img
+                        src={`${pack.image.file}-${pack.image.widths[1] ?? pack.image.widths[0]}.webp`}
+                        width={pack.image.width}
+                        height={pack.image.height}
+                        alt={pack.image.alt}
+                        fetchPriority="high"
+                        decoding="async"
+                        draggable={false}
+                      />
+                    </picture>
+                    <Lettering pack={pack} />
+                  </span>
+                </Link>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* the face of the counter: white flutes, the marble lip, a line of gold small caps */}
+        <div className="counter-face" aria-hidden="true">
+          <span className="counter-caption">{kicker}</span>
+        </div>
+
+        <div className="hero-copy container">
+          {notice && (
+            <p className="hero-notice" data-testid="hero-notice">
+              {notice}
+            </p>
+          )}
           <p className="caps caps--gold hero-kicker" data-testid="hero-kicker">
             {kicker}
           </p>
@@ -242,66 +426,6 @@ export function Hero({ kicker, headline, accent, ctas, packs, bits }: Props) {
               </Link>
             ))}
           </div>
-        </div>
-
-        <div ref={stageRef} className="hero-stage" data-testid="hero-stage">
-          {bits.map((bit, i) => (
-            <span
-              key={i}
-              className="bit"
-              data-phone={bit.phone || undefined}
-              style={{ left: `${bit.left}%`, top: `${bit.top}%`, width: `${bit.size}%`, ["--depth" as string]: bit.depth, ["--turn" as string]: `${bit.turn}deg`, ["--i" as string]: i } as CSSProperties}
-            >
-              <span className="bit-drift">
-                <picture>
-                  <source type="image/avif" srcSet={srcSet(bit.image, "avif")} sizes="72px" />
-                  <source type="image/webp" srcSet={srcSet(bit.image, "webp")} sizes="72px" />
-                  <img src={`${bit.image.file}-${bit.image.widths[0]}.webp`} width={bit.image.width} height={bit.image.height} alt="" decoding="async" draggable={false} />
-                </picture>
-              </span>
-            </span>
-          ))}
-
-          {sorted.map((pack, i) => {
-            const place = PLACE[pack.key];
-            return (
-              <Link
-                key={pack.key}
-                href={pack.href}
-                className="pack"
-                data-pack={pack.key}
-                data-testid={`pack-${pack.key}`}
-                aria-label={`${pack.label[0]}${pack.label.slice(1).toLowerCase()}: ${pack.line} See it on the menu`}
-                style={{ left: `${place.left}%`, bottom: `${place.bottom}%`, width: `${place.width}%`, zIndex: place.z, ["--depth" as string]: place.depth, ["--turn" as string]: `${place.turn}deg`, ["--i" as string]: i } as CSSProperties}
-                onPointerEnter={() => setActive(pack.key)}
-                onPointerLeave={() => setActive((current) => (current === pack.key ? null : current))}
-                onFocus={() => setActive(pack.key)}
-                onBlur={() => setActive((current) => (current === pack.key ? null : current))}
-              >
-                <span className="pack-par">
-                  <span className="pack-float">
-                    <span className="pack-lift">
-                      <span className="pack-shadow" />
-                      <picture>
-                        <source type="image/avif" srcSet={srcSet(pack.image, "avif")} sizes={place.sizes} />
-                        <source type="image/webp" srcSet={srcSet(pack.image, "webp")} sizes={place.sizes} />
-                        <img
-                          src={`${pack.image.file}-${pack.image.widths[1] ?? pack.image.widths[0]}.webp`}
-                          width={pack.image.width}
-                          height={pack.image.height}
-                          alt={pack.image.alt}
-                          fetchPriority="high"
-                          decoding="async"
-                          draggable={false}
-                        />
-                      </picture>
-                      <Lettering pack={pack} />
-                    </span>
-                  </span>
-                </span>
-              </Link>
-            );
-          })}
         </div>
       </div>
     </section>

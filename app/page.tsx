@@ -1,34 +1,42 @@
 import Link from "next/link";
-import { business, heroPacks, image, site } from "@/lib/content";
+import { business, heroPacks, image, opening, site } from "@/lib/content";
 import { preloadImage } from "@/lib/preload";
+import { HERO_SIZES } from "@/lib/float";
 import { SiteHeader } from "@/components/SiteHeader";
 import { BEAN_SIZES, Intro } from "@/components/Intro";
 import { Hero, type HeroBit } from "@/components/Hero";
 import { Picture } from "@/components/Picture";
 import { Demo } from "@/components/Demo";
+import { IconInstagram } from "@/components/Icons";
 
-/** Beans, rosemary and açaí around the group: left / top / size in % of the stage, never over the text. */
+/** Five bits floating around the row: left / top in % of the row, size in --u units; never over the text. */
 const bits: HeroBit[] = [
-  { image: image("bit-bean-1"), left: 5.5, top: 81, size: 6, turn: -18, depth: 0.9, phone: true },
-  { image: image("bit-rosemary-1"), left: 30.5, top: 5, size: 8.2, turn: 24, depth: 0.3, phone: false },
-  { image: image("bit-bean-3"), left: 34.5, top: 25, size: 4, turn: 32, depth: 0.25, phone: true },
-  { image: image("bit-acai"), left: 94.2, top: 55, size: 5.6, turn: 0, depth: 0.7, phone: false },
-  { image: image("bit-bean-2"), left: 77, top: 93, size: 5, turn: -8, depth: 1, phone: true },
-  { image: image("bit-rosemary-2"), left: 62, top: 87, size: 8.6, turn: -12, depth: 0.95, phone: false },
-  { image: image("bit-bean-1"), left: 91, top: 3, size: 3.6, turn: 140, depth: 0.2, phone: false },
+  { image: image("bit-rosemary-1"), left: 2, top: 12, size: 7, turn: 24, depth: 0.3, phone: false },
+  { image: image("bit-bean-1"), left: 28, top: 64, size: 4.4, turn: -18, depth: 0.9, phone: true },
+  { image: image("bit-acai"), left: 43, top: 12, size: 5, turn: 0, depth: 0.6, phone: true },
+  { image: image("bit-bean-3"), left: 36, top: 86, size: 3.8, turn: 32, depth: 0.5, phone: false },
+  { image: image("bit-rosemary-2"), left: 57, top: 9, size: 6.6, turn: -12, depth: 0.95, phone: true },
 ];
 
 export default function HomePage() {
   // the hero packaging is what the page opens on: fetch it before the CSS has even been parsed
   // the intro bean is the very first thing painted on a first visit
   preloadImage(image("intro-bean"), BEAN_SIZES);
-  for (const pack of heroPacks) preloadImage(pack.image, "(max-width: 767px) 31vw, (max-width: 1100px) 26vw, 265px");
+  for (const pack of heroPacks) preloadImage(pack.image, HERO_SIZES[pack.key]);
 
   return (
     <main>
       <Intro bean={image("intro-bean")} />
       <SiteHeader tone="paper" />
-      <Hero kicker={site.kicker} headline={site.hero.headline} accent={site.hero.accent} ctas={site.hero.ctas} packs={heroPacks} bits={bits} />
+      <Hero
+        kicker={site.kicker}
+        notice={opening.heroLine}
+        headline={opening.headline?.text ?? site.hero.headline}
+        accent={opening.headline?.accent ?? site.hero.accent}
+        ctas={site.hero.ctas}
+        packs={heroPacks}
+        bits={bits}
+      />
 
       {/* the story: their poster, on the burgundy wall, beside the lit arch */}
       <section className="story on-dark" aria-labelledby="story-title" data-testid="home-story">
@@ -52,6 +60,26 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* the grand opening, while it is still to come: a poster, no date, no promises */}
+      {opening.poster && (
+        <section className="go container" aria-labelledby="go-title" data-testid="grand-opening">
+          <div className="go-card frame">
+            <h2 id="go-title" className="display go-title">
+              {opening.poster.title}
+            </h2>
+            <span className="diamond-rule" aria-hidden="true">
+              <i />
+            </span>
+            <p className="go-text">{opening.poster.text}</p>
+            <a href={business.instagramUrl} target="_blank" rel="noreferrer" className="btn btn-primary go-btn" data-testid="grand-opening-instagram">
+              <IconInstagram size={16} />
+              {opening.poster.cta}
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </div>
+        </section>
+      )}
 
       {/* three ways in */}
       <section className="entries container" aria-label="Explore ŚOLE" data-testid="home-entries">

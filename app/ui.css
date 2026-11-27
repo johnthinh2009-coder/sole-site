@@ -525,7 +525,7 @@
 }
 .footer-cols {
   display: grid;
-  grid-template-columns: minmax(0, 220px) minmax(0, 300px);
+  grid-template-columns: minmax(0, 380px) minmax(0, 300px);
   justify-content: center;
   gap: 2rem clamp(2rem, 8vw, 7rem);
   width: 100%;
@@ -538,6 +538,12 @@
 }
 .footer-cols li {
   line-height: 1.5;
+}
+/* the pages in two short columns */
+.footer-cols nav ul {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0 clamp(1.5rem, 4vw, 3rem);
 }
 .footer-cols nav a {
   display: inline-flex;
@@ -572,5 +578,8 @@
     grid-template-columns: 1fr;
     justify-items: center;
     text-align: center;
+  }
+  .footer-cols nav ul {
+    grid-template-columns: 1fr;
   }
 }
