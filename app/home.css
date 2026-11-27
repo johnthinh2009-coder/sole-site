@@ -381,6 +381,26 @@ html[data-intro="play"] .bit {
   }
 }
 
+/* phones: up 6px and down 6px; the shadow tightens and darkens a little at the bottom of the bob */
+@keyframes bob-phone {
+  from {
+    transform: translate3d(0, calc(var(--plift) * var(--u) * -1 + 6px), 0) rotate(var(--turn));
+  }
+  to {
+    transform: translate3d(0, calc(var(--plift) * var(--u) * -1 - 6px), 0) rotate(var(--turn));
+  }
+}
+@keyframes bob-shadow {
+  from {
+    opacity: 1;
+    transform: translateY(50%);
+  }
+  to {
+    opacity: 0.78;
+    transform: translateY(50%) scale(0.94);
+  }
+}
+
 /* tablets: the row across the full width, the copy below the counter */
 @media (max-width: 1023px) {
   .hero-scene {
@@ -439,6 +459,15 @@ html[data-intro="play"] .bit {
   }
   .pack {
     transform: translate3d(0, calc(var(--plift) * var(--u) * -1), 0) rotate(var(--turn));
+    /* the bob runs on the compositor here, not in the script */
+    animation: bob-phone var(--period) cubic-bezier(0.37, 0, 0.63, 1) var(--delay) infinite alternate;
+  }
+  .pack-shadows {
+    animation: bob-shadow var(--period) cubic-bezier(0.37, 0, 0.63, 1) var(--delay) infinite alternate;
+  }
+  .hero[data-offscreen] .pack,
+  .hero[data-offscreen] .pack-shadows {
+    animation-play-state: paused;
   }
   /* the top row floats over the bottom row, not over the counter: only the bottom row casts on it */
   .pack-slot[data-slot="coffee"] .pack-shadows,
@@ -666,7 +695,9 @@ html[data-intro="play"] .bit {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bit-drift {
+  .bit-drift,
+  .pack,
+  .pack-shadows {
     animation: none;
   }
 }

@@ -184,6 +184,7 @@ export function Hero({ kicker, notice, headline, accent, ctas, packs, bits }: Pr
     let frame = 0;
     let visible = true;
     let lastLand = -1;
+    let phoneMode = false;
 
     const measure = () => {
       width = window.innerWidth;
@@ -202,11 +203,31 @@ export function Hero({ kicker, notice, headline, accent, ctas, packs, bits }: Pr
       // the landing scrubs over the first 60% of a screen of scrolling; phones just fade
       const progress = Math.max(0, Math.min(1, scroll / (height * 0.6)));
       const land = phone ? 0 : progress;
-      if (phone) row.style.opacity = (1 - progress * 0.55).toFixed(3);
       if (Math.abs(land - lastLand) > 0.004) {
         scene.dataset.land = land.toFixed(2);
         lastLand = land;
       }
+      // phones: the bob and its shadow are CSS animations (compositor only); the loop only fades the row on scroll
+      if (phone) {
+        row.style.opacity = (1 - progress * 0.55).toFixed(3);
+        if (!phoneMode) {
+          phoneMode = true;
+          for (const item of items) {
+            item.move.style.transform = "";
+            const shade = shadowPose(item.place.phone.lift * u);
+            const [far, near, contact] = item.shadows;
+            far.style.transform = `scale(${shade.farScale.toFixed(3)})`;
+            far.style.opacity = shade.far.toFixed(3);
+            near.style.transform = `scale(${shade.nearScale.toFixed(3)})`;
+            near.style.opacity = shade.near.toFixed(3);
+            contact.style.transform = "";
+            contact.style.opacity = "0";
+          }
+        }
+        return;
+      }
+      phoneMode = false;
+      row.style.opacity = "";
       let moving = !still || Math.abs(pointerX - px) > 0.002 || Math.abs(pointerY - py) > 0.002;
       for (const item of items) {
         const target = hoverRef.current === item.key ? 1 : 0;
@@ -355,6 +376,8 @@ export function Hero({ kicker, notice, headline, accent, ctas, packs, bits }: Pr
                     ["--px" as string]: `${place.phone.x}%`,
                     ["--pb" as string]: place.phone.bottom,
                     ["--plift" as string]: place.phone.lift,
+                    ["--period" as string]: `${place.period}s`,
+                    ["--delay" as string]: `${(-(place.phase / (2 * Math.PI)) * place.period).toFixed(2)}s`,
                   } as CSSProperties
                 }
               >
