@@ -329,9 +329,24 @@ html[data-intro="play"] .hero-art {
 .intro-lip--r {
   --side: 1;
 }
-.intro-half,
-.intro-lip {
+.intro-half {
   animation: intro-part 3.2s both;
+}
+/* the lips show only as the tear opens: no hairline across the dark at rest */
+.intro-lip {
+  animation:
+    intro-part 3.2s both,
+    intro-lip 3.2s linear both;
+}
+@keyframes intro-lip {
+  0%,
+  24% {
+    opacity: 0;
+  }
+  27%,
+  100% {
+    opacity: 1;
+  }
 }
 @keyframes intro-part {
   0%,
@@ -524,6 +539,10 @@ html[data-cup-still] body > :not(#cup-still-canvas) {
 .moment-lip--l {
   transform: translate3d(calc(var(--t, 0) * -64vw), 0, 0);
 }
+/* the lips only exist once the photo starts to tear: no hairline across it at rest */
+.moment-lip {
+  opacity: clamp(0, calc(var(--t, 0) * 60), 1);
+}
 .moment-half--r,
 .moment-lip--r {
   transform: translate3d(calc(var(--t, 0) * 64vw), 0, 0);
@@ -613,6 +632,9 @@ html[data-cup-still] body > :not(#cup-still-canvas) {
   .moment-half,
   .journey-rail {
     display: none;
+  }
+  .moment-lip {
+    opacity: 1;
   }
   .moment-lip--l {
     transform: translate3d(calc(-1 * var(--open)), 0, 0);

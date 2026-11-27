@@ -143,12 +143,15 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   /* checks */
   const c = (checks[`home-${w}`] = {});
   // nothing under the phone nav: the hero's first content starts below it
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(900);
   c.navClear = await page.evaluate(() => {
-    window.scrollTo(0, 0);
     const nav = document.querySelector(".nav").getBoundingClientRect().bottom;
-    const cup = document.querySelector(".cup-box").getBoundingClientRect().top;
+    // the cup's own pixels start below the box top (transparent margin): compare the lid, ~8% down the box
+    const box = document.querySelector(".cup-box").getBoundingClientRect();
+    const lid = box.top + box.height * 0.08;
     const kicker = document.querySelector(".hero-kicker").getBoundingClientRect().top;
-    return { navBottom: nav, cupTop: cup, kickerTop: kicker, ok: cup >= nav && kicker >= nav };
+    return { navBottom: nav, lidTop: Math.round(lid), kickerTop: Math.round(kicker), ok: lid >= nav && kicker >= nav };
   });
   // the moment labels sit on the shaded corner, not on busy image areas: measure the photo behind each label
   c.labels = [];
