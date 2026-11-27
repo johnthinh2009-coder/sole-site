@@ -3,10 +3,10 @@ import { type Page, expect, test } from "@playwright/test";
 const ready = (page: Page) => page.locator('[data-testid="menu-explorer"][data-ready]').waitFor();
 
 test.describe("/menu", () => {
-  test("title, sub and the sample-menu note, word for word", async ({ page }) => {
+  test("kicker, title and the sample-menu note, word for word", async ({ page }) => {
     await page.goto("/menu/");
-    await expect(page.locator("h1")).toHaveText("The menu.");
-    await expect(page.locator(".mhead-sub")).toHaveText("Coffee · Brunch · Deli · Bar");
+    await expect(page.locator("h1")).toHaveText("Coffee to cocktails.");
+    await expect(page.locator(".page-head .caps")).toHaveText("THE MENU");
     await expect(page.getByTestId("menu-demo-note")).toHaveText("Sample menu — our full menu is coming soon.");
     // there is no delivery link yet, so no "Order online" button
     await expect(page.getByTestId("order-link")).toHaveCount(0);
@@ -24,6 +24,8 @@ test.describe("/menu", () => {
     await expect(page.getByTestId("menu-toolbar")).toBeInViewport();
     // Little Treats sit under Deli, with their own small heading
     await expect(page.locator("#deli .tile")).toHaveCount(10);
+    // the tabs are text with a gold underline
+    expect(await page.getByTestId("tab-bar").evaluate((el) => getComputedStyle(el, "::after").backgroundColor)).toBe("rgb(132, 100, 58)");
     await expect(page.locator("#deli .tiles-sub")).toHaveText("Little Treats");
     await expect(page.getByTestId("menu-count")).toHaveText("30 items");
   });
@@ -35,52 +37,50 @@ test.describe("/menu", () => {
     await expect(page.getByTestId("tab-deli")).toHaveAttribute("aria-current", "true");
   });
 
-  test("tiles: photo tiles show the photo in the arch; the rest are designed typographic tiles in the category colour", async ({ page }) => {
+  test("the niche wall: photo niches masked to the arch on the burgundy plaster; the rest are typographic niches", async ({ page }) => {
     await page.goto("/menu/");
     await ready(page);
     const tiles = page.locator(".mlist .tile");
     await expect(tiles).toHaveCount(30);
-    await expect(page.locator('.mlist .tile[data-photo="true"]')).toHaveCount(6);
-    // every tile has a picture area, a name, a description, a price and Add
-    for (const part of [".tpanel", ".tile-name", ".tile-desc", ".tile-price", ".add-text"]) await expect(tiles.locator(part)).toHaveCount(30);
-    // the typographic tile: the name in large Cormorant with a diamond, in an arch, in its category colour
-    const espresso = page.locator('[data-item="coffee--espresso"] .tpanel');
-    await expect(espresso).toHaveAttribute("data-kind", "type");
-    await expect(espresso.locator(".tpanel-name")).toHaveText("Espresso");
-    await expect(espresso.locator(".diamond")).toHaveCount(1);
-    expect(await espresso.locator(".tpanel-name").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/cormorant/i);
-    expect(parseFloat(await espresso.locator(".tpanel-name").evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(21);
-    expect(await espresso.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).not.toBe("0px");
-    const colours: Record<string, string> = {
-      "coffee--espresso": "rgb(236, 226, 208)",
-      "brunch--smashed-avocado": "rgb(200, 162, 122)",
-      "deli--mezze-board": "rgb(132, 100, 58)",
-      "bar--espresso-martini": "rgb(91, 18, 32)",
-      "acai--berry-bliss-smoothie": "rgb(59, 30, 63)",
-    };
-    for (const [id, colour] of Object.entries(colours)) {
-      expect(await page.locator(`[data-item="${id}"] .tpanel`).evaluate((el) => getComputedStyle(el).backgroundColor), id).toBe(colour);
-    }
+    await expect(page.locator('.mlist .tile[data-photo="true"]')).toHaveCount(12);
+    expect(await page.locator(".mlist").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(91, 18, 32)");
+    // four to a row on desktop
+    const tops = await page.locator("#coffee .tile").evaluateAll((els) => els.slice(0, 5).map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(new Set(tops.slice(0, 4)).size).toBe(1);
+    expect(tops[4]).toBeGreaterThan(tops[0]);
+    // a photo niche: the arch-cropped photo inside the arch mask, the LED line ready to run on hover
+    const cappuccino = page.locator('[data-item="coffee--cappuccino"]');
+    await expect(cappuccino.locator(".nt-arch img")).toHaveAttribute("src", /niche-cappuccino-tile/);
+    expect(await cappuccino.locator(".arch-mask").evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).not.toBe("0px");
+    await expect(cappuccino.locator(".nt-arch")).toHaveAttribute("data-run", "hover");
+    // a typographic niche: the name in Cormorant inside an empty lit arch, the price beneath
+    const espresso = page.locator('[data-item="coffee--flat-white"] .nt-arch');
+    await expect(espresso).toHaveAttribute("data-lit", "true");
+    await expect(espresso.locator(".nt-type-name")).toHaveText("Flat White");
+    await expect(espresso.locator(".nt-type-price")).toHaveText("$5.50");
+    expect(await espresso.locator(".nt-type-name").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/cormorant/i);
+    // hover: the light runs round once and the arch lifts 4px
+    await cappuccino.locator(".tile-arch-btn").hover();
+    await expect(cappuccino.locator(".arch-led-run")).toHaveCSS("animation-name", "arch-run");
+    await expect.poll(() => cappuccino.locator(".nt-arch").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42)).toBe(-4);
     // nothing says "photo coming soon", and no auto badges
     await expect(page.locator(".mapp")).not.toContainText(/coming soon|new|popular/i);
-    // a photo tile: the same arch, with the photo inside
-    const cappuccino = page.locator('[data-item="coffee--cappuccino"] .tpanel');
-    await expect(cappuccino).toHaveAttribute("data-kind", "photo");
-    await expect(cappuccino.locator("img")).toHaveAttribute("src", /demo-cappuccino-tile/);
   });
 
-  test("the four signatures open the page on the burgundy wall, in lit arches", async ({ page }) => {
+  test("a click zooms the arch into the drawer (FLIP)", async ({ page }) => {
     await page.goto("/menu/");
     await ready(page);
-    const cards = page.getByTestId("signatures").locator(".msig-card");
-    await expect(cards.locator(".msig-name")).toHaveText(["Eggs on Toast", "Mezze Board", "Smashed Avocado", "Cappuccino"]);
-    expect(await page.locator(".msig").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(91, 18, 32)");
-    expect(await cards.first().locator(".tpanel").evaluate((el) => getComputedStyle(el, "::after").borderTopColor)).toBe("rgb(232, 185, 135)");
-    const sig = (await page.locator(".msig").boundingBox())!;
-    const tool = (await page.getByTestId("menu-toolbar").boundingBox())!;
-    expect(sig.y).toBeLessThan(tool.y);
-    await cards.nth(1).click();
-    await expect(page.getByTestId("item-sheet")).toContainText("Mezze Board");
+    const tile = page.locator('[data-item="coffee--cappuccino"] .nt-arch');
+    await tile.scrollIntoViewIfNeeded();
+    const from = (await tile.boundingBox())!;
+    await page.getByTestId("open-coffee--cappuccino").click();
+    const arch = page.getByTestId("item-sheet").locator(".isheet-photo");
+    // it starts where the tile was, scaled to it, then settles
+    const start = await arch.evaluate((el) => el.style.transform);
+    expect(start === "none" || start.startsWith("translate")).toBe(true);
+    await expect.poll(() => arch.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+    const to = (await arch.boundingBox())!;
+    expect(to.width).toBeGreaterThan(from.width * 0.9);
   });
 
   test("search and sort, mirrored in the URL", async ({ page }) => {
@@ -117,15 +117,16 @@ test.describe("/menu", () => {
     await expect(sheet).toBeVisible();
     await expect(page).toHaveURL(/item=brunch--eggs-on-toast/);
     await expect(sheet.locator("h2")).toHaveText("Eggs on Toast");
-    await expect(sheet.locator(".isheet-photo img")).toHaveAttribute("src", /demo-eggs-toast/);
+    await expect(sheet.locator(".isheet-photo img")).toHaveAttribute("src", /niche-eggs-on-toast-tile/);
     await page.getByTestId("item-qty-plus").click();
     await expect(page.getByTestId("item-add")).toHaveText("Add to order · $38.00");
     await page.getByTestId("item-add").click();
     await expect(sheet).toBeHidden();
     await expect(page.getByTestId("cart-count")).toHaveText("2");
-    // an item without a photo shows its arch poster in the drawer
+    // an item without a photo shows its typographic niche in the drawer
+    await page.getByTestId("open-deli--cannoli").evaluate((el) => el.scrollIntoView({ block: "center" }));
     await page.getByTestId("open-deli--cannoli").click();
-    await expect(sheet.locator('.tpanel[data-kind="type"] .tpanel-name')).toHaveText("Cannoli");
+    await expect(sheet.locator(".nt-type-name")).toHaveText("Cannoli");
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
     await page.goto("/menu/?item=bar--aperol-spritz");
@@ -164,6 +165,8 @@ test.describe("cart", () => {
     await page.locator('[data-add="deli--mortadella-focaccia"]').click();
     await expect(page.getByTestId("cart-count")).toHaveText("3");
     await expect(page.getByTestId("cart-fab")).toContainText("3 items");
+    // the top bar slid away while scrolling down; it is back at the top
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.getByTestId("cart-button").click();
     const drawer = page.getByTestId("cart-drawer");
     await expect(drawer).toBeVisible();
@@ -190,7 +193,7 @@ test.describe("cart", () => {
     await page.goto("/menu/");
     await ready(page);
     await page.locator('[data-add="coffee--flat-white"]').click();
-    await page.getByTestId("cart-button").click();
+    await page.getByTestId("cart-fab").click();
     await page.getByTestId("place-order").click();
     await expect(page.getByTestId("order-placed")).toContainText("your Society card now has 1 of 8");
     await expect(page.getByTestId("order-placed")).toContainText("nothing was charged");

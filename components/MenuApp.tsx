@@ -2,10 +2,11 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { type MenuGroup, type MenuItem, formatPrice } from "@/lib/content";
+import { Diamond } from "@/components/graphic/Kit";
+import { NicheArch } from "@/components/NicheArch";
 import { type MenuView, type Sort, SORTS, defaultView, highlightParts, isGrouped, matches, parseView, sortItems, viewToSearch } from "@/lib/menu-view";
 import { AddButton } from "@/components/AddButton";
 import { ItemSheet } from "@/components/ItemSheet";
-import { TilePanel } from "@/components/TilePanel";
 import { IconClose } from "@/components/Icons";
 
 /* ───────────── view state, mirrored in the URL (?q=&sort=&cat=&item=) ───────────── */
@@ -38,6 +39,11 @@ function createViewStore(read: () => MenuView) {
         window.removeEventListener("popstate", onPop);
       };
     },
+    /** read the URL again (after a client-side navigation the address changes once the page is up) */
+    sync: () => {
+      view = read();
+      emit();
+    },
     /** `push` adds a history entry (opening an item), otherwise the URL is replaced, lightly debounced. */
     set: (patch: Partial<MenuView>, push = false) => {
       view = { ...view, ...patch };
@@ -65,30 +71,31 @@ const Mark = ({ text, query }: { text: string; query: string }) => (
   </>
 );
 
-/* ───────────── one tile: picture area, name, description, price, Add ───────────── */
+/* ───────────── one niche: the arch (photo, or the name in an empty lit arch), name, price, Add ───────────── */
 
-function Tile({ item, query, showCategory, onOpen }: { item: MenuItem; query: string; showCategory: boolean; onOpen: (id: string) => void }) {
+function Tile({ item, query, showCategory, onOpen }: { item: MenuItem; query: string; showCategory: boolean; onOpen: (id: string, from?: DOMRect) => void }) {
+  const open = (event: React.MouseEvent<HTMLElement>) => onOpen(item.id, event.currentTarget.closest(".tile")?.querySelector(".nt-arch")?.getBoundingClientRect());
   return (
-    <article className="tile" data-item={item.id} data-section={item.tab} data-price={item.price} data-photo={Boolean(item.tile)}>
-      <button type="button" className="tile-panel-btn" onClick={() => onOpen(item.id)} tabIndex={-1} aria-hidden="true">
-        <TilePanel item={item} sizes="(max-width: 599px) 46vw, (max-width: 1023px) 30vw, 280px" />
+    <article className="tile arch-host" data-item={item.id} data-section={item.tab} data-price={item.price} data-photo={Boolean(item.tile)}>
+      <button type="button" className="tile-arch-btn" onClick={open} tabIndex={-1} aria-hidden="true">
+        <NicheArch item={item} sizes="(max-width: 599px) 44vw, (max-width: 1023px) 29vw, 280px" />
       </button>
       <div className="tile-body">
-        {showCategory && <p className="tile-cat caps caps--gold">{item.tabLabel}</p>}
-        <div className="tile-head">
-          <h3 className="tile-name">
-            <button type="button" className="tile-open" onClick={() => onOpen(item.id)} aria-haspopup="dialog" data-testid={`open-${item.id}`}>
-              <Mark text={item.name} query={query} />
-            </button>
-          </h3>
+        {showCategory && <p className="tile-cat caps">{item.tabLabel}</p>}
+        <h3 className="tile-name">
+          <button type="button" className="tile-open" onClick={open} aria-haspopup="dialog" data-testid={`open-${item.id}`}>
+            <Mark text={item.name} query={query} />
+          </button>
+        </h3>
+        <p className="tile-meta">
           <span className="tile-price price">{formatPrice(item.price)}</span>
-        </div>
-        {item.description && (
+          <AddButton id={item.id} name={item.name} variant="text" className="tile-add" />
+        </p>
+        {query && item.description && (
           <p className="tile-desc">
             <Mark text={item.description} query={query} />
           </p>
         )}
-        <AddButton id={item.id} name={item.name} variant="text" className="tile-add" />
       </div>
     </article>
   );
@@ -96,7 +103,7 @@ function Tile({ item, query, showCategory, onOpen }: { item: MenuItem; query: st
 
 /* ───────────── the menu ───────────── */
 
-export function MenuApp({ groups, signatures }: { groups: MenuGroup[]; signatures: MenuItem[] }) {
+export function MenuApp({ groups }: { groups: MenuGroup[] }) {
   const allItems = useMemo(() => groups.flatMap((group) => group.items), [groups]);
   const [store] = useState(() =>
     createViewStore(() =>
@@ -144,7 +151,11 @@ export function MenuApp({ groups, signatures }: { groups: MenuGroup[]; signature
     } else scrollToSection("");
   };
 
-  // /menu/#coffee (the hero's links) or ?cat= on load: land on that tab
+  // /menu/#coffee or ?cat= / ?item= on arrival: land on that tab, open that item
+  useEffect(() => {
+    const id = window.setTimeout(store.sync, 0);
+    return () => window.clearTimeout(id);
+  }, [store]);
   useEffect(() => {
     const fromHash = window.location.hash.slice(1);
     const cat = groups.some((group) => group.id === fromHash) ? fromHash : store.get().cat;
@@ -194,30 +205,15 @@ export function MenuApp({ groups, signatures }: { groups: MenuGroup[]; signature
     if (row && tab && row.scrollWidth > row.clientWidth) row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: "smooth" });
   }, [active]);
 
-  const open = (id: string) => store.set({ item: id }, true);
+  // where the arch was when it was clicked: the drawer's photo zooms out of it (FLIP)
+  const [origin, setOrigin] = useState<DOMRect | undefined>(undefined);
+  const open = (id: string, from?: DOMRect) => {
+    setOrigin(from);
+    store.set({ item: id }, true);
+  };
 
   return (
     <div ref={rootRef} className="mapp" data-testid="menu-explorer" data-mode={grouped ? "grouped" : "flat"} data-ready={ready || undefined}>
-      {/* the four signatures, on the burgundy wall, each in a lit arch */}
-      <section className="msig on-dark" aria-labelledby="signatures-title">
-        <div className="container">
-          <h2 id="signatures-title" className="caps caps--gold msig-title">
-            Signatures
-          </h2>
-          <ul className="msig-row" data-testid="signatures">
-            {signatures.map((item) => (
-              <li key={item.id}>
-                <button type="button" className="msig-card" onClick={() => open(item.id)} aria-haspopup="dialog" data-testid={`signature-${item.id}`}>
-                  <TilePanel item={item} sizes="(max-width: 767px) 44vw, 250px" lit eager />
-                  <span className="msig-name">{item.name}</span>
-                  <span className="msig-price price">{formatPrice(item.price)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
       {/* sticky: the tabs, then search, sort and the count */}
       <div ref={toolbarRef} className="mtool" data-testid="menu-toolbar">
         <div className="container mtool-inner">
@@ -288,15 +284,13 @@ export function MenuApp({ groups, signatures }: { groups: MenuGroup[]; signature
                 <h2 id={`${group.id}-title`} className="mgroup-title">
                   {group.label}
                 </h2>
-                <span className="diamond-rule" aria-hidden="true">
-                  <i />
-                </span>
+                <Diamond width={180} />
               </div>
               {group.note && <p className="note mgroup-note">{group.note}</p>}
               <div className="tiles">
                 {group.items.map((item, i) => (
                   <Fragment key={item.id}>
-                    {i > 0 && item.sectionId !== group.items[i - 1].sectionId && <p className="tiles-sub caps caps--gold">{item.section}</p>}
+                    {i > 0 && item.sectionId !== group.items[i - 1].sectionId && <p className="tiles-sub caps">{item.section}</p>}
                     <Tile item={item} query="" showCategory={false} onOpen={open} />
                   </Fragment>
                 ))}
@@ -320,7 +314,17 @@ export function MenuApp({ groups, signatures }: { groups: MenuGroup[]; signature
         )}
       </div>
 
-      {openItem && <ItemSheet key={openItem.id} item={openItem} onClose={() => store.set({ item: "" })} />}
+      {openItem && (
+        <ItemSheet
+          key={openItem.id}
+          item={openItem}
+          from={origin}
+          onClose={() => {
+            setOrigin(undefined);
+            store.set({ item: "" });
+          }}
+        />
+      )}
     </div>
   );
 }

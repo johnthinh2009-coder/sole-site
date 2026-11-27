@@ -1,0 +1,549 @@
+/* ───────────────────────── /menu: the niche wall ───────────────────────── */
+
+.mhead-preview {
+  margin-top: 1.4rem;
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: 1.25rem;
+  color: var(--burgundy);
+}
+.mhead-note {
+  margin-top: 1.1rem;
+}
+.mhead-order {
+  margin-top: 1.4rem;
+}
+
+/* ── the sticky bar: tabs, search, sort ── */
+.mtool {
+  position: sticky;
+  top: var(--nav-h);
+  z-index: 30;
+  background-color: var(--ivory);
+  background-image: var(--grain);
+  border-bottom: 1px solid var(--rule);
+}
+.mtool-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+}
+.mtabs {
+  min-width: 0;
+  margin-left: -0.7rem;
+}
+.mtabs-row {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mtabs-row::-webkit-scrollbar {
+  display: none;
+}
+.mtab {
+  position: relative;
+  min-height: 56px;
+  padding: 0 0.7rem 0 calc(0.7rem + 0.24em);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-soft);
+  transition: color 0.2s;
+}
+.mtab::after {
+  content: "";
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  bottom: 0;
+  height: 2px;
+  background: var(--burgundy);
+  transform: scaleX(0);
+  transition: transform 0.3s var(--ease);
+}
+.mtab:hover:not(:disabled),
+.mtab[aria-current] {
+  color: var(--burgundy);
+}
+.mtab[aria-current]::after {
+  transform: scaleX(1);
+}
+.mtab:disabled {
+  opacity: 0.35;
+}
+.mtool-end {
+  display: flex;
+  flex: 1 1 320px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  min-width: 0;
+}
+.msearch {
+  position: relative;
+  flex: 1 1 180px;
+  max-width: 280px;
+}
+.msearch-icon {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--gold-deep);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.msearch-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 34px 0 28px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.98rem;
+}
+.msearch-input::placeholder {
+  color: rgb(30 26 24 / 0.5);
+}
+.msearch-input::-webkit-search-cancel-button {
+  display: none;
+}
+.msearch-input:focus-visible {
+  outline: none;
+  border-color: var(--burgundy);
+  box-shadow: 0 1px 0 var(--burgundy);
+}
+.msearch-clear {
+  position: absolute;
+  top: var(--nav-h);
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ink-soft);
+}
+.msort select {
+  height: 44px;
+  padding: 0 1.4rem 0 0.2rem;
+  border-bottom: 1px solid var(--rule);
+  appearance: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2384643a' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 0.2rem center / 10px;
+  font-size: 0.94rem;
+  cursor: pointer;
+}
+.mcount {
+  white-space: nowrap;
+}
+@media (max-width: 899px) {
+  .mtool-inner {
+    padding-bottom: 0.6rem;
+  }
+  .mtabs {
+    flex: 1 1 100%;
+    margin-inline: calc(var(--pad) * -1);
+    padding-inline: calc(var(--pad) - 0.7rem);
+  }
+  .mtab {
+    min-height: 48px;
+  }
+  .mtool-end {
+    justify-content: space-between;
+  }
+  .msearch {
+    max-width: none;
+  }
+  .mcount {
+    display: none;
+  }
+}
+
+/* the bar rides under the top bar, and up into its place when the top bar slides away */
+html:has(.nav[data-hidden]) .mtool {
+  top: 0;
+}
+/* the category tabs: text links with a gold underline */
+.mtab::after {
+  height: 1.5px;
+  background: var(--gold-deep);
+}
+.mtab[aria-current] {
+  color: var(--ink);
+}
+
+/* ── the wall ── */
+.mlist {
+  max-width: none;
+  padding: clamp(3rem, 6vw, 5rem) var(--pad) clamp(3rem, 6vw, 5rem);
+  background-color: var(--burgundy);
+  background-image: var(--plaster);
+  color: rgb(246 240 230 / 0.88);
+}
+.mgroup {
+  max-width: 1240px;
+  margin-inline: auto;
+}
+.mgroup + .mgroup {
+  margin-top: clamp(4rem, 8vw, 6rem);
+}
+.mgroup-head {
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+  text-align: center;
+  color: var(--gold);
+}
+.mgroup-title {
+  margin-bottom: 1rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.4rem, 4.6vw, 3.6rem);
+  line-height: 1;
+  color: var(--ivory);
+}
+.mgroup-head .diamond-rule {
+  color: var(--gold);
+}
+.mgroup-note {
+  margin: -1.2rem 0 2rem;
+  text-align: center;
+  color: rgb(246 240 230 / 0.66);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(2rem, 3.4vw, 3rem) clamp(1rem, 2.6vw, 2.4rem);
+  align-items: start;
+}
+.tiles--flat {
+  max-width: 1240px;
+  margin-inline: auto;
+}
+.tiles-sub {
+  grid-column: 1 / -1;
+  margin-top: 1rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid rgb(176 141 87 / 0.35);
+  text-align: center;
+  color: var(--gold-light);
+}
+@media (max-width: 1023px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 599px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 14px;
+  }
+}
+
+/* one niche */
+.tile {
+  display: grid;
+  gap: 0.9rem;
+  text-align: center;
+}
+.tile-arch-btn {
+  display: block;
+  width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+.nt-arch {
+  width: 100%;
+  transition: transform 0.5s var(--ease);
+}
+.tile-arch-btn:hover .nt-arch,
+.tile:has(.tile-open:is(:hover, :focus-visible)) .nt-arch {
+  transform: translateY(-4px);
+}
+/* an alcove in the wall: a shade inside the top, so the photo sits back in the plaster */
+.nt-arch .arch-mask {
+  background: #2c0810;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18);
+}
+.nt-arch .arch-mask::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 18px 26px -14px rgb(0 0 0 / 0.55), inset 0 -10px 18px -12px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+}
+/* no photo: an empty lit arch with the name and the price, set like a poster */
+.nt-arch--type .arch-mask {
+  background:
+    radial-gradient(80% 50% at 50% 8%, rgb(232 185 135 / 0.16), rgb(232 185 135 / 0) 70%),
+    linear-gradient(180deg, #4a0e1a, #3a0b14 70%, #320912);
+}
+.nt-type {
+  position: absolute;
+  inset: 26% 10% 14%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  text-align: center;
+}
+.nt-type-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.35rem, 2.3vw, 2rem);
+  line-height: 1.05;
+  color: var(--ivory);
+  text-wrap: balance;
+}
+.nt-type .diamond-rule {
+  color: var(--gold);
+}
+.nt-type-price {
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  color: var(--gold-light);
+}
+.tile-body {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+}
+.tile-cat {
+  color: var(--gold-light);
+  font-size: 0.64rem;
+}
+.tile-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  line-height: 1.15;
+  color: var(--ivory);
+}
+.tile-open {
+  min-height: 36px;
+  text-align: center;
+}
+.tile-open:hover {
+  color: var(--arch-light);
+}
+/* no photo: the name is already in the niche, so its button covers the arch (click and focus land there) */
+.tile {
+  position: relative;
+}
+.tile[data-photo="false"] .tile-name {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  aspect-ratio: 801 / 1216;
+}
+.tile[data-photo="false"] .tile-open {
+  width: 100%;
+  height: 100%;
+  color: transparent;
+  border-radius: 999px 999px 0 0;
+}
+.tile-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+.tile[data-photo="false"] .tile-price {
+  display: none;
+}
+.tile-price {
+  font-size: 0.92rem;
+  color: var(--gold-light);
+}
+.tile-desc {
+  max-width: 30ch;
+  font-size: 0.86rem;
+  color: rgb(246 240 230 / 0.7);
+}
+.tile-hit {
+  background: rgb(176 141 87 / 0.45);
+  color: inherit;
+}
+/* Add: a small printed label */
+.add-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ivory);
+}
+.add-text span {
+  padding-bottom: 2px;
+  border-bottom: 1px solid rgb(176 141 87 / 0.6);
+  transition: border-color 0.2s;
+}
+.add-text:hover span {
+  border-color: var(--arch-light);
+}
+.mempty {
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+  padding: 3rem 1rem;
+  text-align: center;
+}
+.mempty-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.8rem;
+  color: var(--ivory);
+}
+
+/* ── hosting, and the demo note ── */
+.mhost {
+  display: grid;
+  justify-items: center;
+  gap: 1.4rem;
+  padding: 0 var(--pad) clamp(4rem, 7vw, 5.5rem);
+}
+.mhost-link {
+  display: block;
+  width: min(100%, 560px);
+  box-shadow: 0 24px 44px -26px rgb(10 2 4 / 0.7);
+}
+.mhost-card {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 2.2rem 1.5rem;
+  text-align: center;
+}
+.mhost-q {
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: 1.2rem;
+  color: var(--ink-soft);
+}
+.mhost-a {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.8rem, 3vw, 2.3rem);
+  color: var(--burgundy);
+}
+
+/* ── item drawer: from the right on desktop, a bottom sheet on phones ── */
+.isheet {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+}
+.isheet-scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: rgb(42 7 16 / 0.55);
+  cursor: default;
+  animation: scrim-in 0.3s var(--ease) both;
+}
+.isheet-panel {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 460px);
+  overflow-y: auto;
+  background: var(--ivory);
+  border-left: 1px solid var(--gold);
+  outline: none;
+  animation: drawer-in 0.4s var(--ease) both;
+}
+.isheet-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  background: var(--ivory);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.isheet-body {
+  flex: 1;
+  padding: 1.5rem 1.5rem 1rem;
+}
+.isheet-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+.isheet-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 2.1rem;
+  line-height: 1.05;
+  color: var(--burgundy);
+}
+.isheet-price {
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+.isheet-desc {
+  margin-top: 0.8rem;
+  color: var(--ink-soft);
+}
+.isheet-foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem max(1.2rem, env(safe-area-inset-bottom));
+  background: var(--ivory);
+  border-top: 1px solid var(--rule);
+}
+.isheet-add {
+  flex: 1;
+  min-height: 52px;
+  padding-inline: 1rem;
+  letter-spacing: 0.16em;
+}
+@media (max-width: 767px) {
+  .isheet-panel {
+    inset: auto 0 0 0;
+    width: 100%;
+    max-height: 92svh;
+    border-left: 0;
+    border-top: 1px solid var(--gold);
+    animation-name: isheet-up;
+  }
+}
+@keyframes isheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* the drawer's arch: the tile's arch, zoomed */
+.isheet-photo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 2.4rem 0 0.4rem;
+  background-color: var(--burgundy);
+  background-image: var(--plaster);
+}
+.isheet-photo .nt-arch {
+  width: min(300px, 60vw);
+}
+@media (max-width: 767px) {
+  .isheet-photo {
+    padding-top: 1.6rem;
+  }
+  .isheet-photo .nt-arch {
+    width: min(190px, 44vw);
+  }
+}

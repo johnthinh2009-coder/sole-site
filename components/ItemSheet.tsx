@@ -1,22 +1,45 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type MenuItem, formatPrice } from "@/lib/content";
 import { MAX_QTY, formatCents, toCents } from "@/lib/cart";
 import { cart } from "@/lib/store";
-import { Picture } from "@/components/Picture";
-import { TilePanel } from "@/components/TilePanel";
+import { NicheArch } from "@/components/NicheArch";
 import { IconClose, IconMinus, IconPlus } from "@/components/Icons";
 
 /**
  * Item detail: a drawer from the right on desktop, a bottom sheet on phones.
- * The photo (or the item's arch poster when it has none), the full description, a quantity stepper
- * and "Add to order". Escape or the scrim closes it; focus stays inside.
+ * The arch (photo, or the typographic niche) zooms out of the tile that was
+ * clicked into the drawer (a FLIP transform); then the name, description,
+ * price, a quantity stepper and "Add to order". Escape or the scrim closes it;
+ * focus stays inside.
  */
-export function ItemSheet({ item, onClose }: { item: MenuItem; onClose: () => void }) {
+export function ItemSheet({ item, from, onClose }: { item: MenuItem; from?: DOMRect; onClose: () => void }) {
   const [qty, setQty] = useState(1);
   const panelRef = useRef<HTMLDivElement>(null);
+  const archRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
+
+  // FLIP: start the drawer's arch where the tile's arch was, then let it settle
+  useLayoutEffect(() => {
+    const el = archRef.current;
+    if (!el || !from || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const to = el.getBoundingClientRect();
+    if (!to.width || !to.height) return;
+    const sx = from.width / to.width;
+    const sy = from.height / to.height;
+    el.style.transformOrigin = "0 0";
+    el.style.transform = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${sx}, ${sy})`;
+    el.getBoundingClientRect();
+    el.style.transition = "transform 0.62s cubic-bezier(0.16, 1, 0.3, 1)";
+    el.style.transform = "none";
+    const done = () => {
+      el.style.transition = "";
+      el.style.transformOrigin = "";
+    };
+    el.addEventListener("transitionend", done, { once: true });
+    return () => el.removeEventListener("transitionend", done);
+  }, [from]);
   useEffect(() => {
     closeRef.current = onClose;
   });
@@ -67,15 +90,9 @@ export function ItemSheet({ item, onClose }: { item: MenuItem; onClose: () => vo
         <button type="button" className="icon-btn isheet-close" onClick={onClose} aria-label="Close" data-testid="item-close">
           <IconClose size={18} />
         </button>
-        {item.photo ? (
-          <div className="isheet-photo">
-            <Picture image={item.photo} sizes="(max-width: 767px) 100vw, 460px" eager />
-          </div>
-        ) : (
-          <div className="isheet-photo isheet-photo--type">
-            <TilePanel item={item} sizes="240px" lit />
-          </div>
-        )}
+        <div className="isheet-photo" ref={archRef} data-flip={from ? "" : undefined}>
+          <NicheArch item={item} sizes="(max-width: 767px) 52vw, 300px" eager />
+        </div>
         <div className="isheet-body">
           <p className="isheet-cat caps caps--gold">{item.section}</p>
           <div className="isheet-head">
