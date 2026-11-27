@@ -140,7 +140,8 @@
     transform: translate(3px, -5px) rotate(4deg);
   }
 }
-.hero[data-offscreen] .shard-img {
+.hero[data-offscreen] .shard-img,
+html[data-intro="play"] .shard-img {
   animation-play-state: paused;
 }
 
@@ -228,6 +229,10 @@
     --sy: var(--py);
     --ss: var(--ps);
     --so: var(--po);
+  }
+  /* phones: no depth-of-field blur on the drifting pieces (it would repaint every frame) */
+  .shard-img {
+    filter: none;
   }
   .hero-copy {
     position: relative;
