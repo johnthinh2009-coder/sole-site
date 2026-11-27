@@ -73,47 +73,49 @@ test.describe("header + account", () => {
   });
 });
 
-test.describe("/login and /signup: the Society card", () => {
-  test("Create account: Your first stamp is on us. The card takes its first gold seal and goes to /society", async ({ page }) => {
+test.describe("/login and /signup: through the arch", () => {
+  test("Create account: Your first stamp is on us. The light runs round the arch, it opens up, and you are in the Society with a first stamp", async ({ page }) => {
     await page.goto("/login/");
     await page.locator("[data-testid=login-form][data-ready]").waitFor();
     await expect(page.locator("h1")).toHaveText("Welcome back.");
+    const arch = page.getByTestId("login-arch");
+    // one tall arch in the burgundy wall, lit along its edge, the form inside on ivory
+    expect(await arch.locator(".gate-inner").evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).borderTopLeftRadius])).toEqual(["rgb(246, 240, 230)", "999px"]);
+    expect(await arch.locator(".gate-led-line").evaluate((el) => getComputedStyle(el).stroke)).toBe("rgb(232, 185, 135)");
+    expect(Number(await arch.locator(".gate-led-line").evaluate((el) => getComputedStyle(el).strokeWidth.replace("px", "")))).toBeLessThanOrEqual(2);
+    const box = (await arch.boundingBox())!;
+    expect(box.height).toBeGreaterThan(box.width);
+
     await page.getByTestId("tab-signup").click();
     await expect(page).toHaveURL(/\/signup\/?$/);
     await expect(page.locator("h1")).toHaveText("Your first stamp is on us.");
-    const card = page.getByTestId("login-card");
-    await expect(card).toHaveAttribute("data-state", "signup");
-    // typing tilts the card a little, and writes the name on it
     await page.getByLabel("Your name").fill("Ada Lovell");
-    await expect(card).toHaveAttribute("data-state", "tilt");
-    await expect(card.locator(".lcard-name")).toHaveText("Ada Lovell");
-    await expect.poll(() => card.evaluate((el) => getComputedStyle(el).transform)).not.toBe("matrix(1, 0, 0, 1, 0, 0)");
     await page.getByLabel("Email").fill("ada@example.com");
     await page.getByLabel("Password").fill("demo-pass-123");
     await page.getByTestId("signup-submit").click();
-    await expect(card).toHaveAttribute("data-state", "sealed");
-    await expect(page.getByTestId("login-seal")).toHaveText("Ś");
-    await expect(page.getByTestId("login-seal")).toHaveCSS("animation-name", "stamp-press");
+    await expect(arch).toHaveAttribute("data-state", "success");
+    await expect(arch.locator(".gate-led-run")).toHaveCSS("animation-name", "led-run");
+    await expect(arch).toHaveCSS("animation-name", "gate-open");
     await expect(page).toHaveURL(/\/society\/?$/, { timeout: 6000 });
     // the first stamp really is on the card
     await expect(page.getByTestId("stamps")).toHaveAttribute("data-stamps", "1");
     await expect(page.getByTestId("society-holder")).toHaveText("Ada Lovell");
   });
 
-  test("Sign in: a wrong password gives a small shake and a plain message; the right one seals and redirects", async ({ page }) => {
+  test("Sign in: a wrong password makes the light flicker dim twice, with a plain message; the right one lets you through", async ({ page }) => {
     await signUp(page, "Nora Test", "nora@example.com");
     await page.getByTestId("account-button").click();
     await page.getByTestId("account-signout").click();
 
     await page.goto("/login/");
     await page.locator("[data-testid=login-form][data-ready]").waitFor();
-    const card = page.getByTestId("login-card");
-    await expect(card).toHaveAttribute("data-state", "rest");
+    const arch = page.getByTestId("login-arch");
+    await expect(arch).toHaveAttribute("data-state", "rest");
     await page.getByLabel("Email").fill("nora@example.com");
     await page.getByLabel("Password").fill("wrong-password");
     await page.getByTestId("login-submit").click();
-    await expect(card).toHaveAttribute("data-state", "shake");
-    await expect(card).toHaveCSS("animation-name", "card-shake");
+    await expect(arch).toHaveAttribute("data-state", "error");
+    await expect(arch.locator(".gate-led-line")).toHaveCSS("animation-name", "led-flicker");
     const error = page.getByTestId("error-form");
     await expect(error).toBeVisible();
     expect(await error.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
@@ -121,8 +123,7 @@ test.describe("/login and /signup: the Society card", () => {
 
     await page.getByLabel("Password").fill("demo-pass-123");
     await page.getByTestId("login-submit").click();
-    await expect(card).toHaveAttribute("data-state", "sealed");
-    await expect(page.getByTestId("login-seal")).toBeVisible();
+    await expect(arch).toHaveAttribute("data-state", "success");
     await expect(page).toHaveURL(/\/society\/?$/, { timeout: 6000 });
     await expect(page.getByTestId("account-button")).toContainText("Nora");
   });
@@ -132,7 +133,16 @@ test.describe("/login and /signup: the Society card", () => {
     await page.locator("[data-testid=signup-form][data-ready]").waitFor();
     await page.getByTestId("signup-submit").click();
     for (const field of ["name", "email", "password"]) await expect(page.getByTestId(`error-${field}`)).toBeVisible();
-    await expect(page.locator(".login-fields .note")).toContainText("saved in this browser only");
+    await expect(page.getByTestId("login-arch")).toHaveAttribute("data-state", "error");
+    await expect(page.locator(".gate-fields .note")).toContainText("saved in this browser only");
     await expect(page).toHaveURL(/\/signup\/?$/);
+  });
+
+  test("nothing on Book or Login looks like the sister venue: no fill-in sentence, no table scene, no passport", async ({ page }) => {
+    for (const route of ["/book/", "/login/", "/signup/"]) {
+      await page.goto(route);
+      await expect(page.locator(".bk-sentence, .bk-token, .tscene, .rcard, [class*=passport], .lcard")).toHaveCount(0);
+      expect(await page.locator("body").innerText()).not.toMatch(/passport/i);
+    }
   });
 });

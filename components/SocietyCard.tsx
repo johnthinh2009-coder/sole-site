@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { STAMPS_FOR_REWARD, alignStampLog, canRedeem, memberNumber, stampDate, stampTilt, stampsRemaining } from "@/lib/society";
 import { site, societyRules } from "@/lib/content";
 import { societyActions, stampFallback, useAccount, useSocietyCard, useStampLog } from "@/lib/store";
+import { WaxSeal } from "@/components/WaxSeal";
 
 const noSubscription = () => () => {};
 const reducedMotion = {
@@ -19,19 +20,9 @@ const todayIso = () => {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 };
 
-/** The gold foil Ś seal. `pressing` plays the press once: it comes down, settles with a slight turn, and the foil catches the light. */
-export function Seal({ tilt = 0, pressing = false, className = "", testId }: { tilt?: number; pressing?: boolean; className?: string; testId?: string }) {
-  return (
-    <span className={`seal stamp-seal ${pressing ? "stamp-seal--press" : ""} ${className}`.trim()} style={{ ["--tilt" as string]: `${tilt}deg` }} data-testid={testId}>
-      <span>Ś</span>
-      <i className="stamp-sheen" aria-hidden="true" />
-    </span>
-  );
-}
-
 /**
  * The ŚOLE Society card: an ivory membership card with a double gold frame and
- * eight stamp spots. One visit presses one gold foil Ś seal; the eighth turns
+ * eight stamp spots. One visit presses one burgundy wax Ś seal; the eighth turns
  * the card over into a reward ticket for a coffee on us, and redeeming it
  * starts a fresh card. The rules are lib/society's; everything is saved in
  * this browser only.
@@ -117,7 +108,7 @@ export function SocietyCard() {
                     </span>
                     {entry && (
                       <span role="img" aria-label={`Stamp ${n}: ${entry.item}, ${stampDate(entry.date)}`} className="soc-spot-seal">
-                        <Seal tilt={stampTilt(i, card.redeemed)} pressing={n === just} testId={`stamp-${n}`} />
+                        <WaxSeal tilt={stampTilt(i, card.redeemed)} pressing={n === just} sizes="(max-width: 519px) 64px, 96px" className="stamp-seal" testId={`stamp-${n}`} />
                       </span>
                     )}
                   </li>

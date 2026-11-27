@@ -2,58 +2,49 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { site } from "@/lib/content";
 import { auth, firstName, useSession } from "@/lib/auth";
 import { societyActions, useSocietyCard } from "@/lib/store";
-import { STAMPS_FOR_REWARD } from "@/lib/society";
-import { Seal } from "@/components/SocietyCard";
+import { noSubscription, useReducedMotion } from "@/components/Reservation";
 
 type Mode = "login" | "signup";
 type Field = "name" | "email" | "password";
 type Errors = Partial<Record<Field | "form", string>>;
-/** what the Society card beside the form is doing */
-type CardState = "rest" | "tilt" | "signup" | "sealed" | "shake";
+/** what the arch is doing: resting, flickering at a mistake, or lighting up on the way in */
+type ArchState = "rest" | "error" | "success";
 
-const noSubscription = () => () => {};
-const reducedMotion = {
-  subscribe: (listener: () => void) => {
-    const list = window.matchMedia("(prefers-reduced-motion: reduce)");
-    list.addEventListener("change", listener);
-    return () => list.removeEventListener("change", listener);
-  },
-  get: () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-};
+/** how long the light takes to run round the arch, then for the arch to open up */
+const RUN_MS = 700;
+const OPEN_MS = 650;
 
 /**
- * Sign in / Create account, with a ŚOLE Society card beside the form. The card
- * tilts a little while you type; a successful sign-in presses a gold Ś seal
- * onto it and you go on to /society. A wrong password gives it a small shake
- * (the message is plain text, no red boxes). All auth goes through lib/auth.
+ * Sign in / Create account, "through the arch": one tall arch in the burgundy
+ * wall, lit along its edge, with the form inside it on ivory. On success the
+ * light runs once round the arch, the arch opens up to fill the screen and you
+ * go on to /society. A mistake makes the light flicker dim twice, with a plain
+ * message (no red boxes). All auth goes through lib/auth.
  */
 export function AuthForm({ mode: initialMode }: { mode: Mode }) {
   const uid = useId();
   const router = useRouter();
   const session = useSession();
   const card = useSocietyCard();
-  const reduced = useSyncExternalStore(reducedMotion.subscribe, reducedMotion.get, () => false);
+  const reduced = useReducedMotion();
   const hydrated = useSyncExternalStore(noSubscription, () => true, () => false);
   const [mode, setMode] = useState<Mode>(initialMode);
   const [values, setValues] = useState({ name: "", email: "", password: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
-  const [typing, setTyping] = useState(false);
-  const [done, setDone] = useState(false);
-  const [shake, setShake] = useState(0);
+  const [state, setState] = useState<ArchState>("rest");
+  const [flicker, setFlicker] = useState(0);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
-
-  // the card follows the form
-  const state: CardState = done ? "sealed" : shake ? "shake" : typing ? "tilt" : mode === "signup" ? "signup" : "rest";
 
   const switchMode = (next: Mode) => {
     setMode(next);
     setErrors({});
+    setState("rest");
     window.history.replaceState(null, "", next === "signup" ? "/signup/" : "/login/");
   };
 
@@ -67,8 +58,8 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
 
   const fail = (found: Errors) => {
     setErrors(found);
-    setShake((n) => n + 1);
-    timers.current.push(window.setTimeout(() => setShake(0), 480));
+    setState("error");
+    setFlicker((n) => n + 1);
   };
 
   const submit = async (event: FormEvent) => {
@@ -82,18 +73,17 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
     setErrors({});
     // a new member's first stamp is on us
     if (mode === "signup" && card.stamps === 0) societyActions.stamp("Welcome");
-    // the gold seal presses onto the card, then on to the Society
-    setDone(true);
-    timers.current.push(window.setTimeout(() => router.push("/society/"), reduced ? 0 : 1500));
+    setState("success");
+    timers.current.push(window.setTimeout(() => router.push("/society/"), reduced ? 0 : RUN_MS + OPEN_MS));
   };
 
-  if (session && !done) {
+  if (session && state !== "success") {
     return (
-      <div className="login-grid">
-        <div className="login-form" data-testid="account-panel">
-          <h1 className="page-title">Hello, {firstName(session.name)}.</h1>
-          <p className="page-sub">You&rsquo;re signed in as {session.email}.</p>
-          <div className="login-actions">
+      <Arch state="rest">
+        <div className="gate-body" data-testid="account-panel">
+          <h1 className="gate-title">Hello, {firstName(session.name)}.</h1>
+          <p className="gate-sub">You&rsquo;re signed in as {session.email}.</p>
+          <div className="gate-actions">
             <Link href="/society/" className="btn btn-primary">
               Your Society card
             </Link>
@@ -105,8 +95,7 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
             </button>
           </div>
         </div>
-        <PreviewCard state="rest" stamps={card.stamps} name={session.name} />
-      </div>
+      </Arch>
     );
   }
 
@@ -122,13 +111,11 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
           aria-invalid={errors[name] ? true : undefined}
           aria-describedby={errors[name] ? `${uid}-${name}-error` : undefined}
           onChange={(e) => setValues({ ...values, [name]: e.target.value })}
-          onFocus={() => setTyping(true)}
-          onBlur={() => setTyping(false)}
           data-testid={`login-${name}`}
         />
       </label>
       {errors[name] && (
-        <p id={`${uid}-${name}-error`} className="login-error" data-testid={`error-${name}`}>
+        <p id={`${uid}-${name}-error`} className="gate-error" data-testid={`error-${name}`}>
           {errors[name]}
         </p>
       )}
@@ -136,10 +123,11 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
   );
 
   return (
-    <div className="login-grid">
-      <div className="login-form">
-        <h1 className="page-title">{mode === "signup" ? site.auth.signup : site.auth.login}</h1>
-        <div className="login-tabs" role="tablist" aria-label="Sign in or create an account">
+    <Arch state={state} flicker={flicker}>
+      <div className="gate-body">
+        <p className="caps caps--gold">The ŚOLE Society</p>
+        <h1 className="gate-title">{mode === "signup" ? site.auth.signup : site.auth.login}</h1>
+        <div className="gate-tabs" role="tablist" aria-label="Sign in or create an account">
           <button type="button" role="tab" aria-selected={mode === "login"} onClick={() => switchMode("login")} data-testid="tab-login">
             Sign in
           </button>
@@ -147,42 +135,59 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
             Create account
           </button>
         </div>
-        <form className="login-fields" onSubmit={submit} noValidate data-testid={`${mode}-form`} data-ready={hydrated || undefined}>
+        <form className="gate-fields" onSubmit={submit} noValidate data-testid={`${mode}-form`} data-ready={hydrated || undefined}>
           {mode === "signup" && field("name", "Your name", "text", "name")}
           {field("email", "Email", "email", "email")}
           {field("password", "Password", "password", mode === "signup" ? "new-password" : "current-password")}
           {errors.form && (
-            <p className="login-error" role="alert" data-testid="error-form">
+            <p className="gate-error" role="alert" data-testid="error-form">
               {errors.form}
             </p>
           )}
-          <button type="submit" className="btn btn-primary login-submit" disabled={busy || done} data-testid={`${mode}-submit`}>
+          <button type="submit" className="btn btn-primary gate-submit" disabled={busy || state === "success"} data-testid={`${mode}-submit`}>
             {mode === "signup" ? "Create account" : "Sign in"}
           </button>
           <p className="note">Demo account: saved in this browser only. Don&rsquo;t reuse a real password.</p>
         </form>
       </div>
-      <PreviewCard state={state} shakeKey={shake} stamps={done ? Math.max(1, card.stamps) : mode === "signup" ? 0 : card.stamps} name={values.name} />
-    </div>
+    </Arch>
   );
 }
 
-/** The Society card on the burgundy wall, in a lit arch: it tilts, shakes, and takes the seal. */
-function PreviewCard({ state, stamps, name, shakeKey = 0 }: { state: CardState; stamps: number; name: string; shakeKey?: number }) {
-  const shown = Math.min(STAMPS_FOR_REWARD, stamps);
+/**
+ * The arch: an opening in the wall, rounded at the top, with a thin warm LED
+ * line along its edge (an SVG path the size of the arch, so the light can run
+ * along it). On success it opens up to fill the screen.
+ */
+function Arch({ state, flicker = 0, children }: { state: ArchState; flicker?: number; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: 0, h: 0, fill: 4 });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // sizes are read when the arch resizes, never in an animation
+    const observer = new ResizeObserver(([entry]) => {
+      const w = entry.borderBoxSize[0]?.inlineSize ?? el.offsetWidth;
+      const h = entry.borderBoxSize[0]?.blockSize ?? el.offsetHeight;
+      const fill = Math.max(window.innerWidth / w, window.innerHeight / h) * 2.2;
+      setBox({ w: Math.round(w), h: Math.round(h), fill });
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const { w, h } = box;
+  const r = w / 2;
+  const edge = w && h ? `M1 ${h} L1 ${r} A ${r - 1} ${r - 1} 0 0 1 ${w - 1} ${r} L${w - 1} ${h}` : "";
   return (
-    <div className="login-wall arch arch--lit on-dark" aria-hidden="true">
-      <div key={shakeKey} className="lcard frame" data-state={state} data-testid="login-card">
-        <span className="mark mark-wordmark lcard-mark" />
-        <p className="caps caps--gold">The Society</p>
-        <ol className="lcard-spots">
-          {Array.from({ length: STAMPS_FOR_REWARD }, (_, i) => (
-            <li key={i} className="soc-spot" data-filled={i < shown}>
-              {i < shown && <Seal tilt={((i * 5) % 9) - 4} pressing={state === "sealed" && i === shown - 1} testId={state === "sealed" && i === shown - 1 ? "login-seal" : undefined} />}
-            </li>
-          ))}
-        </ol>
-        <p className="lcard-name">{name.trim() || "Your name"}</p>
+    <div className="gate-wall">
+      <div ref={ref} className="gate" data-state={state} data-testid="login-arch" style={{ ["--fill" as string]: box.fill.toFixed(2) }}>
+        <div className="gate-inner">{children}</div>
+        {edge && (
+          <svg className="gate-led" viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true">
+            <path key={flicker} className="gate-led-line" d={edge} pathLength={1} data-flicker={state === "error" || undefined} />
+            {state === "success" && <path className="gate-led-run" d={edge} pathLength={1} />}
+          </svg>
+        )}
       </div>
     </div>
   );

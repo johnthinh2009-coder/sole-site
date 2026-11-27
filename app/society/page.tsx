@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const steps = [
   ["Visit", "One visit, one stamp: a coffee, a brunch, a focaccia to take away."],
-  [`Collect ${societyRules.stampsForReward}`, "Each stamp is a gold Ś seal pressed onto your card."],
+  [`Collect ${societyRules.stampsForReward}`, "Each stamp is a wax Ś seal pressed onto your card."],
   ["A coffee on us", "The eighth stamp turns your card into a reward ticket. Redeeming it starts a fresh card."],
 ] as const;
 

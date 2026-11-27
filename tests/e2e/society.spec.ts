@@ -18,18 +18,22 @@ test.describe("/society: The ŚOLE Society", () => {
     await expect(card.locator('.soc-spot[data-reward] .soc-spot-empty')).toHaveText("On us");
   });
 
-  test("one visit presses one gold foil Ś seal: scale, a slight turn and one sweep of the foil", async ({ page }) => {
+  test("one visit presses one burgundy wax seal with an embossed Ś: a squash and a slight turn", async ({ page }) => {
     await page.getByTestId("add-stamp").click();
     const seal = page.getByTestId("stamp-1");
     await expect(seal).toHaveText("Ś");
-    await expect(seal).toHaveCSS("animation-name", "stamp-press");
-    await expect(seal.locator(".stamp-sheen")).toHaveCSS("animation-name", "stamp-sheen");
-    await expect(seal.locator(".stamp-sheen")).toHaveCSS("animation-iteration-count", "1");
-    expect(await seal.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/radial-gradient/);
+    await expect(seal).toHaveCSS("animation-name", "wax-press");
+    await expect(seal).toHaveCSS("animation-iteration-count", "1");
+    await expect(seal.locator("img")).toHaveAttribute("src", /wax-seal/);
+    // the Ś is live SVG, raised out of the wax by a highlight and a shadow
+    await expect(seal.locator("svg.wax-letter text")).toHaveText("Ś");
+    expect(await seal.locator("svg.wax-letter text").getAttribute("filter")).toMatch(/^url\(#/);
+    const turn = parseFloat(await seal.evaluate((el) => getComputedStyle(el).getPropertyValue("--tilt")));
+    expect(Math.abs(turn)).toBeLessThanOrEqual(8);
     await expect(page.getByTestId("stamps")).toHaveAttribute("data-stamps", "1");
     await expect(page.getByTestId("society-status")).toHaveText("7 stamps to go.");
     // once it has landed the press is over: nothing keeps moving
-    await expect(seal).not.toHaveClass(/stamp-seal--press/, { timeout: 3000 });
+    await expect(seal).not.toHaveClass(/wax--press/, { timeout: 3000 });
     // a second click while it lands does not double-stamp
     await page.getByTestId("add-stamp").dblclick();
     await expect(page.getByTestId("stamps")).toHaveAttribute("data-stamps", "2");
@@ -42,7 +46,7 @@ test.describe("/society: The ŚOLE Society", () => {
   test("the eighth stamp turns the card into a reward ticket; redeeming starts a fresh card", async ({ page }) => {
     await page.getByTestId("load-seven").click();
     await expect(page.getByTestId("society-status")).toHaveText("1 stamp to go.");
-    await expect(page.locator(".stamp-seal")).toHaveCount(7);
+    await expect(page.locator(".soc-spots .wax")).toHaveCount(7);
     await expect(page.getByTestId("ticket")).toHaveCount(0);
     await page.getByTestId("add-stamp").click();
     await expect(page.getByTestId("stamp-8")).toBeVisible();
