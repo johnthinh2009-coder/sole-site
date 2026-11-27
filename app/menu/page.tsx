@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { business, menu, menuIsDemo, signatures, site } from "@/lib/content";
+import { business, menu, menuIsDemo, opening, signatures, site } from "@/lib/content";
 import { SiteHeader } from "@/components/SiteHeader";
 import { MenuApp } from "@/components/MenuApp";
 import { IconArrowUpRight } from "@/components/Icons";
@@ -19,6 +19,11 @@ export default function MenuPage() {
         <div>
           <h1 className="page-title">{site.menu.title}</h1>
           <p className="caps caps--gold mhead-sub">{site.menu.sub}</p>
+          {opening.menuPreview && (
+            <p className="mhead-preview" data-testid="menu-preview">
+              {opening.menuPreview}
+            </p>
+          )}
           {menuIsDemo && (
             <p className="note mhead-note" data-testid="menu-demo-note">
               {site.menu.demoNote}
@@ -45,7 +50,7 @@ export default function MenuPage() {
         </Link>
       </aside>
 
-      {menuIsDemo && <p className="container note mnote">{site.menu.demoNote} The cart on this site is a demo: nothing is ordered or charged.</p>}
+      {menuIsDemo && <p className="container note mnote">{site.menu.demoNote}{opening.shop && " The cart on this site is a demo: nothing is ordered or charged."}</p>}
     </main>
   );
 }

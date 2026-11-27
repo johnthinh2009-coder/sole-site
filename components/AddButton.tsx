@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cart } from "@/lib/store";
+import { opening } from "@/lib/content";
 import { IconCheck, IconPlus } from "@/components/Icons";
 
 type Props = {
@@ -24,6 +25,9 @@ export function AddButton({ id, name, variant = "text", className = "" }: Props)
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setAdded(false), 1400);
   };
+
+  // not open yet: the menu is a preview, nothing can be added
+  if (!opening.shop) return null;
 
   if (variant === "round") {
     return (

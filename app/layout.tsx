@@ -7,7 +7,7 @@ import "./pages.css";
 import "./menu.css";
 import "./book.css";
 import "./society.css";
-import { business, hasDemoContent, pageTitle, siteUrl } from "@/lib/content";
+import { business, hasDemoContent, opening, pageTitle, siteUrl } from "@/lib/content";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CartButton } from "@/components/CartButton";
 import { Footer } from "@/components/Footer";
@@ -38,6 +38,14 @@ const jost = localFont({
   src: [{ path: "./fonts/jost-400.woff2", weight: "400", style: "normal" }],
   fallback: ["Arial", "sans-serif"],
   adjustFontFallback: "Arial",
+});
+// the printed lettering on the hero packaging: one weight heavier, capitals only (9 KB)
+const cormorantPrint = localFont({
+  variable: "--font-print",
+  display: "swap",
+  preload: false,
+  src: [{ path: "./fonts/cormorant-700-caps.woff2", weight: "700", style: "normal" }],
+  fallback: ["Times New Roman", "serif"],
 });
 // the medium cut (small caps, buttons) follows straight after: not preloaded
 const jostMedium = localFont({
@@ -98,13 +106,13 @@ const jsonLd = hasDemoContent
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-AU" className={`${cormorant.variable} ${cormorantText.variable} ${jost.variable} ${jostMedium.variable}`} suppressHydrationWarning>
+    <html lang="en-AU" className={`${cormorant.variable} ${cormorantText.variable} ${jost.variable} ${jostMedium.variable} ${cormorantPrint.variable}`} suppressHydrationWarning>
       <body>
         <div id="top" />
         {children}
         <Footer />
-        <CartButton floating />
-        <CartDrawer />
+        {opening.shop && <CartButton floating />}
+        {opening.shop && <CartDrawer />}
         {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
       </body>
     </html>

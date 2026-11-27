@@ -2,9 +2,9 @@
   "_note": "Every field has a source. Fields with \"demo\": true are placeholders so the site looks finished; they MUST be replaced before launch (client sends info, or edits it in the CMS).",
 
   "status": {
-    "value": "opening-soon",
-    "_options": ["opening-soon", "open"],
-    "_why": "Instagram (posted ~22 Nov 2026): grand opening of Sun 22 Nov was postponed; venue says it opens 'this coming week' with a bigger grand opening 'in a few weeks'. Flip to \"open\" when the client confirms."
+    "value": "grand-opening",
+    "_options": ["grand-opening", "opening-soon", "open"],
+    "_why": "grand-opening (default): open, with the grand opening still to come: the announcement bar, a line above the hero kicker and the Grand opening poster on home. opening-soon: not open yet: the hero says so, Book becomes the opening list, no cart, the menu is a preview. open: no opening notices at all. Read through lib/status.ts."
   },
 
   "name": { "value": "ŚOLE", "full": "ŚOLE Coffee House & Bar", "source": "Instagram + counter signage", "note": "Always write ŚOLE with the acute accent on the S (U+015A). In URLs/slugs use 'sole'." },

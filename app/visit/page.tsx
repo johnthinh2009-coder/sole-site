@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { business, site } from "@/lib/content";
+import { business, opening, site } from "@/lib/content";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Demo } from "@/components/Demo";
 import { MapPanel } from "@/components/MapPanel";
@@ -22,7 +22,7 @@ export default function VisitPage() {
           <h1 id="visit-title" className="page-title">
             {site.visit.title}
           </h1>
-          {business.status === "opening-soon" && (
+          {opening.visitNotice && (
             <p className="visit-opening" data-testid="visit-opening">
               {site.visit.opening}{" "}
               <a href={business.instagramUrl} target="_blank" rel="noreferrer" className="text-link visit-ig">

@@ -1,7 +1,13 @@
 {
   "_note": "Site copy and wiring. The copy is taken verbatim from the build prompt (Part 4); edit it here, not in components.",
-  "flags": {
-    "grandOpening": true
+  "opening": {
+    "_note": "Shown by business.status (lib/status.ts). heroLine, poster and soonHeadline are verbatim from FIX-PROMPT-1; the opening-list microcopy is functional text written for the demo.",
+    "heroLine": "Now open in St Clair — grand opening soon.",
+    "poster": { "title": "Grand opening", "text": "Date coming soon. Follow us so you don't miss it.", "cta": "Instagram" },
+    "soonHeadline": "ŚOLE opens soon in St Clair.",
+    "soonAccent": "soon",
+    "list": { "title": "Join the opening list", "sub": "Your name and email. We'll let you know when the doors open.", "submit": "Join the list", "thanks": "You're on the list." },
+    "menuPreview": "A preview of the menu. Ordering opens with the doors."
   },
   "kicker": "COFFEE HOUSE & BAR · ST CLAIR",
   "announcement": "Grand opening soon — follow @sole.coffee.house.bar for the date.",

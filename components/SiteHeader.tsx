@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { business, site } from "@/lib/content";
+import { business, opening, site } from "@/lib/content";
 import { NavLinks } from "@/components/NavLinks";
 import { CartButton } from "@/components/CartButton";
 import { MobileMenu } from "@/components/MobileMenu";
@@ -16,7 +16,7 @@ import { IconInstagram } from "@/components/Icons";
 export function SiteHeader({ tone = "paper" }: { tone?: "paper" | "wall" }) {
   return (
     <header className={`site-header site-header--${tone} ${tone === "wall" ? "on-dark" : ""}`.trim()}>
-      {site.flags.grandOpening && (
+      {opening.announcement && (
         <p className="announce on-dark" data-testid="announcement">
           <span>{site.announcement}</span>{" "}
           <a href={business.instagramUrl} target="_blank" rel="noreferrer" className="announce-link">
@@ -33,7 +33,7 @@ export function SiteHeader({ tone = "paper" }: { tone?: "paper" | "wall" }) {
         <NavLinks />
         <div className="site-header-end">
           <AccountMenu />
-          <CartButton />
+          {opening.shop && <CartButton />}
           <MobileMenu />
         </div>
       </div>

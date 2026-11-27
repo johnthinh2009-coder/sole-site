@@ -17,6 +17,7 @@ import businessJson from "@/content/business.json";
 import menuJson from "@/content/menu.json";
 import siteJson from "@/content/site.json";
 import imagesJson from "@/content/images.json";
+import { STATUSES, openingView } from "@/lib/status";
 
 /* ───────────── schemas ───────────── */
 
@@ -24,7 +25,7 @@ const demoFlag = z.boolean().optional();
 const text = z.object({ value: z.string().min(1), demo: demoFlag });
 
 const businessSchema = z.object({
-  status: z.object({ value: z.enum(["opening-soon", "open"]) }),
+  status: z.object({ value: z.enum(STATUSES) }),
   name: z.object({ value: z.string(), full: z.string() }),
   tagline: text,
   offer: z.object({ value: z.array(z.string()) }),
@@ -77,7 +78,14 @@ const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
 const link = z.object({ label: z.string(), href: z.string() });
 
 const siteSchema = z.object({
-  flags: z.object({ grandOpening: z.boolean() }),
+  opening: z.object({
+    heroLine: z.string(),
+    poster: z.object({ title: z.string(), text: z.string(), cta: z.string() }),
+    soonHeadline: z.string(),
+    soonAccent: z.string(),
+    list: z.object({ title: z.string(), sub: z.string(), submit: z.string(), thanks: z.string() }),
+    menuPreview: z.string(),
+  }),
   kicker: z.string(),
   announcement: z.string(),
   hero: z.object({
@@ -263,6 +271,9 @@ export const hasDemoContent =
 /* ───────────── site copy ───────────── */
 
 export const site = siteData;
+
+/** What the opening status shows and hides (lib/status.ts). */
+export const opening = openingView(businessData.status.value, siteData.opening);
 export const societyRules = { stampsForReward: siteData.society.stampsForReward, reward: siteData.society.reward };
 
 export type HeroPack = { key: "coffee" | "brunch" | "deli" | "bar"; label: string; line: string; image: ImageAsset; href: string };
