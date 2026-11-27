@@ -7,7 +7,7 @@ test.describe("header + account", () => {
     const signin = page.getByTestId("account-signin");
     await expect(signin).toHaveText("Sign in");
     await expect(signin).toHaveAttribute("href", /\/login\/?$/);
-    await expect(page.locator(".nav .nav-item")).toHaveText(["Menu", "Book", "Society", "About", "Visit"]);
+    await expect(page.locator(".nav .nav-link")).toHaveText(["Menu", "Book", "Society", "About", "Visit"]);
     const a = (await signin.boundingBox())!;
     const cart = (await page.getByTestId("cart-button").boundingBox())!;
     expect(cart.x - (a.x + a.width)).toBeLessThan(16);
