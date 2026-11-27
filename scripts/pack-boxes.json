@@ -1,0 +1,26 @@
+{
+  "pack-cup": {
+    "left": 92,
+    "top": 720,
+    "width": 762,
+    "height": 1238
+  },
+  "pack-brunch-box": {
+    "left": 97,
+    "top": 1142,
+    "width": 1385,
+    "height": 822
+  },
+  "pack-deli-bag": {
+    "left": 104,
+    "top": 230,
+    "width": 1069,
+    "height": 1735
+  },
+  "pack-spritz": {
+    "left": 81,
+    "top": 58,
+    "width": 1034,
+    "height": 1894
+  }
+}

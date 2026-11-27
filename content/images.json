@@ -1,0 +1,494 @@
+{
+  "pack-cup": {
+    "file": "/img/pack-cup",
+    "widths": [
+      180,
+      260,
+      390,
+      520
+    ],
+    "width": 520,
+    "height": 845,
+    "alt": "A burgundy takeaway coffee cup with an ivory lid",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "pack-brunch-box": {
+    "file": "/img/pack-brunch-box",
+    "widths": [
+      240,
+      360,
+      540,
+      720
+    ],
+    "width": 720,
+    "height": 427,
+    "alt": "A kraft brunch box with an ivory band",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "pack-deli-bag": {
+    "file": "/img/pack-deli-bag",
+    "widths": [
+      180,
+      260,
+      390,
+      520
+    ],
+    "width": 520,
+    "height": 844,
+    "alt": "An ivory paper bag with rosemary focaccia",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "pack-spritz": {
+    "file": "/img/pack-spritz",
+    "widths": [
+      180,
+      260,
+      390,
+      520
+    ],
+    "width": 520,
+    "height": 952,
+    "alt": "An orange spritz in a stemmed glass",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "bit-bean-1": {
+    "file": "/img/bit-bean-1",
+    "widths": [
+      72,
+      144,
+      288
+    ],
+    "width": 288,
+    "height": 298,
+    "alt": "A roasted coffee bean",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "bit-bean-2": {
+    "file": "/img/bit-bean-2",
+    "widths": [
+      72,
+      144,
+      288
+    ],
+    "width": 288,
+    "height": 207,
+    "alt": "A roasted coffee bean",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "bit-bean-3": {
+    "file": "/img/bit-bean-3",
+    "widths": [
+      72,
+      144,
+      288
+    ],
+    "width": 288,
+    "height": 429,
+    "alt": "A roasted coffee bean",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "bit-rosemary-1": {
+    "file": "/img/bit-rosemary-1",
+    "widths": [
+      72,
+      144,
+      288
+    ],
+    "width": 288,
+    "height": 280,
+    "alt": "A sprig of rosemary",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "bit-rosemary-2": {
+    "file": "/img/bit-rosemary-2",
+    "widths": [
+      72,
+      144,
+      288
+    ],
+    "width": 288,
+    "height": 163,
+    "alt": "A sprig of rosemary",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "bit-acai": {
+    "file": "/img/bit-acai",
+    "widths": [
+      72,
+      144,
+      288
+    ],
+    "width": 288,
+    "height": 269,
+    "alt": "Açaí berries",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "intro-bean": {
+    "file": "/img/intro-bean",
+    "widths": [
+      480,
+      800,
+      1200
+    ],
+    "width": 1200,
+    "height": 990,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "demo-cappuccino": {
+    "file": "/img/demo-cappuccino",
+    "widths": [
+      480,
+      800,
+      1200
+    ],
+    "width": 1200,
+    "height": 960,
+    "alt": "A cappuccino with latte art on the marble counter",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "demo-cappuccino-tile": {
+    "file": "/img/demo-cappuccino-tile",
+    "widths": [
+      280,
+      420,
+      560,
+      840
+    ],
+    "width": 840,
+    "height": 1009,
+    "alt": "A cappuccino with latte art on the marble counter",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "demo-iced-latte": {
+    "file": "/img/demo-iced-latte",
+    "widths": [
+      480,
+      800,
+      1200
+    ],
+    "width": 1200,
+    "height": 960,
+    "alt": "An iced latte in a ribbed glass on the marble counter",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "demo-iced-latte-tile": {
+    "file": "/img/demo-iced-latte-tile",
+    "widths": [
+      280,
+      420,
+      560,
+      840
+    ],
+    "width": 840,
+    "height": 1009,
+    "alt": "An iced latte in a ribbed glass on the marble counter",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "demo-eggs-toast": {
+    "file": "/img/demo-eggs-toast",
+    "widths": [
+      480,
+      800,
+      1200
+    ],
+    "width": 1200,
+    "height": 960,
+    "alt": "Soft scrambled eggs on sourdough with roast cherry tomatoes",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "demo-eggs-toast-tile": {
+    "file": "/img/demo-eggs-toast-tile",
+    "widths": [
+      280,
+      420,
+      560,
+      840
+    ],
+    "width": 840,
+    "height": 1009,
+    "alt": "Soft scrambled eggs on sourdough with roast cherry tomatoes",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "demo-focaccia": {
+    "file": "/img/demo-focaccia",
+    "widths": [
+      480,
+      800,
+      1200
+    ],
+    "width": 1200,
+    "height": 960,
+    "alt": "A mortadella, stracciatella and pistachio focaccia, cut in half",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "demo-focaccia-tile": {
+    "file": "/img/demo-focaccia-tile",
+    "widths": [
+      280,
+      420,
+      560,
+      840
+    ],
+    "width": 840,
+    "height": 1009,
+    "alt": "A mortadella, stracciatella and pistachio focaccia, cut in half",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "demo-acai": {
+    "file": "/img/demo-acai",
+    "widths": [
+      480,
+      800,
+      1200
+    ],
+    "width": 1200,
+    "height": 960,
+    "alt": "An açaí bowl with banana, berries and granola",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "demo-acai-tile": {
+    "file": "/img/demo-acai-tile",
+    "widths": [
+      280,
+      420,
+      560,
+      840
+    ],
+    "width": 840,
+    "height": 1009,
+    "alt": "An açaí bowl with banana, berries and granola",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "demo-spritz": {
+    "file": "/img/demo-spritz",
+    "widths": [
+      480,
+      800,
+      1200
+    ],
+    "width": 1200,
+    "height": 960,
+    "alt": "An orange spritz with ice and an orange slice",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "demo-spritz-tile": {
+    "file": "/img/demo-spritz-tile",
+    "widths": [
+      280,
+      420,
+      560,
+      840
+    ],
+    "width": 840,
+    "height": 1009,
+    "alt": "An orange spritz with ice and an orange slice",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo — replace with a real photo when available"
+  },
+  "venue-arch": {
+    "file": "/img/venue-arch",
+    "widths": [
+      312
+    ],
+    "width": 312,
+    "height": 468,
+    "alt": "The burgundy wall at ŚOLE with its lit arched alcoves",
+    "source": "venue",
+    "demo": true,
+    "note": "From the venue's own Instagram story"
+  },
+  "venue-counter": {
+    "file": "/img/venue-counter",
+    "widths": [
+      480,
+      840
+    ],
+    "width": 840,
+    "height": 300,
+    "alt": "The white fluted counter at ŚOLE with its gold lettering",
+    "source": "venue",
+    "demo": true,
+    "note": "From the venue's own Instagram story"
+  },
+  "scene-marble": {
+    "file": "/img/scene-marble",
+    "widths": [
+      560
+    ],
+    "width": 560,
+    "height": 540,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "The marble counter top, cropped from a demo photo"
+  },
+  "scene-marble-b": {
+    "file": "/img/scene-marble-b",
+    "widths": [
+      560
+    ],
+    "width": 560,
+    "height": 338,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "The marble counter top, cropped from a demo photo"
+  },
+  "set-cappuccino": {
+    "file": "/img/set-cappuccino",
+    "widths": [
+      120,
+      240,
+      360
+    ],
+    "width": 360,
+    "height": 297,
+    "alt": "A cappuccino",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "Cut out of a demo photo for the booking table"
+  },
+  "set-eggs": {
+    "file": "/img/set-eggs",
+    "widths": [
+      120,
+      240,
+      360
+    ],
+    "width": 360,
+    "height": 230,
+    "alt": "Eggs on toast",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "Cut out of a demo photo for the booking table"
+  },
+  "set-acai": {
+    "file": "/img/set-acai",
+    "widths": [
+      120,
+      240,
+      360
+    ],
+    "width": 360,
+    "height": 315,
+    "alt": "An açaí bowl",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "Cut out of a demo photo for the booking table"
+  },
+  "set-latte": {
+    "file": "/img/set-latte",
+    "widths": [
+      120,
+      240,
+      360
+    ],
+    "width": 360,
+    "height": 745,
+    "alt": "An iced latte",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "Cut out of a demo photo for the booking table"
+  },
+  "set-focaccia": {
+    "file": "/img/set-focaccia",
+    "widths": [
+      120,
+      240,
+      360
+    ],
+    "width": 360,
+    "height": 217,
+    "alt": "A focaccia on a plate",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "Cut out of a demo photo for the booking table"
+  },
+  "food-focaccia-a": {
+    "file": "/img/food-focaccia-a",
+    "widths": [
+      160,
+      320,
+      480
+    ],
+    "width": 480,
+    "height": 448,
+    "alt": "Half a mortadella focaccia",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "Cut out of a demo photo for the catering board"
+  },
+  "food-focaccia-b": {
+    "file": "/img/food-focaccia-b",
+    "widths": [
+      160,
+      320,
+      480
+    ],
+    "width": 480,
+    "height": 333,
+    "alt": "Half a mortadella focaccia",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "Cut out of a demo photo for the catering board"
+  },
+  "scene-board": {
+    "file": "/img/scene-board",
+    "widths": [
+      600,
+      1200
+    ],
+    "width": 1200,
+    "height": 760,
+    "alt": "",
+    "source": "rendered",
+    "demo": true,
+    "note": "Wood grain drawn by scripts/build-images.mjs: there is no wood photo in the reference. Swap for a photo of ŚOLE's own boards."
+  }
+}
