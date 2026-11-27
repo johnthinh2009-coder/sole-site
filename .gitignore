@@ -12,3 +12,9 @@ npm-debug.log*
 next-env.d.ts
 /test-results
 /playwright-report
+
+# dev helpers
+/scripts/_*.mjs
+
+# QA captures (re-creatable: npm run shots)
+/qa
