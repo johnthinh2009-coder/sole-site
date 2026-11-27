@@ -1,0 +1,788 @@
+/* ───────────────────────── /book: Table · Function · Catering ─────────────────────────
+   A sentence with editable tokens on the left, the marble table on the right
+   (above the form on small screens). */
+
+.bk {
+  padding-block: clamp(1.5rem, 4vw, 3rem) var(--rhythm);
+  overflow-x: clip;
+}
+.bk-tabs {
+  display: inline-flex;
+  margin-bottom: clamp(1.5rem, 3.5vw, 2.5rem);
+  border-bottom: 1px solid var(--rule);
+}
+.bk-tabs button {
+  position: relative;
+  min-height: 48px;
+  padding: 0 1.1rem 0 calc(1.1rem + 0.24em);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  transition: color 0.2s;
+}
+.bk-tabs button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--burgundy);
+  transform: scaleX(0);
+  transition: transform 0.3s var(--ease);
+}
+.bk-tabs button:hover,
+.bk-tabs button[aria-selected="true"] {
+  color: var(--burgundy);
+}
+.bk-tabs button[aria-selected="true"]::after {
+  transform: scaleX(1);
+}
+
+.bk-grid {
+  display: grid;
+  grid-template-areas: "head" "scene" "form";
+  gap: clamp(1.5rem, 4vw, 2.5rem);
+}
+.bk-head {
+  grid-area: head;
+}
+.bk-head .page-title {
+  margin-top: 0.9rem;
+}
+.bk-scene {
+  grid-area: scene;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+.bk-form {
+  grid-area: form;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .bk-grid {
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+    grid-template-areas: "head scene" "form scene";
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(2rem, 4vw, 4.5rem);
+  }
+  .bk-scene {
+    position: sticky;
+    top: 28px;
+    align-self: start;
+    max-width: 660px;
+    margin: 0 0 0 auto;
+  }
+}
+
+/* ── the sentence ── */
+.bk-sentence {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.7rem, 3.1vw, 2.5rem);
+  line-height: 1.6;
+  color: var(--ink);
+}
+.bk-sentence--done {
+  line-height: 1.3;
+  color: var(--burgundy);
+}
+.bk-sentence--done b {
+  font-weight: 600;
+  color: var(--gold-deep);
+}
+.bk-token {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  vertical-align: baseline;
+  border-bottom: 1px solid var(--gold-deep);
+  color: var(--burgundy);
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.bk-token-btn {
+  padding-inline: 0.14em;
+  font: inherit;
+  white-space: nowrap;
+}
+.bk-token-btn:hover,
+.bk-token-btn[aria-expanded="true"] {
+  background: rgb(132 100 58 / 0.14);
+  border-color: var(--burgundy);
+}
+.bk-token-btn[data-empty] {
+  color: rgb(30 26 24 / 0.45);
+}
+.bk-token[data-invalid],
+.bk-token:has([aria-invalid="true"]) {
+  border-color: var(--error);
+  background: rgb(138 42 30 / 0.07);
+}
+.bk-stepper {
+  white-space: nowrap;
+}
+.bk-stepper button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--gold-deep);
+  transition: background-color 0.2s;
+}
+.bk-stepper button:hover:not(:disabled) {
+  background: rgb(132 100 58 / 0.16);
+}
+.bk-stepper button:disabled {
+  opacity: 0.3;
+}
+.bk-token-value {
+  min-width: 4.2em;
+  text-align: center;
+}
+.bk-token-value--wide {
+  min-width: 5.6em;
+}
+/* the name grows with what is typed: the input and a hidden copy share one grid cell */
+.bk-name {
+  display: inline-grid;
+  max-width: 100%;
+  vertical-align: baseline;
+}
+.bk-name::after,
+.bk-name input {
+  grid-area: 1 / 1;
+  min-width: 0;
+  padding-inline: 0.14em;
+  font: inherit;
+}
+.bk-name::after {
+  content: attr(data-value);
+  visibility: hidden;
+  white-space: pre;
+  overflow: hidden;
+}
+.bk-name input {
+  width: 100%;
+  color: var(--burgundy);
+}
+.bk-name input::placeholder {
+  color: rgb(30 26 24 / 0.45);
+}
+/* an inline select that reads as a token */
+.bk-select select {
+  field-sizing: content;
+  appearance: none;
+  padding: 0 0.85em 0 0.14em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2384643a' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 0.1em center / 0.42em;
+  font: inherit;
+  color: var(--burgundy);
+  cursor: pointer;
+}
+.bk-token :focus-visible,
+.bk-token-btn:focus-visible {
+  outline: 2px solid var(--burgundy);
+  outline-offset: 3px;
+}
+
+.bk-errors:not(:empty) {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.9rem;
+}
+.bk-error {
+  font-size: 0.88rem;
+  color: var(--error);
+}
+
+/* ── the picker tray ── */
+.bk-tray-scrim {
+  display: none;
+}
+.bk-tray-panel {
+  margin-top: 1.1rem;
+  padding: 1rem 1.1rem 1.15rem;
+  background: #fbf7f0;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  animation: tray-in 0.3s var(--ease) both;
+}
+.bk-tray-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+.bk-tray-title {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+.bk-tray-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px -10px -8px 0;
+  color: var(--ink-soft);
+}
+.bk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.bk-chip {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.2s, color 0.2s;
+}
+.bk-chip:hover:not(:disabled) {
+  background: rgb(132 100 58 / 0.14);
+}
+.bk-chip[aria-pressed="true"] {
+  background: var(--burgundy);
+  box-shadow: none;
+  color: var(--ivory);
+}
+.bk-chip:disabled {
+  box-shadow: inset 0 0 0 1px var(--hair);
+  color: rgb(30 26 24 / 0.32);
+  text-decoration: line-through;
+}
+.bk-slot-group + .bk-slot-group {
+  margin-top: 0.9rem;
+}
+.bk-slot-label {
+  margin-bottom: 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+@keyframes tray-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+/* phones: the pickers open as bottom sheets */
+@media (max-width: 767px) {
+  .bk-tray {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+  }
+  .bk-tray-scrim {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    background: rgb(42 7 16 / 0.5);
+  }
+  .bk-tray-panel {
+    position: absolute;
+    inset: auto 0 0;
+    max-height: 80svh;
+    margin: 0;
+    padding: 1.1rem 1.25rem max(1.4rem, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    box-shadow: 0 -1px 0 var(--gold);
+    animation-name: sheet-in;
+  }
+}
+
+/* ── the smaller fields ── */
+.bk-fields {
+  display: grid;
+  gap: 1.2rem 1.75rem;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+@media (min-width: 560px) {
+  .bk-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bk-field--wide {
+    grid-column: 1 / -1;
+  }
+}
+.bk-field label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+.bk-field label span {
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: rgb(30 26 24 / 0.6);
+}
+.bk-field input {
+  width: 100%;
+  height: 46px;
+  border-bottom: 1px solid rgb(30 26 24 / 0.35);
+  font-size: 1.02rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.bk-field input::placeholder {
+  color: rgb(30 26 24 / 0.42);
+}
+.bk-field input:focus-visible {
+  outline: none;
+  border-color: var(--burgundy);
+  box-shadow: 0 1px 0 var(--burgundy);
+}
+.bk-field input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+.bk-field .bk-error {
+  margin-top: 0.35rem;
+}
+.bk-submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+.bk-submit-btn {
+  min-height: 54px;
+}
+.bk-received {
+  margin-top: 1.1rem;
+  font-size: 1.05rem;
+  color: var(--ink-soft);
+}
+.bk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+.bk-demo {
+  max-width: 56ch;
+  margin-top: 1.4rem;
+}
+
+/* ── packages and platters ── */
+.fx-package,
+.fx-platters {
+  margin-top: clamp(1.25rem, 3vw, 1.75rem);
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--rule);
+}
+.fx-package-name {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: var(--burgundy);
+}
+.fx-price {
+  margin-left: 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--gold-deep);
+}
+.fx-package-line {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.94rem;
+  color: var(--ink-soft);
+}
+.fx-courses {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.fx-courses b {
+  font-weight: 500;
+  color: var(--ink);
+}
+.fx-platter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--hair);
+}
+.fx-platters-note {
+  margin-top: 0.7rem;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.fx-package + .note,
+.fx-platters + .note {
+  margin-top: 0.7rem;
+}
+
+/* ───────────────────────── the marble table ─────────────────────────
+   Seen from above at the angle the demo photos were taken from, so the
+   cut-outs stand on it as they are. Moving things use transforms only. */
+
+.tscene {
+  position: relative;
+  aspect-ratio: 1000 / 640;
+  container-type: inline-size;
+}
+.tscene-table,
+.tscene-table--pair > span,
+.fxs-table {
+  background: var(--marble) center / cover;
+  /* the slab's edge, then its soft shadow on the floor (light from the upper left) */
+  box-shadow: 0 1.5cqw 0 #cfc8be, 0 1.7cqw 0 #b6aea3, 1.2cqw 4.6cqw 5cqw -1.4cqw rgb(30 26 24 / 0.42);
+}
+.tscene-table {
+  position: absolute;
+  border-radius: 4cqw;
+  opacity: 0;
+  transition: opacity 0.55s var(--ease);
+}
+.tscene-table[data-shape="round"] {
+  border-radius: 50%;
+}
+/* a soft light from the upper left, a little shade towards the far right */
+.tscene-table::before,
+.tscene-table--pair > span::before,
+.fxs-table::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(90% 90% at 24% 12%, rgb(255 252 246 / 0.5), rgb(255 252 246 / 0) 62%), linear-gradient(115deg, rgb(30 26 24 / 0) 55%, rgb(30 26 24 / 0.14));
+  pointer-events: none;
+}
+.tscene-table--pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8cqw;
+  background: none;
+  box-shadow: none;
+}
+.tscene-table--pair::before {
+  content: none;
+}
+.tscene-table--pair > span {
+  position: relative;
+  border-radius: 3.4cqw;
+}
+.tscene-table--pair > span:last-child {
+  background-position: 20% 80%;
+}
+.tscene[data-layout="round"] .tscene-table[data-shape="round"],
+.tscene[data-layout="long"] .tscene-table[data-shape="long"],
+.tscene[data-layout="double"] .tscene-table[data-shape="double"] {
+  opacity: 1;
+}
+
+/* one setting per guest */
+.tscene-setting {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--w);
+  opacity: 0;
+  transform: translate(calc(var(--x) - 50%), calc(var(--y) - var(--foot))) rotate(var(--turn, 0deg));
+  transform-origin: 50% var(--foot);
+  transition: transform 0.7s var(--ease), opacity 0.4s, width 0.5s var(--ease);
+}
+.tscene-setting[data-on="true"] {
+  opacity: 1;
+}
+.tscene-setting img,
+.fxs-setting img,
+.fxs-dish img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* the contact shadow each piece throws on the marble, down and to the right */
+.tscene-setting-shadow,
+.fxs-shadow {
+  position: absolute;
+  left: 6%;
+  right: -9%;
+  top: 34%;
+  bottom: -9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(40 30 22 / 0.4), rgb(40 30 22 / 0.16) 62%, rgb(40 30 22 / 0));
+}
+.tscene-setting[data-kind="set-latte"] .tscene-setting-shadow {
+  left: 20%;
+  right: -70%;
+  top: 82%;
+  bottom: -5%;
+}
+.tscene-setting[data-kind="set-acai"] .tscene-setting-shadow {
+  top: 56%;
+  bottom: -7%;
+}
+
+/* the reservation card: their poster in small, standing in the middle of the table */
+.rcard {
+  position: absolute;
+  top: 52.3%;
+  left: 50%;
+  width: 28cqw;
+  aspect-ratio: 280 / 150;
+  transform: translate(-50%, -62%);
+  perspective: 900px;
+}
+.tscene[data-layout="round"] .rcard {
+  width: 25cqw;
+}
+.rcard-shadow {
+  position: absolute;
+  inset: 78% -4% -16% 6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(40 30 22 / 0.42), rgb(40 30 22 / 0));
+}
+.rcard-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.9s var(--ease-in-out);
+}
+.rcard[data-flipped] .rcard-inner {
+  transform: rotateX(180deg);
+}
+.rcard-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3cqw;
+  padding: 1.6cqw 2cqw;
+  overflow: hidden;
+  background: var(--ivory);
+  box-shadow: 0 0.15cqw 0.4cqw rgb(30 26 24 / 0.3);
+  backface-visibility: hidden;
+  font-size: max(1.5cqw, 7px);
+  text-align: center;
+}
+.rcard-face.frame::before {
+  inset: 0.7cqw;
+}
+.rcard-face.frame::after {
+  inset: 1.1cqw;
+}
+.rcard-back {
+  align-items: flex-start;
+  padding-left: 3cqw;
+  text-align: left;
+  transform: rotateX(180deg);
+}
+.rcard-caps {
+  font-size: 0.82em;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+.rcard-when {
+  letter-spacing: 0.16em;
+  color: var(--ink-soft);
+}
+.rcard-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: max(3.6cqw, 17px);
+  line-height: 1.05;
+  color: var(--burgundy);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rcard-name[data-empty] {
+  color: rgb(91 18 32 / 0.35);
+}
+.rcard-back .rcard-name {
+  max-width: 68%;
+  font-size: max(3cqw, 15px);
+}
+.rcard-note {
+  display: none;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.86em;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rcard-note[data-on="true"] {
+  display: block;
+}
+
+/* the gold foil Ś seal */
+.seal {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #e3c990, #b08d57 46%, #84643a 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 240 205 / 0.55), inset 0 0 0 0.26em rgb(132 100 58 / 0.55), inset 0 0 0 0.32em rgb(255 240 205 / 0.4), 0 1px 2px rgb(30 26 24 / 0.35);
+  color: #5a3d1c;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1;
+}
+.seal > span {
+  transform: translateY(0.04em);
+  text-shadow: 0 1px 0 rgb(255 240 205 / 0.5);
+}
+.rcard-seal {
+  position: absolute;
+  top: 50%;
+  right: 7%;
+  width: 20%;
+  margin-top: -10%;
+  font-size: 3.4cqw;
+  opacity: 0;
+  transform: rotate(-12deg) scale(1.6);
+}
+.rcard[data-flipped] .rcard-seal {
+  animation: seal-press 0.45s var(--ease) 0.85s both;
+}
+@keyframes seal-press {
+  from {
+    opacity: 0;
+    transform: rotate(-12deg) scale(1.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-8deg) scale(1);
+  }
+}
+
+/* ── the function table and the catering board ── */
+.fxs {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1000 / 640;
+  container-type: inline-size;
+}
+.fxs-table {
+  position: relative;
+  border-radius: 3.4cqw;
+}
+.fxs-table--long {
+  display: grid;
+  grid-template-rows: 0.86fr 1fr;
+  width: 97%;
+  height: 54%;
+  padding: 0 2cqw;
+}
+.fxs-side {
+  position: relative;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+}
+.fxs-side[data-side="near"] {
+  z-index: 1;
+}
+.fxs-setting {
+  position: relative;
+  flex: none;
+  width: var(--w);
+  opacity: 0;
+  transform: translate(calc(var(--shift, 0) * 1.2cqw), calc(var(--lift, 0) * 0.9cqw)) rotate(var(--turn)) scale(0.6);
+  transition: opacity 0.35s, transform 0.5s var(--ease);
+}
+.fxs-setting[data-on="false"] {
+  width: 0;
+}
+.fxs-setting[data-on="true"] {
+  opacity: 1;
+  transform: translate(calc(var(--shift, 0) * 1.2cqw), calc(var(--lift, 0) * 0.9cqw)) rotate(var(--turn)) scale(1);
+}
+/* "+N more", a small card at the end of the table */
+.fxs-more {
+  position: absolute;
+  right: 0.5cqw;
+  top: -2.4cqw;
+  z-index: 2;
+  padding: 0.5cqw 1.3cqw;
+  background: var(--ivory);
+  box-shadow: inset 0 0 0 1px var(--gold-deep), 0 0.5cqw 1cqw -0.4cqw rgb(30 26 24 / 0.45);
+  font-size: max(1.7cqw, 11px);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--burgundy);
+}
+/* catering: a wooden board on the marble counter */
+.fxs-table--counter {
+  display: grid;
+  place-items: center;
+  width: 97%;
+  height: 78%;
+}
+.fxs-board {
+  position: relative;
+  width: 84%;
+  height: 70%;
+  border-radius: 2.6cqw;
+  background: var(--board) center / cover, #b58352;
+  /* the board's own thickness, and its shadow on the marble */
+  box-shadow: 0 0.9cqw 0 #8a5c33, 0 1cqw 0 #6f4826, 0.9cqw 2.6cqw 2.6cqw -0.8cqw rgb(30 26 24 / 0.5), inset 0 0.25cqw 0 rgb(255 240 215 / 0.35);
+}
+.fxs-board::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(90% 90% at 22% 10%, rgb(255 244 224 / 0.28), rgb(255 244 224 / 0) 60%);
+  pointer-events: none;
+}
+.fxs-dish {
+  position: absolute;
+  width: calc(31cqw * var(--size, 1));
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(var(--turn)) scale(0.7);
+  transition: opacity 0.35s, transform 0.5s var(--ease);
+}
+.fxs-dish[data-on="true"] {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(var(--turn)) scale(1);
+}
+/* each piece sits on the wood: a tight, soft shadow under it */
+.fxs-dish::before {
+  content: "";
+  position: absolute;
+  inset: 42% -5% -9% 7%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(48 26 10 / 0.6), rgb(48 26 10 / 0.2) 62%, rgb(48 26 10 / 0));
+}
+.fxs-dish[data-piece="garnish"]::before {
+  content: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rcard[data-flipped] .rcard-seal {
+    animation: none;
+    opacity: 1;
+    transform: rotate(-8deg);
+  }
+}
