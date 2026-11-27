@@ -5,6 +5,7 @@ import { STAMPS_FOR_REWARD, alignStampLog, canRedeem, memberNumber, stampDate, s
 import { site, societyRules } from "@/lib/content";
 import { societyActions, stampFallback, useAccount, useSocietyCard, useStampLog } from "@/lib/store";
 import { WaxSeal } from "@/components/WaxSeal";
+import { useTilt } from "@/lib/useTilt";
 
 const noSubscription = () => () => {};
 const reducedMotion = {
@@ -21,11 +22,13 @@ const todayIso = () => {
 };
 
 /**
- * The ŚOLE Society card: an ivory membership card with a double gold frame and
- * eight stamp spots. One visit presses one burgundy wax Ś seal; the eighth turns
- * the card over into a reward ticket for a coffee on us, and redeeming it
- * starts a fresh card. The rules are lib/society's; everything is saved in
- * this browser only.
+ * The ŚOLE Society card, drawn in code: burgundy with a gold double rule, the
+ * member's name in Cormorant, and eight ivory spots in two rows. One visit
+ * presses one burgundy wax Ś seal (a squash and a slight turn); the eighth turns
+ * the card over into the reward ticket, and redeeming it starts a fresh card.
+ * The card tilts towards the pointer (6° at most) and a gold foil sheen runs
+ * across its lettering only. The rules are lib/society's; everything is saved
+ * in this browser only.
  */
 export function SocietyCard() {
   const card = useSocietyCard();
@@ -37,6 +40,8 @@ export function SocietyCard() {
   const [busy, setBusy] = useState(false);
   const [enjoy, setEnjoy] = useState(false);
   const busyRef = useRef(false);
+  const stageRef = useRef<HTMLDivElement>(null);
+  useTilt(stageRef, 6);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
   const later = (fn: () => void, ms: number) => {
@@ -89,13 +94,13 @@ export function SocietyCard() {
         {ready ? "Your coffee is on us." : remaining === 1 ? "1 stamp to go." : `${remaining} stamps to go.`}
       </p>
 
-      <div className="soc-stage" data-turned={turned || undefined}>
+      <div ref={stageRef} className="soc-stage" data-turned={turned || undefined}>
         <div className="soc-flip">
           {/* the card */}
-          <div className="soc-face soc-front frame" inert={turned} aria-label={`${card.stamps} of ${STAMPS_FOR_REWARD} stamps collected`} role="group" data-testid="stamps" data-stamps={card.stamps}>
+          <div className="soc-face soc-front plaster" inert={turned} aria-label={`${card.stamps} of ${STAMPS_FOR_REWARD} stamps collected`} role="group" data-testid="stamps" data-stamps={card.stamps}>
             <div className="soc-head">
-              <span className="mark mark-wordmark soc-mark" aria-hidden="true" />
-              <p className="caps caps--gold">The Society</p>
+              <span className="mark mark-wordmark soc-mark foil" aria-hidden="true" />
+              <p className="caps soc-kicker">The Society</p>
             </div>
             <ol className="soc-spots">
               {Array.from({ length: STAMPS_FOR_REWARD }, (_, i) => {
@@ -118,7 +123,9 @@ export function SocietyCard() {
             <dl className="soc-meta">
               <div>
                 <dt>Member</dt>
-                <dd data-testid="society-holder">{holder || "Your name"}</dd>
+                <dd className="soc-holder foil-text" data-testid="society-holder">
+                  {holder || "Your name"}
+                </dd>
               </div>
               <div>
                 <dt>No.</dt>
@@ -128,15 +135,15 @@ export function SocietyCard() {
           </div>
 
           {/* the back: the reward ticket */}
-          <div className="soc-face soc-back on-dark" inert={!turned} data-testid={turned ? "ticket" : undefined}>
-            <div className="soc-ticket frame frame--dark">
+          <div className="soc-face soc-back paper" inert={!turned} data-testid={turned ? "ticket" : undefined}>
+            <div className="soc-ticket dr">
               <p className="caps caps--gold">The ŚOLE Society · Reward</p>
               <p className="soc-ticket-title">A coffee on us.</p>
               <span className="diamond-rule" aria-hidden="true">
                 <i />
               </span>
               <p className="soc-ticket-line">Eight stamps, well earned. Show this at the counter.</p>
-              <button type="button" className="btn btn-ivory" onClick={redeemTicket} data-testid="redeem">
+              <button type="button" className="btn btn-primary" onClick={redeemTicket} data-testid="redeem">
                 Redeem
               </button>
             </div>

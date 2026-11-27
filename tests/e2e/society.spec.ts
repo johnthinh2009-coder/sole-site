@@ -6,14 +6,20 @@ test.describe("/society: The ŚOLE Society", () => {
     await page.getByTestId("add-stamp").waitFor();
   });
 
-  test("the title, the line, and an ivory card with a double gold frame and eight spots", async ({ page }) => {
+  test("the title, the line, and a burgundy card with a gold double rule, eight spots in two rows, and the three steps", async ({ page }) => {
     await expect(page.locator("h1")).toHaveText("The ŚOLE Society.");
     await expect(page.locator(".soc-header .page-sub")).toHaveText("One stamp for every visit. Eight stamps, a coffee on us.");
     const card = page.getByTestId("stamps");
     await expect(card.locator(".soc-spot")).toHaveCount(8);
     await expect(card).toHaveAttribute("data-stamps", "0");
-    expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(246, 240, 230)");
-    expect(await card.evaluate((el) => [getComputedStyle(el, "::before").borderTopWidth, getComputedStyle(el, "::after").borderTopWidth])).toEqual(["1px", "1px"]);
+    expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(91, 18, 32)");
+    expect(await card.evaluate((el) => [getComputedStyle(el, "::before").borderTopColor, getComputedStyle(el, "::after").borderTopWidth])).toEqual(["rgb(176, 141, 87)", "1px"]);
+    const rows = await card.locator(".soc-spot").evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().top))).size);
+    expect(rows).toBe(2);
+    // the member name in Cormorant, with the gold foil on the lettering only
+    expect(await page.getByTestId("society-holder").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/cormorant/i);
+    expect(await page.getByTestId("society-holder").evaluate((el) => getComputedStyle(el).backgroundClip)).toBe("text");
+    await expect(page.getByTestId("society-steps").locator("li")).toHaveText(["1Order", "2Get sealed", "3Eighth one's on us."]);
     await expect(page.getByTestId("society-status")).toHaveText("8 stamps to go.");
     await expect(card.locator('.soc-spot[data-reward] .soc-spot-empty')).toHaveText("On us");
   });

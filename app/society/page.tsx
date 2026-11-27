@@ -1,7 +1,7 @@
+import "./society.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { site, societyRules } from "@/lib/content";
-import { SiteHeader } from "@/components/SiteHeader";
 import { SocietyCard } from "@/components/SocietyCard";
 
 export const metadata: Metadata = {
@@ -9,12 +9,6 @@ export const metadata: Metadata = {
   description: site.society.sub,
   alternates: { canonical: "/society/" },
 };
-
-const steps = [
-  ["Visit", "One visit, one stamp: a coffee, a brunch, a focaccia to take away."],
-  [`Collect ${societyRules.stampsForReward}`, "Each stamp is a wax Ś seal pressed onto your card."],
-  ["A coffee on us", "The eighth stamp turns your card into a reward ticket. Redeeming it starts a fresh card."],
-] as const;
 
 const faq = [
   ["How do I earn a stamp?", "One visit, one stamp. Any order counts."],
@@ -27,8 +21,7 @@ const faq = [
 export default function SocietyPage() {
   return (
     <main>
-      <SiteHeader tone="paper" />
-      <header className="soc-header container">
+      <header className="page-head container soc-header">
         <h1 className="page-title">{site.society.title}</h1>
         <p className="page-sub">{site.society.sub}</p>
       </header>
@@ -41,12 +34,11 @@ export default function SocietyPage() {
         <h2 id="how-it-works" className="h2">
           How it works
         </h2>
-        <ol className="soc-steps">
-          {steps.map(([title, body], i) => (
-            <li key={title}>
-              <span className="caps caps--gold">{String(i + 1).padStart(2, "0")}</span>
-              <h3>{title}</h3>
-              <p>{body}</p>
+        <ol className="soc-steps" data-testid="society-steps">
+          {site.society.steps.map((step, i) => (
+            <li key={step}>
+              <span className="soc-step-n">{i + 1}</span>
+              <span className="soc-step-t">{step}</span>
             </li>
           ))}
         </ol>
