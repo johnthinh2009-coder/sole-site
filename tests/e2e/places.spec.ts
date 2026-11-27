@@ -1,57 +1,42 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("/about", () => {
-  test("opens on a lit arch on the burgundy wall; the LED line draws once; the counter opens to full width on scroll", async ({ page }) => {
+  test("the venue full-bleed with a giant ŚOLE wordmark across its top third", async ({ page }) => {
     await page.goto("/about/");
-    const open = page.getByTestId("about-opening");
-    await expect(open).toHaveAttribute("data-mode", "scroll");
-    await expect(page.locator("h1")).toHaveText("The journey of ŚOLE.");
-    expect(await open.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(91, 18, 32)");
-    await expect(open.locator("img")).toHaveAttribute("src", /venue-counter/);
-    // the edge-line: arch-light, drawn by a dash offset, once
-    const led = open.locator(".about-led path");
-    expect(await open.locator(".about-led").evaluate((el) => getComputedStyle(el).stroke)).toBe("rgb(232, 185, 135)");
-    await expect(led).toHaveCSS("animation-name", "led-draw");
-    await expect(led).toHaveCSS("animation-iteration-count", "1");
-    // at the top the photo is clipped to the arch: about a fifth of the width
-    const photo = open.locator(".about-band-photo");
-    expect(await photo.evaluate((el) => getComputedStyle(el).clipPath)).toMatch(/^inset\(/);
-    expect(await open.evaluate((el) => getComputedStyle(el).getPropertyValue("--p"))).toMatch(/^0(\.0+)?$/);
-    // scrolled through, the clip has opened all the way
-    await page.evaluate(() => window.scrollTo(0, document.querySelector<HTMLElement>(".about-open")!.offsetHeight));
-    await expect.poll(() => open.evaluate((el) => Number(getComputedStyle(el).getPropertyValue("--p")))).toBe(1);
-    // only clip-path and transform change: the layout box of the photo never does
-    const box = await photo.boundingBox();
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect.poll(() => open.evaluate((el) => Number(getComputedStyle(el).getPropertyValue("--p")))).toBe(0);
-    expect((await photo.boundingBox())!.width).toBe(box!.width);
+    const hero = page.getByTestId("about-hero");
+    await expect(page.locator("h1")).toContainText("The journey of ŚOLE.");
+    await expect(hero.locator(".ab-hero-pic img")).toHaveAttribute("src", /about-hero-land/);
+    const box = (await hero.boundingBox())!;
+    expect(box.width).toBe(1440);
+    const mark = (await page.getByTestId("about-wordmark").boundingBox())!;
+    expect(mark.y + mark.height).toBeLessThan(box.y + box.height / 2.2);
+    expect(mark.width).toBeGreaterThan(400);
+    expect(await page.getByTestId("about-wordmark").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(246, 240, 230)");
   });
 
-  test("the story as an editorial spread: two columns, a drop cap, one pull-quote; then Come say hello.", async ({ page }) => {
+  test("the story set editorially: a drop cap, a pull quote, ◆ dividers; the magazine grid; then Find us in St Clair.", async ({ page }) => {
     await page.goto("/about/");
     const story = page.getByTestId("about-story");
-    await expect(story.locator(".about-cols p")).toHaveCount(4);
-    await expect(story.locator(".about-lead")).toContainText("Inspired by the charm of European cafés");
-    expect(await story.locator(".about-lead").evaluate((el) => getComputedStyle(el, "::first-letter").float)).toBe("left");
-    expect(await story.locator(".about-cols").first().evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length)).toBe(2);
+    await expect(story.locator(".ab-text p")).toHaveCount(4);
+    await expect(story.locator(".ab-lead")).toContainText("Inspired by the charm of European cafés");
+    expect(await story.locator(".ab-lead").evaluate((el) => getComputedStyle(el, "::first-letter").float)).toBe("left");
     await expect(story.locator("blockquote")).toHaveCount(1);
     await expect(story.locator("blockquote p")).toHaveText("The best moments happen around a table.");
+    await expect(story.locator(".diamond-rule")).toHaveCount(2);
     await expect(story).toContainText("We have created a home away from home.");
-    await expect(page.locator(".about-end h2")).toHaveText("Come say hello.");
-    await expect(page.locator(".about-end-ctas a")).toHaveText([/^Book a table$/, /^Get directions/]);
-    await expect(page.locator(".about-end-ctas a").first()).toHaveAttribute("href", "/book/");
-    await expect(page.getByTestId("about-directions")).toHaveAttribute("href", /google\.com\/maps/);
+    const grid = page.getByTestId("about-grid");
+    await expect(grid.locator("figcaption")).toHaveText(["The pendants", "The cups", "The pour", "The counter"]);
+    await expect(grid.locator("img").first()).toHaveAttribute("src", /about-detail-pendant/);
+    await expect(page.locator(".ab-close h2")).toHaveText("Find us in St Clair.");
+    await expect(page.locator(".ab-close-ctas a")).toHaveText(["Visit", "Book a table"]);
+    await expect(page.locator(".ab-close-ctas a").first()).toHaveAttribute("href", "/visit/");
   });
 
-  test("reduced motion: the arch simply stays; nothing is pinned", async ({ browser }) => {
-    const context = await browser.newContext({ reducedMotion: "reduce" });
-    const page = await context.newPage();
+  test("phones: the portrait photo, the wordmark still across the top", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/about/");
-    const open = page.getByTestId("about-opening");
-    await expect(open).not.toHaveAttribute("data-mode", "scroll");
-    expect(await open.locator(".about-open-pin").evaluate((el) => getComputedStyle(el).position)).toBe("relative");
-    expect(await open.locator(".about-led path").evaluate((el) => getComputedStyle(el).strokeDashoffset)).toBe("0px");
-    await context.close();
+    await expect.poll(() => page.getByTestId("about-hero").locator("img").evaluate((el) => (el as HTMLImageElement).currentSrc)).toMatch(/about-hero-port/);
+    expect((await page.getByTestId("about-wordmark").boundingBox())!.y).toBeLessThan(300);
   });
 });
 

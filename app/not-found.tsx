@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { SiteHeader } from "@/components/SiteHeader";
 
 export default function NotFound() {
   return (
     <main>
-      <SiteHeader tone="paper" />
-      <section className="notfound container">
+      <section className="page-head container notfound">
         <p className="caps caps--gold">404</p>
         <h1 className="page-title">Not on the menu.</h1>
         <p className="page-sub">That page doesn&rsquo;t exist.</p>
