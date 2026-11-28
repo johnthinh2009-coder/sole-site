@@ -1,7 +1,7 @@
 import "@/app/auth.css";
 import { AuthForm } from "@/components/AuthForm";
 
-/** /login and /signup: one page, two tabs, the form inside a lit arch in the burgundy wall. */
+/** /login and /signup: one page, two tabs, your name written on the cup. */
 export function AuthPage({ mode }: { mode: "login" | "signup" }) {
   return (
     <main>
