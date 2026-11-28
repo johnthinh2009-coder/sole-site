@@ -42,11 +42,17 @@ test.describe("/book: one question at a time, the cup crew under the light", () 
     await expect(page.getByTestId("book-step-2")).toHaveCount(0);
     const digits = page.getByTestId("guests-value").locator(".bks-digits");
     await expect(digits).toHaveText("2");
-    // huge: about 22vw, 220px at most
-    expect(parseFloat(await digits.evaluate((el) => getComputedStyle(el).fontSize))).toBe(220);
+    // huge, in a fixed two-digit box: the label clear below, the buttons never move
+    expect(parseFloat(await digits.evaluate((el) => getComputedStyle(el).fontSize))).toBe(168);
+    expect(await digits.evaluate((el) => getComputedStyle(el).fontVariantNumeric)).toContain("tabular-nums");
+    const unit = (await page.getByTestId("guests-value").locator(".bks-unit").boundingBox())!;
+    const num = (await digits.boundingBox())!;
+    expect(unit.y).toBeGreaterThanOrEqual(num.y + num.height + 8);
+    const plusAt = (await page.getByTestId("guests-plus").boundingBox())!.x;
     await page.getByTestId("guests-plus").click();
     await expect(digits).toHaveText("3");
     await expect(digits).toHaveCSS("animation-name", "count-flip");
+    expect((await page.getByTestId("guests-plus").boundingBox())!.x).toBe(plusAt);
     await page.getByTestId("guests-minus").click();
     await expect(digits).toHaveCSS("animation-name", "count-flip-down");
     // the step slides in; Enter goes on; Back comes back
@@ -100,22 +106,34 @@ test.describe("/book: one question at a time, the cup crew under the light", () 
     await expect(page.getByTestId("book-summary")).toHaveText("A table for 2 guests on Sat 28 Nov at 12:30pm, under the name Ada Lovell.");
   });
 
-  test("past twelve a +N tag; a function mixes in spritzes and a birthday brings the cake; reduced motion just stands", async ({ page }) => {
+  test("a stage with fixed places: a function fills a front row of six, then two back rows behind a long party table; the cake sits on the table; past 18, +N more; nobody overlaps in a row", async ({ page }) => {
     await page.goto("/book/?type=function");
     await ready(page, "function");
     await expect(members(page)).toHaveCount(9);
     await expect(members(page).nth(2)).toHaveAttribute("data-who", "spritz");
+    await expect(page.getByTestId("party-table")).toHaveCount(1);
     await expect(page.getByTestId("crew-cake")).toHaveCount(1);
-    for (let i = 0; i < 6; i++) await page.getByTestId("people-plus").click();
-    await expect(members(page)).toHaveCount(12);
-    await expect(page.getByTestId("crew-more")).toHaveText("+3");
-    // nobody is cut off by the frame
+    // the cake stands on the tabletop
+    const table = (await page.getByTestId("party-table").boundingBox())!;
+    const cake = (await page.getByTestId("crew-cake").boundingBox())!;
+    expect(Math.abs(cake.y + cake.height - (table.y + table.height * 0.12))).toBeLessThan(table.height * 0.2);
+    for (let i = 0; i < 9; i++) await page.getByTestId("people-plus").click();
+    await expect(members(page)).toHaveCount(18);
+    await expect(page.getByTestId("crew-more")).toHaveCount(0);
+    await page.getByTestId("people-plus").click();
+    await expect(members(page)).toHaveCount(18);
+    await expect(page.getByTestId("crew-more")).toHaveText("+1 more");
+    // three rows: the back ones smaller, darker, behind
+    const rows = await members(page).evaluateAll((els) => els.map((el) => ({ row: el.getAttribute("data-row"), r: el.getBoundingClientRect(), f: getComputedStyle(el).filter, z: Number(getComputedStyle(el).zIndex) })));
+    expect(new Set(rows.map((m) => m.row))).toEqual(new Set(["0", "1", "2"]));
+    expect(rows.find((m) => m.row === "1")!.f).toMatch(/brightness/);
+    expect(rows.find((m) => m.row === "1")!.z).toBeLessThan(rows.find((m) => m.row === "0")!.z);
+    // no two in a row overlap, and nobody is cut off by the frame
     const stage = (await page.getByTestId("crew").boundingBox())!;
-    for (const m of await members(page).all()) {
-      await expect(m).toHaveAttribute("data-phase", "stand", { timeout: 3000 });
-      const box = (await m.boundingBox())!;
-      expect(box.x).toBeGreaterThanOrEqual(stage.x - 1);
-      expect(box.x + box.width).toBeLessThanOrEqual(stage.x + stage.width + 1);
+    for (const a of rows) {
+      expect(a.r.x).toBeGreaterThanOrEqual(stage.x - 1);
+      expect(a.r.x + a.r.width).toBeLessThanOrEqual(stage.x + stage.width + 1);
+      for (const b of rows) if (a !== b && a.row === b.row) expect(a.r.x + a.r.width <= b.r.x + 1 || b.r.x + b.r.width <= a.r.x + 1).toBe(true);
     }
     await page.getByTestId("token-occasion").selectOption("work event");
     await expect(page.getByTestId("crew-cake")).toHaveCount(0);
@@ -255,7 +273,7 @@ test.describe("/book: one question at a time, the cup crew under the light", () 
     await expect(page.getByTestId("my-booking")).toContainText("Baby shower for 20 guests");
   });
 
-  test("catering: 10 and up, pick-up or delivery, a line of pastry boxes marching to the door, platters on the last question", async ({ page }) => {
+  test("catering: 10 and up, pick-up or delivery, pastry boxes stacked in a pyramid, platters on the last question", async ({ page }) => {
     await page.clock.setFixedTime(THURSDAY_1015);
     await page.goto("/book/?type=catering");
     await ready(page, "catering");
@@ -264,11 +282,13 @@ test.describe("/book: one question at a time, the cup crew under the light", () 
     // catering: a pastry box per person, in a line, walking towards the door
     await expect(members(page)).toHaveCount(10);
     await expect(members(page).first()).toHaveAttribute("data-who", "box");
-    await expect(page.getByTestId("crew")).toHaveClass(/crew--line/);
-    await expect(page.getByTestId("crew").locator(".crew-door")).toHaveCount(1);
+    // stacked: the lower boxes cut to the box, the one on top on its legs
+    await expect(page.getByTestId("crew")).toHaveClass(/crew--catering/);
+    await expect(page.getByTestId("crew").locator(".crew-door")).toHaveCount(0);
     for (let i = 0; i < 20; i++) await page.getByTestId("people-plus").click();
     await expect(members(page)).toHaveCount(12);
-    await expect(page.getByTestId("crew-more")).toHaveText("+18");
+    await expect(page.getByTestId("crew-more")).toHaveText("+18 more");
+    await expect(page.getByTestId("crew").locator('[data-testid="crew-member"]:not([data-clip])')).toHaveCount(1);
     await page.getByTestId("token-method").getByRole("radio", { name: "Delivery" }).click();
     await expect(page.getByTestId("order-line")).toContainText("Delivered to you");
     await next(page);
@@ -301,7 +321,7 @@ test.describe("/book: one question at a time, the cup crew under the light", () 
     for (let i = 0; i < 6; i++) await page.getByTestId("guests-plus").click();
     await page.getByTestId("guests-minus").click();
     await expect(members(page)).toHaveCount(6);
-    await expect(page.getByTestId("crew-more")).toHaveText("+1");
+    await expect(page.getByTestId("crew-more")).toHaveText("+1 more");
     for (let i = 0; i < 5; i++) await page.getByTestId("guests-minus").click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
     for (const id of ["guests-plus", "guests-minus"]) {
