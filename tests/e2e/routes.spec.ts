@@ -87,7 +87,7 @@ test("phones: every button and link that can be tapped is at least 44px tall or 
   }
 });
 
-test("desktop: a thin nav with no bar at the top, cream once scrolled; it hides on the way down and returns on the way up", async ({ page }) => {
+test("desktop: a thin nav with no bar at the top, cream once scrolled (dark on the dark stage); it hides on the way down and returns on the way up", async ({ page }) => {
   await page.goto("/menu/");
   const nav = page.getByTestId("site-nav");
   expect(await nav.evaluate((el) => getComputedStyle(el).position)).toBe("fixed");
@@ -103,6 +103,13 @@ test("desktop: a thin nav with no bar at the top, cream once scrolled; it hides 
   await expect(nav).toHaveAttribute("data-hidden", "true");
   await page.mouse.wheel(0, -300);
   await expect(nav).not.toHaveAttribute("data-hidden");
+  await expect(nav).toHaveAttribute("data-solid", "true");
+  // the menu is on the dark stage: a dark bar, light type
+  await expect.poll(() => nav.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(26, 6, 9, 0.94)");
+  expect(await page.locator(".nav-link[aria-current=page]").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(246, 240, 230)");
+  // on a cream page the bar is cream
+  await page.goto("/about/");
+  await page.mouse.wheel(0, 600);
   await expect(nav).toHaveAttribute("data-solid", "true");
   await expect.poll(() => nav.evaluate((el) => getComputedStyle(el).backgroundColor)).toMatch(/^rgba?\(243, 233, 221/);
 });

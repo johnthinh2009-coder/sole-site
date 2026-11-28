@@ -182,6 +182,18 @@ export function MenuApp({ groups }: { groups: MenuGroup[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // phones (no hover): the dish passing the middle of the screen takes the light
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !window.matchMedia("(hover: none)").matches) return;
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => (entry.target as HTMLElement).toggleAttribute("data-spot", entry.isIntersecting)),
+      { rootMargin: "-42% 0px -42% 0px" },
+    );
+    root.querySelectorAll(".tile").forEach((tile) => observer.observe(tile));
+    return () => observer.disconnect();
+  }, [view]);
+
   // scroll-spy: the tab under the toolbar is the current one
   useEffect(() => {
     if (!grouped) return;

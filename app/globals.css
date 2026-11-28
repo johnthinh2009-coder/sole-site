@@ -473,13 +473,13 @@ hr {
   opacity: 0;
 }
 .arch[data-run="hover"]:is(:hover, :focus-within) .arch-led-base,
-.arch-host:is(:hover, :focus-visible, :has(:focus-visible)) .arch[data-run="hover"] .arch-led-base,
+.arch-host:is(:hover, [data-spot], :focus-visible, :has(:focus-visible)) .arch[data-run="hover"] .arch-led-base,
 .arch[data-running] .arch-led-base {
   opacity: 1;
   transition-delay: 0.45s;
 }
 .arch[data-run="hover"]:is(:hover, :focus-within) .arch-led-run,
-.arch-host:is(:hover, :focus-visible, :has(:focus-visible)) .arch[data-run="hover"] .arch-led-run,
+.arch-host:is(:hover, [data-spot], :focus-visible, :has(:focus-visible)) .arch[data-run="hover"] .arch-led-run,
 .arch[data-running] .arch-led-run {
   animation: arch-run 0.75s var(--ease-in-out) forwards;
 }
@@ -753,5 +753,91 @@ hr {
     transition-duration: 0.001ms !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ───────── the gallery spotlight (components/graphic/Spotlight.tsx) ───────── */
+.spot {
+  position: relative;
+  isolation: isolate;
+}
+.spot--stage {
+  background: radial-gradient(130% 85% at 50% 0%, #2a0a10 0%, #1a0609 72%);
+  color: var(--ivory);
+}
+/* the plaster grain, barely there */
+.spot--stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: var(--plaster);
+  opacity: 0.04;
+  pointer-events: none;
+}
+/* the beam: a narrow fan of light from just above the top edge, soft at its sides, fading as it falls */
+.spot-cone {
+  --a: var(--cone-a, 15deg);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  width: 100%;
+  height: var(--cone-h, 100%);
+  transform: scaleX(var(--cone-s, 1));
+  transform-origin: 50% 0;
+  background: conic-gradient(
+    from calc(180deg - var(--a)) at 50% -6%,
+    rgb(246 240 230 / 0) 0deg,
+    rgb(246 240 230 / 0.17) calc(var(--a) * 0.6),
+    rgb(246 240 230 / 0.2) var(--a),
+    rgb(246 240 230 / 0.17) calc(var(--a) * 1.4),
+    rgb(246 240 230 / 0) calc(var(--a) * 2),
+    rgb(246 240 230 / 0) 360deg
+  );
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.75) 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.75) 55%, transparent 100%);
+  opacity: var(--cone-o, 0.75);
+  pointer-events: none;
+  transition:
+    opacity 0.3s var(--ease),
+    transform 0.3s var(--ease);
+}
+.spot-pool {
+  position: absolute;
+  left: 50%;
+  bottom: var(--pool-y, 4%);
+  z-index: -1;
+  width: var(--pool-w, 62%);
+  aspect-ratio: 5;
+  transform: translate3d(-50%, 50%, 0);
+  background: radial-gradient(closest-side, rgb(246 240 230 / 0.16), rgb(246 240 230 / 0.05) 60%, rgb(246 240 230 / 0));
+  opacity: var(--pool-o, 1);
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease);
+}
+/* over a photo, the light adds to it */
+.spot--object .spot-cone,
+.spot--object .spot-pool {
+  z-index: 1;
+  mix-blend-mode: screen;
+}
+.spot--stage .cond {
+  color: var(--ivory);
+}
+.spot--stage .cond .tone-sand {
+  color: var(--sand);
+}
+.spot--stage .label,
+.spot--stage .split-intro {
+  color: rgb(246 240 230 / 0.72);
+}
+.spot--stage .note {
+  color: rgb(246 240 230 / 0.6);
+}
+@media (prefers-reduced-motion: reduce) {
+  .spot-cone,
+  .spot-pool {
+    transition: none;
   }
 }

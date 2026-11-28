@@ -43,14 +43,17 @@ test.describe("/menu", () => {
     await expect(page.getByTestId("tab-deli")).toHaveAttribute("aria-current", "true");
   });
 
-  test("the cards: photo niches or typographic ivory cards; name, description, price and + Add on each; hover lifts 4px and pops a category sticker", async ({ page }) => {
+  test("the gallery spotlight: each dish in darkness under its own beam; hover brightens and tightens it, lifts the dish 4px, pops the sticker, dims the others", async ({ page }) => {
     await page.goto("/menu/");
     await ready(page);
     const tiles = page.locator(".mlist .tile");
     await expect(tiles).toHaveCount(30);
     await expect(page.locator('.mlist .tile[data-photo="true"]')).toHaveCount(12);
-    // on the cream page, not a burgundy wall
-    expect(await page.locator(".mlist").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+    // the page is the dark stage
+    expect(await page.locator("main.mpage").evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/radial-gradient\(.*rgb\(42, 10, 16\).*rgb\(26, 6, 9\)/);
+    // a beam and a pool in every niche
+    await expect(page.locator(".mlist .nt-spot .spot-cone")).toHaveCount(30);
+    await expect(page.locator(".mlist .nt-spot .spot-pool")).toHaveCount(30);
     // four to a row on desktop
     const tops = await page.locator("#coffee .tile").evaluateAll((els) => els.slice(0, 5).map((el) => Math.round(el.getBoundingClientRect().top)));
     expect(new Set(tops.slice(0, 4)).size).toBe(1);
@@ -62,11 +65,18 @@ test.describe("/menu", () => {
       await expect(tile.locator(".tile-price")).toHaveText(/^\$\d+\.\d{2}$/);
       await expect(tile.locator(".tile-add")).toHaveText("Add");
     }
+    // the words in ivory and sand, + ADD burgundy on sand
+    const first = tiles.first();
+    expect(await first.locator(".tile-name").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(246, 240, 230)");
+    expect(await first.locator(".tile-price").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(217, 181, 122)");
+    expect(await first.locator(".tile-add").evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color])).toEqual(["rgb(217, 181, 122)", "rgb(91, 18, 32)"]);
     const cappuccino = page.locator('[data-item="coffee--cappuccino"]');
     await expect(cappuccino.locator(".nt-arch img")).toHaveAttribute("src", /niche-cappuccino-tile/);
-    // a typographic card: the condensed name on ivory, the price beneath
+    // no photo: a dark arch (no white box), the name large in ivory in the beam, the price beneath
     const flat = page.locator('[data-item="coffee--flat-white"] .nt-arch--type');
-    expect(await flat.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(246, 240, 230)");
+    expect(await flat.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/rgb\(35, 9, 16\)/);
+    expect(await flat.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).not.toBe("0px");
+    expect(await flat.locator(".nt-type-name").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(246, 240, 230)");
     await expect(flat.locator(".nt-type-name")).toHaveText("Flat White");
     await expect(flat.locator(".nt-type-price")).toHaveText("$5.50");
     expect(await flat.locator(".nt-type-name").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/oswald/i);
@@ -75,7 +85,17 @@ test.describe("/menu", () => {
     await expect(page.locator('[data-item="bar--aperol-spritz"] .tile-sticker img')).toHaveAttribute("src", /sticker-spritz/);
     const scale = () => cappuccino.locator(".tile-sticker").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
     expect(await scale()).toBeLessThan(0.5);
+    const beam = () => cappuccino.locator(".nt-spot .spot-cone").evaluate((el) => [Number(getComputedStyle(el).opacity), new DOMMatrix(getComputedStyle(el).transform).a]);
+    const [restO, restS] = await beam();
     await cappuccino.locator(".tile-arch-btn").hover();
+    // brighter and tighter
+    await expect.poll(async () => (await beam())[0]).toBeGreaterThan(restO);
+    await expect.poll(async () => (await beam())[1]).toBeLessThan(restS);
+    // the other dishes step back to 70%
+    await expect.poll(() => page.locator('[data-item="coffee--espresso"]').evaluate((el) => getComputedStyle(el).opacity)).toBe("0.7");
+    expect(await cappuccino.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    // the arch light runs round once
+    await expect(cappuccino.locator(".arch-led-run")).toHaveCSS("animation-name", "arch-run");
     await expect.poll(() => cappuccino.locator(".nt-arch").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42)).toBe(-4);
     await expect.poll(async () => Math.hypot(...(await cappuccino.locator(".tile-sticker").evaluate((el) => { const m = new DOMMatrix(getComputedStyle(el).transform); return [m.a, m.b]; })))).toBeCloseTo(1, 2);
     // nothing says "photo coming soon", and no auto badges
@@ -157,10 +177,16 @@ test.describe("/menu", () => {
     await expect(page.locator(".mnote")).toContainText("Sample menu — our full menu is coming soon.");
   });
 
-  test("phones: two tiles a row, the drawer is a bottom sheet, the tabs scroll sideways", async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
+  test("phones: two tiles a row, the dish at the middle of the screen takes the light, the drawer is a bottom sheet", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
     await page.goto("/menu/");
     await ready(page);
+    const latte = page.locator('[data-item="coffee--iced-latte"]');
+    await latte.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await expect(latte).toHaveAttribute("data-spot", "");
+    await expect(page.locator('[data-item="bar--aperol-spritz"]')).not.toHaveAttribute("data-spot", "");
+    await page.evaluate(() => window.scrollTo(0, 0));
     const boxes = await page.locator("#coffee .tile").evaluateAll((els) => els.slice(0, 3).map((el) => el.getBoundingClientRect().toJSON()));
     expect(boxes[0].top).toBe(boxes[1].top);
     expect(boxes[2].top).toBeGreaterThan(boxes[0].top);
@@ -168,6 +194,7 @@ test.describe("/menu", () => {
     // once it has slid up it sits against the bottom edge, full width
     await expect.poll(async () => Math.round(((await page.locator(".isheet-panel").boundingBox())!.y + (await page.locator(".isheet-panel").boundingBox())!.height))).toBe(812);
     expect(Math.round((await page.locator(".isheet-panel").boundingBox())!.width)).toBe(375);
+    await context.close();
   });
 });
 

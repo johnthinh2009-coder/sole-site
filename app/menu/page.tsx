@@ -4,6 +4,7 @@ import Link from "next/link";
 import { business, clipImages, menu, menuIsDemo, opening, site } from "@/lib/content";
 import { MenuApp } from "@/components/MenuApp";
 import { Pill } from "@/components/graphic/Pill";
+import { Spotlight } from "@/components/graphic/Spotlight";
 import { IconArrowUpRight } from "@/components/Icons";
 
 export const metadata: Metadata = {
@@ -12,11 +13,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/menu/" },
 };
 
-/** The menu: the condensed title with two image pills, sticky category tabs, and a card per dish. */
+/** The menu, on the dark gallery stage: the condensed title with two image pills, sticky category tabs, and each dish in its niche under its own light. */
 export default function MenuPage() {
   const [first, second] = site.menu.title.toUpperCase().replace(".", "").split(" TO ");
   return (
-    <main className="mpage">
+    <Spotlight as="main" className="mpage">
       <header className="split-head container">
         <div>
           <p className="label">{site.menu.kicker}</p>
@@ -66,6 +67,6 @@ export default function MenuPage() {
           </p>
         )}
       </aside>
-    </main>
+    </Spotlight>
   );
 }

@@ -15,6 +15,27 @@
 .nav[data-hidden] {
   transform: translateY(calc(-100% - 2px));
 }
+/* on a page set on the dark spotlight stage: light type, and a dark bar once scrolled */
+html:has(main.spot--stage) .nav {
+  color: var(--ivory);
+}
+html:has(main.spot--stage) .nav[data-solid] {
+  background-color: rgb(26 6 9 / 0.94);
+  box-shadow: 0 1px 0 rgb(246 240 230 / 0.08);
+}
+html:has(main.spot--stage) :is(.nav-logo, .nav-menu-btn) {
+  color: var(--ivory);
+}
+html:has(main.spot--stage) :is(.nav-link, .nav-lang) {
+  color: rgb(246 240 230 / 0.66);
+}
+html:has(main.spot--stage) :is(.nav-link:hover, .nav-link[aria-current="page"]) {
+  color: var(--ivory);
+}
+html:has(main.spot--stage) .nav .cart-count {
+  background: var(--sand);
+  color: var(--burgundy-deep);
+}
 .nav-inner {
   display: grid;
   grid-template-columns: 1fr auto 1fr;

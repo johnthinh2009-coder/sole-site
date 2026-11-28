@@ -1,5 +1,18 @@
-/* ───────────────────────── /menu: condensed title, sticky tabs, a card per dish ───────────────────────── */
+/* ───────────────────────── /menu: the gallery spotlight ─────────────────────────
+   The page is the dark stage. Each dish stands in darkness in its arch, with a narrow beam on it
+   and a pool of light on the marble; hover (or, on phones, the card at the middle of the screen)
+   brightens and tightens the beam, lifts the dish, runs the arch light once, and dims the rest. */
 
+.mpage {
+  --cone-a: 13deg;
+  --cone-h: 90svh;
+  --cone-o: 0.7;
+  padding-top: var(--nav-h);
+  margin-top: calc(-1 * var(--nav-h));
+}
+.mpage > .spot-pool {
+  display: none;
+}
 .mpage-title {
   margin-top: 0.4rem;
   font-size: clamp(2.6rem, 6.6vw, 7.4rem);
@@ -14,11 +27,11 @@
   font-size: 1.15rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--burgundy);
+  color: var(--sand);
 }
 .mhead-preview {
   margin-top: 0.8rem;
-  color: var(--burgundy);
+  color: var(--sand);
 }
 .mhead-note {
   margin-top: 0.6rem;
@@ -32,8 +45,12 @@
   position: sticky;
   top: var(--nav-h);
   z-index: 30;
-  background-color: rgb(243 233 221 / 0.97);
-  border-bottom: 1px solid var(--rule);
+  background-color: rgb(26 6 9 / 0.96);
+  border-bottom: 1px solid rgb(246 240 230 / 0.12);
+}
+/* the bar rides under the top bar, and up into its place when the top bar slides away */
+html:has(.nav[data-hidden]) .mtool {
+  top: 0;
 }
 .mtool-inner {
   display: flex;
@@ -54,16 +71,18 @@
 .mtabs-row::-webkit-scrollbar {
   display: none;
 }
+/* the category tabs: condensed caps with a sand underline */
 .mtab {
   position: relative;
   min-height: 56px;
-  padding: 0 0.7rem 0 calc(0.7rem + 0.24em);
-  font-size: 0.74rem;
+  padding: 0 0.7rem;
+  font-family: var(--font-cond);
   font-weight: 500;
-  letter-spacing: 0.24em;
+  font-size: 1.02rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--ink-soft);
+  color: rgb(246 240 230 / 0.62);
   transition: color 0.2s;
 }
 .mtab::after {
@@ -72,14 +91,14 @@
   left: 0.7rem;
   right: 0.7rem;
   bottom: 0;
-  height: 2px;
-  background: var(--burgundy);
+  height: 3px;
+  background: var(--sand);
   transform: scaleX(0);
   transition: transform 0.3s var(--ease);
 }
 .mtab:hover:not(:disabled),
 .mtab[aria-current] {
-  color: var(--burgundy);
+  color: var(--ivory);
 }
 .mtab[aria-current]::after {
   transform: scaleX(1);
@@ -107,7 +126,7 @@
   width: 18px;
   height: 18px;
   fill: none;
-  stroke: var(--gold-deep);
+  stroke: var(--sand);
   stroke-width: 1.5;
   stroke-linecap: round;
   transform: translateY(-50%);
@@ -117,41 +136,47 @@
   width: 100%;
   height: 44px;
   padding: 0 34px 0 28px;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid rgb(246 240 230 / 0.22);
+  color: var(--ivory);
   font-size: 0.98rem;
 }
 .msearch-input::placeholder {
-  color: rgb(30 26 24 / 0.5);
+  color: rgb(246 240 230 / 0.5);
 }
 .msearch-input::-webkit-search-cancel-button {
   display: none;
 }
 .msearch-input:focus-visible {
   outline: none;
-  border-color: var(--burgundy);
-  box-shadow: 0 1px 0 var(--burgundy);
+  border-color: var(--sand);
+  box-shadow: 0 1px 0 var(--sand);
 }
 .msearch-clear {
   position: absolute;
-  top: var(--nav-h);
+  top: 0;
   right: -8px;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  color: var(--ink-soft);
+  color: rgb(246 240 230 / 0.7);
 }
 .msort select {
   height: 44px;
   padding: 0 1.4rem 0 0.2rem;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid rgb(246 240 230 / 0.22);
   appearance: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2384643a' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 0.2rem center / 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23d9b57a' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 0.2rem center / 10px;
+  color: var(--ivory);
   font-size: 0.94rem;
   cursor: pointer;
 }
+.msort option {
+  color: var(--ink);
+}
 .mcount {
   white-space: nowrap;
+  color: rgb(246 240 230 / 0.6);
 }
 @media (max-width: 899px) {
   .mtool-inner {
@@ -176,26 +201,7 @@
   }
 }
 
-/* the bar rides under the top bar, and up into its place when the top bar slides away */
-html:has(.nav[data-hidden]) .mtool {
-  top: 0;
-}
-/* the category tabs: condensed caps with a sand underline */
-.mtab {
-  font-family: var(--font-cond);
-  font-weight: 500;
-  font-size: 1.02rem;
-  letter-spacing: 0.06em;
-}
-.mtab::after {
-  height: 3px;
-  background: var(--sand);
-}
-.mtab[aria-current] {
-  color: var(--charcoal);
-}
-
-/* ── the cards ── */
+/* ── the groups ── */
 .mlist {
   padding-block: clamp(2.5rem, 5vw, 4rem);
 }
@@ -209,15 +215,15 @@ html:has(.nav[data-hidden]) .mtool {
   gap: 1rem;
   margin-bottom: clamp(1.4rem, 3vw, 2rem);
   padding-bottom: 0.8rem;
-  border-bottom: 1px solid rgb(31 26 26 / 0.14);
+  border-bottom: 1px solid rgb(246 240 230 / 0.12);
 }
 .mgroup-title {
   font-family: var(--font-cond);
   font-weight: 700;
   font-size: clamp(2.4rem, 5vw, 4.2rem);
-  line-height: 0.9;
+  line-height: 1;
   text-transform: uppercase;
-  color: var(--charcoal);
+  color: var(--ivory);
 }
 .mgroup-note {
   margin: -0.8rem 0 1.4rem;
@@ -236,7 +242,7 @@ html:has(.nav[data-hidden]) .mtool {
   font-size: 1.1rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--terracotta);
+  color: var(--sand);
 }
 @media (max-width: 1023px) {
   .tiles {
@@ -249,11 +255,19 @@ html:has(.nav[data-hidden]) .mtool {
     gap: 1.8rem 12px;
   }
 }
+
+/* ── a dish in its niche ── */
 .tile {
   position: relative;
   display: grid;
   gap: 0.8rem;
   min-width: 0;
+  transition: opacity 0.3s var(--ease);
+}
+/* the one in the light: the others step back */
+.tiles:has(.tile:hover) .tile:not(:hover),
+.tiles:has(.tile[data-spot]) .tile:not([data-spot]) {
+  opacity: 0.7;
 }
 .tile-visual {
   position: relative;
@@ -268,57 +282,95 @@ html:has(.nav[data-hidden]) .mtool {
   width: 100%;
   transition: transform 0.45s var(--ease);
 }
-.tile:hover .nt-arch,
+.tile:is(:hover, [data-spot]) .nt-arch,
 .tile:has(.tile-open:focus-visible) .nt-arch {
   transform: translate3d(0, -4px, 0);
 }
 .nt-arch .arch-mask {
-  background: #2c0810;
+  background: #14040a;
 }
-/* no photo: a clean typographic card on ivory */
+/* in darkness: the photo dimmed towards its edges (its own arch light to about 30%), the dish still clear */
+.nt-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(64% 46% at 50% 72%, rgb(20 4 8 / 0) 0%, rgb(20 4 8 / 0.4) 62%, rgb(20 4 8 / 0.7) 100%);
+  transition: opacity 0.3s var(--ease);
+  pointer-events: none;
+}
+/* the beam on the dish, and the pool on the marble stand */
+.nt-spot {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: 999px 999px 0 0;
+  pointer-events: none;
+  --cone-a: 11deg;
+  --cone-o: 0.5;
+  --pool-y: 10%;
+  --pool-w: 78%;
+  --pool-o: 0.55;
+}
+.tile:is(:hover, [data-spot]) .nt-shade,
+.tile:has(.tile-open:focus-visible) .nt-shade {
+  opacity: 0.45;
+}
+.tile:is(:hover, [data-spot]) .nt-spot,
+.tile:has(.tile-open:focus-visible) .nt-spot {
+  --cone-o: 1;
+  --cone-s: 0.78;
+  --pool-o: 1;
+}
+/* no photo: a dark arch, the name large in the light, the price under it */
 .nt-arch--type {
   position: relative;
   aspect-ratio: var(--ratio);
-  border-radius: 10px;
-  background: var(--ivory);
-  box-shadow: inset 0 0 0 1px rgb(31 26 26 / 0.08);
+  border-radius: 999px 999px 4px 4px;
+  background: linear-gradient(180deg, #230910 0%, #1c060b 100%);
+  box-shadow: inset 0 0 0 1.5px rgb(232 185 135 / 0.3);
 }
 .nt-type {
   position: absolute;
   inset: 0;
+  z-index: 3;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 1.1rem 1rem 1rem;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  padding: 0 0.8rem 18%;
+  text-align: center;
 }
 .nt-type-tab {
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: 500;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--terracotta);
+  color: rgb(217 181 122 / 0.8);
 }
 .nt-type-name {
   font-family: var(--font-cond);
   font-weight: 700;
-  font-size: clamp(1.25rem, 2.6vw, 2.5rem);
-  line-height: 0.95;
+  font-size: clamp(1.25rem, 2.5vw, 2.3rem);
+  line-height: 1;
   text-transform: uppercase;
-  color: var(--burgundy);
+  color: var(--ivory);
   text-wrap: balance;
   overflow-wrap: anywhere;
   hyphens: auto;
 }
 .nt-type-price {
   font-size: 0.95rem;
-  color: var(--charcoal);
+  color: var(--sand);
 }
-/* hover: a small sticker for the category pops at the corner */
+/* a small sticker for the category pops in the card's top corner on hover, clear of the arch */
 .tile-sticker {
   position: absolute;
-  top: -10px;
-  right: -8px;
-  width: clamp(44px, 5vw, 64px);
+  top: 1%;
+  right: 0;
+  z-index: 4;
+  width: clamp(40px, 4.4vw, 58px);
   transform: scale(0) rotate(-12deg);
   transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
   pointer-events: none;
@@ -327,7 +379,7 @@ html:has(.nav[data-hidden]) .mtool {
   width: 100%;
   height: auto;
 }
-.tile:hover .tile-sticker,
+.tile:is(:hover, [data-spot]) .tile-sticker,
 .tile:has(.tile-open:focus-visible) .tile-sticker {
   transform: scale(1) rotate(-8deg);
 }
@@ -344,19 +396,19 @@ html:has(.nav[data-hidden]) .mtool {
   font-size: 1.3rem;
   line-height: 1.05;
   text-transform: uppercase;
-  color: var(--charcoal);
+  color: var(--ivory);
 }
 .tile-open {
   min-height: 32px;
   text-align: left;
 }
 .tile-open:hover {
-  color: var(--burgundy);
+  color: var(--sand);
 }
 .tile-desc {
   font-size: 0.88rem;
   line-height: 1.45;
-  color: var(--ink-soft);
+  color: rgb(246 240 230 / 0.7);
 }
 .tile-meta {
   display: flex;
@@ -367,21 +419,22 @@ html:has(.nav[data-hidden]) .mtool {
 }
 .tile-price {
   font-weight: 500;
-  color: var(--burgundy);
+  color: var(--sand);
 }
 .tile-hit {
-  background: rgb(217 181 122 / 0.55);
+  background: rgb(217 181 122 / 0.4);
   color: inherit;
 }
+/* + ADD: burgundy on sand */
 .add-text {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   min-height: 40px;
   padding: 0 0.85rem;
-  border-radius: 999px;
-  background: var(--charcoal);
-  color: var(--ivory);
+  border-radius: 3px;
+  background: var(--sand);
+  color: var(--burgundy);
   font-size: 0.7rem;
   font-weight: 500;
   letter-spacing: 0.12em;
@@ -389,7 +442,7 @@ html:has(.nav[data-hidden]) .mtool {
   transition: background-color 0.2s;
 }
 .add-text:hover {
-  background: var(--burgundy);
+  background: #e6c690;
 }
 .mempty {
   display: grid;
@@ -420,6 +473,7 @@ html:has(.nav[data-hidden]) .mtool {
   padding: clamp(1.6rem, 3vw, 2.2rem) clamp(1.4rem, 3vw, 2.4rem);
   border-radius: 14px;
   background: var(--burgundy);
+  box-shadow: inset 0 0 0 1px rgb(217 181 122 / 0.25);
   color: var(--ivory);
 }
 .mhost-q {
@@ -529,8 +583,7 @@ html:has(.nav[data-hidden]) .mtool {
   display: grid;
   place-items: center;
   padding: 2.4rem 0 0.4rem;
-  background-color: var(--cream);
-  background-image: var(--shafts);
+  background: radial-gradient(120% 90% at 50% 0%, #2a0a10 0%, #1a0609 72%);
 }
 .isheet-photo .nt-arch {
   width: min(300px, 60vw);
