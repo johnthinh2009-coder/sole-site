@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { type BookKind, carry } from "@/lib/bookCarry";
 import { OrderLine } from "@/components/OrderLine";
 
@@ -45,6 +45,13 @@ const GROUPS: Array<{ label: string; tabs: Array<[BookType, string]> }> = [
  */
 export function BookTabs({ table, fn, catering }: { table: ReactNode; fn: ReactNode; catering: ReactNode }) {
   const type = useSyncExternalStore(subscribe, read, () => "table" as BookType);
+  // the panel fades in when the tab changes, not on the first paint (it is the page's largest text)
+  const [seen, setSeen] = useState(type);
+  const [switched, setSwitched] = useState(false);
+  if (type !== seen) {
+    setSeen(type);
+    setSwitched(true);
+  }
 
   useEffect(() => {
     carry.set({ kind: type });
@@ -76,7 +83,7 @@ export function BookTabs({ table, fn, catering }: { table: ReactNode; fn: ReactN
             </div>
           ))}
         </div>
-        <div id="book-panel" key={type} role="tabpanel" aria-labelledby={`book-tab-${type}`} data-type={type} data-testid="book-card" className="bk-panel">
+        <div id="book-panel" key={type} role="tabpanel" aria-labelledby={`book-tab-${type}`} data-type={type} data-enter={switched || undefined} data-testid="book-card" className="bk-panel">
           {type === "table" ? table : type === "function" ? fn : catering}
         </div>
       </div>

@@ -51,7 +51,7 @@
   color: var(--ivory);
   box-shadow: none;
 }
-.bk-panel {
+.bk-panel[data-enter] {
   animation: bk-in 0.4s var(--ease-out) backwards;
 }
 @keyframes bk-in {
