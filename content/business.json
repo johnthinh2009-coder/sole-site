@@ -4,7 +4,7 @@
   "status": {
     "value": "grand-opening",
     "_options": ["grand-opening", "opening-soon", "open"],
-    "_why": "grand-opening (default): open, with the grand opening still to come: the announcement bar, a line above the hero kicker and the Grand opening poster on home. opening-soon: not open yet: the hero says so, Book becomes the opening list, no cart, the menu is a preview. open: no opening notices at all. Read through lib/status.ts."
+    "_why": "grand-opening (default): open, with the grand opening still to come: the hero's status line and the opening line on Visit. opening-soon: not open yet: the hero says so, Book becomes the opening list, no cart, the menu is a preview. open: no opening notices at all. Read through lib/status.ts."
   },
 
   "name": { "value": "ŚOLE", "full": "ŚOLE Coffee House & Bar", "source": "Instagram + counter signage", "note": "Always write ŚOLE with the acute accent on the S (U+015A). In URLs/slugs use 'sole'." },
@@ -14,6 +14,7 @@
 
   "address": { "value": "Shop 0, St Clair, SA 5011", "demo": true, "note": "Real street address not published yet. Show as 'St Clair, Adelaide' + demo line." },
   "maps_query": { "value": "St Clair SA 5011", "demo": true },
+  "location": { "value": null, "demo": true, "note": "Set { \"lat\": …, \"lng\": … } once the street address is confirmed: the Visit map then shows the ŚOLE pin there instead of the circle around St Clair." },
   "phone": { "value": "08 0000 0000", "demo": true, "note": "Do not show a tel: link while demo." },
   "email": { "value": "hello@sole.example", "demo": true },
   "hours": {

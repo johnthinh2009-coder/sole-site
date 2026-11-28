@@ -26,8 +26,8 @@ describe("opening hours", () => {
 
   it("says whether it is open now, and until when or when it opens", () => {
     expect(openState(rows, at(10, 15))).toEqual({ open: true, line: "Open now · until 5:00pm", today: 4 });
-    expect(openState(rows, at(6, 30))).toMatchObject({ open: false, line: "Closed · opens 7:00am" });
-    expect(openState(rows, at(17, 0))).toMatchObject({ open: false, line: "Closed · opens tomorrow 7:00am" });
-    expect(openState([rows[0]], at(18, 0, 27))).toMatchObject({ open: false, line: "Closed · opens Monday 7:00am" });
+    expect(openState(rows, at(6, 30))).toMatchObject({ open: false, line: "Closed now · opens 7:00am" });
+    expect(openState(rows, at(17, 0))).toMatchObject({ open: false, line: "Closed now · opens tomorrow 7:00am" });
+    expect(openState([rows[0]], at(18, 0, 27))).toMatchObject({ open: false, line: "Closed now · opens Monday 7:00am" });
   });
 });

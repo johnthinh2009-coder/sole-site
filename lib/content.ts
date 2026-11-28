@@ -32,6 +32,7 @@ const businessSchema = z.object({
   suburb: text,
   address: text,
   maps_query: text,
+  location: z.object({ value: z.object({ lat: z.number(), lng: z.number() }).nullable(), demo: demoFlag }),
   phone: text,
   email: text,
   hours: z.object({
@@ -267,7 +268,8 @@ export const business = {
   orderUrl: businessData.order_online_url.value,
   mapsQuery: flagged(businessData.maps_query),
   mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(businessData.maps_query.value)}`,
-  mapsEmbedUrl: `https://www.google.com/maps?q=${encodeURIComponent(businessData.maps_query.value)}&output=embed`,
+  /** the exact spot, once confirmed (null until then: the map circles St Clair instead) */
+  location: businessData.location.value && !businessData.location.demo ? businessData.location.value : null,
   story: businessData.story,
   sisters,
 } as const;

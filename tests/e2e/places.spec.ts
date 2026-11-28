@@ -87,27 +87,37 @@ test.describe("/visit", () => {
     await expect(page.getByTestId("visit-find").locator("li")).toHaveCount(3);
   });
 
-  test("the map is shown at once through a tall arch window in a burgundy panel (a warm LED line), lazily, warmed a little, with the coming-soon tag", async ({ page }) => {
-    // keep the test offline: the frame's own content is not what is being checked
-    await page.route(/google\.com\/maps/, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<p>map</p>" }));
+  test("an illustrated postcard map of St Clair from OpenStreetMap in the arch window: nothing from Google inside, real labels, a circle where the spot will be; it draws in and opens Google Maps", async ({ page }) => {
     await page.goto("/visit/");
     const map = page.getByTestId("visit-map");
-    const frame = page.getByTestId("map-frame");
-    await expect(frame).toHaveAttribute("src", /google\.com\/maps\?q=St%20Clair%20SA%205011&output=embed/);
-    await expect(frame).toHaveAttribute("loading", "lazy");
-    expect(await frame.evaluate((el) => getComputedStyle(el).filter)).toBe("sepia(0.15) saturate(0.9)");
-    await expect(page.getByTestId("map-show")).toHaveCount(0);
-    // an arch window cut into a burgundy panel, the warm LED line round the arch
+    await expect(map.locator("iframe")).toHaveCount(0);
+    await expect(page.locator('iframe[src*="google"]')).toHaveCount(0);
+    const svg = page.getByTestId("map-svg");
+    // ivory paper, burgundy streets, the main roads heavier, the rail dashed gold, the parks sage
+    expect(await svg.locator(".pmap-paper").evaluate((el) => getComputedStyle(el).fill)).toBe("rgb(243, 237, 226)");
+    expect((await svg.locator(".pmap-minor").getAttribute("d"))!.length).toBeGreaterThan(10000);
+    expect(await svg.locator(".pmap-major path").count()).toBeGreaterThan(20);
+    expect(await svg.locator(".pmap-rail").evaluate((el) => getComputedStyle(el).strokeDasharray)).not.toBe("none");
+    expect(await svg.locator(".pmap-parks").evaluate((el) => getComputedStyle(el).fill)).toBe("rgb(205, 214, 191)");
+    for (const name of ["St Clair Station", "Woodville Rd", "Torrens Rd", "Coles St Clair", "St Clair Recreation Centre"]) await expect(svg.getByText(name, { exact: true })).toHaveCount(1);
+    await expect(map).toContainText("© OpenStreetMap contributors");
+    // the address isn't confirmed: a dashed circle and a handwritten note, no made-up pin
+    await expect(page.getByTestId("map-area").locator("circle")).toHaveCount(1);
+    await expect(page.getByTestId("map-area")).toContainText("somewhere around here");
+    await expect(page.getByTestId("map-pin")).toHaveCount(0);
+    // in view: the roads draw in, the rest spreads out, the circle drops in
+    await map.scrollIntoViewIfNeeded();
+    await expect(page.getByTestId("map-motion")).toHaveAttribute("data-drawn", "");
+    expect(await svg.locator(".pmap-draw").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("pmap-draw");
+    expect(await svg.locator(".pmap-reveal").evaluate((el) => getComputedStyle(el).animationName)).toBe("pmap-spread");
+    expect(await page.getByTestId("map-area").evaluate((el) => getComputedStyle(el).animationName)).toBe("pmap-drop");
+    // the arch window in its burgundy panel, the warm LED line round it
     const arch = map.locator(".map-arch");
     expect(await arch.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(91, 18, 32)");
-    await expect(map.locator(".map-wall path")).toHaveCount(2);
-    expect(await map.locator(".map-wall path").first().getAttribute("d")).toMatch(/A186 186/);
-    const box = (await arch.boundingBox())!;
-    expect(box.height).toBeGreaterThan(box.width);
     expect(await map.locator(".map-led").evaluate((el) => getComputedStyle(el).stroke)).toMatch(/^rgba?\(232, 185, 135/);
-    expect(parseFloat(await map.locator(".map-led").evaluate((el) => getComputedStyle(el).strokeWidth))).toBeLessThanOrEqual(2);
-    await expect(page.getByTestId("map-tag")).toHaveText("ŚOLE · St Clair. Exact spot coming soon");
-    // on the dark stage
+    // a click opens Google Maps for the address, in a new tab
+    await expect(page.getByTestId("map-link")).toHaveAttribute("href", /google\.com\/maps\/search\/\?api=1&query=St%20Clair%20SA%205011/);
+    await expect(page.getByTestId("map-link")).toHaveAttribute("target", "_blank");
     expect(await page.locator(".vs-stage").evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/rgb\(42, 10, 16\)/);
   });
 
@@ -120,10 +130,15 @@ test.describe("/visit", () => {
     expect(await ticket.evaluate((el) => getComputedStyle(el, "::before").backgroundImage)).toMatch(/radial-gradient/);
     const status = page.getByTestId("visit-status");
     await expect(status).toHaveText("Open now · until 5:00pm");
+    // shown in caps
+    expect(await status.evaluate((el) => getComputedStyle(el).textTransform)).toBe("uppercase");
     await expect(status).toHaveAttribute("data-open", "true");
     expect(await status.locator(".vt-lamp").evaluate((el) => getComputedStyle(el).fill)).toBe("rgb(232, 185, 135)");
     await expect(page.locator('.vt-row[data-today="true"]')).toHaveText(/Monday – Friday/);
     await expect(page.getByTestId("visit-phone").locator(".vt-demo")).toHaveText("demo");
+    // plain text: no underline, no link
+    expect(await page.getByTestId("visit-phone").locator(".demo-value").evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("none");
+    expect(await page.getByTestId("visit-email").locator(".demo-value").evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("none");
     await expect(page.getByTestId("visit-email").locator(".vt-demo")).toHaveText("demo");
     const stub = page.getByTestId("visit-directions");
     await expect(stub).toContainText("Get directions");
@@ -137,7 +152,7 @@ test.describe("/visit", () => {
     await page.clock.setFixedTime(new Date(2026, 10, 26, 18, 0));
     await page.route(/google\.com\/maps/, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<p>map</p>" }));
     await page.goto("/visit/");
-    await expect(page.getByTestId("visit-status")).toHaveText("Closed · opens tomorrow 7:00am");
+    await expect(page.getByTestId("visit-status")).toHaveText("Closed now · opens tomorrow 7:00am");
     await expect(page.getByTestId("visit-status")).not.toHaveAttribute("data-open", "true");
   });
 });

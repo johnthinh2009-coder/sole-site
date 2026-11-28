@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/visit/" },
 };
 
-/** Visit: the condensed title with a pill; on the dark stage, the map in an arch window and the visit ticket (address, live hours, the stub to tear off for directions); how to find us. */
+/** Visit: the condensed title with a pill; on the dark stage, the illustrated St Clair map in an arch window and the visit ticket (address, live hours, the stub to tear off for directions); how to find us. */
 export default function VisitPage() {
   // "Find us in St Clair." over two lines
   const words = site.about.close.replace(/\.$/, "").split(" ");
@@ -45,7 +45,7 @@ export default function VisitPage() {
       {/* the map and the ticket, on the dark stage under one light */}
       <Spotlight as="section" className="vs-stage" aria-label="Map, address and hours" pool={false}>
         <div className="vs-wall container">
-          <MapPanel embedUrl={business.mapsEmbedUrl} label={site.visit.title} tag={business.mapsQuery.demo ? "ŚOLE · St Clair. Exact spot coming soon" : undefined} />
+          <MapPanel href={business.mapsUrl} label={site.visit.title} />
           <VisitTicket />
         </div>
       </Spotlight>

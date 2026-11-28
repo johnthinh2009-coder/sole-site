@@ -36,17 +36,17 @@ export function rowFor(rows: HoursRow[], weekday: number): HoursRow | undefined 
 
 export type OpenState = { open: boolean; line: string; today: number };
 
-/** "OPEN NOW · until 5:00pm", or "CLOSED · opens 7:00am" (today, later) / "CLOSED · opens Monday 7:00am" */
+/** "Open now · until 5:00pm", or "Closed now · opens 7:00am" (today, later) / "Closed now · opens tomorrow 7:00am" */
 export function openState(rows: HoursRow[], now: Date): OpenState {
   const today = now.getDay();
   const minutes = now.getHours() * 60 + now.getMinutes();
   const row = rowFor(rows, today);
   if (row && minutes >= minutesOf(row.open) && minutes < minutesOf(row.close)) return { open: true, line: `Open now · until ${row.close}`, today };
-  if (row && minutes < minutesOf(row.open)) return { open: false, line: `Closed · opens ${row.open}`, today };
+  if (row && minutes < minutesOf(row.open)) return { open: false, line: `Closed now · opens ${row.open}`, today };
   for (let ahead = 1; ahead <= 7; ahead++) {
     const day = (today + ahead) % 7;
     const next = rowFor(rows, day);
-    if (next) return { open: false, line: `Closed · opens ${ahead === 1 ? "tomorrow" : DAYS[day][0].toUpperCase() + DAYS[day].slice(1)} ${next.open}`, today };
+    if (next) return { open: false, line: `Closed now · opens ${ahead === 1 ? "tomorrow" : DAYS[day][0].toUpperCase() + DAYS[day].slice(1)} ${next.open}`, today };
   }
-  return { open: false, line: "Closed", today };
+  return { open: false, line: "Closed now", today };
 }
