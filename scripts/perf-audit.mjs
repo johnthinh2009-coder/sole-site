@@ -28,6 +28,7 @@ const routes = [
   ["book", "/book/"],
   ["society", "/society/"],
   ["about", "/about/"],
+  ["visit", "/visit/"],
 ].filter(([name]) => !process.env.ROUTES || process.env.ROUTES.split(",").includes(name));
 const forms = (process.env.FORMS ?? "mobile,desktop").split(",");
 const summary = {};
