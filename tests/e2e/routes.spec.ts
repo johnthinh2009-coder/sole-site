@@ -114,7 +114,7 @@ test("desktop: a thin nav with no bar at the top, cream once scrolled (dark on t
   await expect.poll(() => nav.evaluate((el) => getComputedStyle(el).backgroundColor)).toMatch(/^rgba?\(243, 233, 221/);
 });
 
-test("the footer is a bar counter edge to edge: lamps, four boards and the crew on a marble-and-walnut counter, the giant ŚOLE on the floor; it comes in once; the sign cup goes back to the top", async ({ page }) => {
+test("the footer is a bar counter edge to edge: lamps, four boards and the crew on a marble-and-walnut counter, no wordmark, a short floor; it comes in once; the sign cup goes back to the top", async ({ page }) => {
   await skipIntro(page);
   await page.goto("/about/");
   const footer = page.getByTestId("footer");
@@ -143,7 +143,7 @@ test("the footer is a bar counter edge to edge: lamps, four boards and the crew 
   await expect(footer.locator(".bar-family li")).toHaveText(["Lumi Lane", "Le Bon"]);
   // the board text is the normal sans, cream on charcoal, readable
   const link = footer.locator(".bar-board--explore a").first();
-  expect(await link.evaluate((el) => [getComputedStyle(el).fontFamily, getComputedStyle(el).fontSize])).toEqual([expect.not.stringMatching(/mono/i), "16px"]);
+  expect(await link.evaluate((el) => [getComputedStyle(el).fontFamily, getComputedStyle(el).fontSize])).toEqual([expect.not.stringMatching(/mono/i), "19.5px"]);
   // a link hovered: a chalk underline draws in, and the cup beside the board turns to it
   await link.hover();
   await expect.poll(() => link.evaluate((el) => new DOMMatrix(getComputedStyle(el, "::after").transform).a)).toBeGreaterThan(0.95);
@@ -153,16 +153,14 @@ test("the footer is a bar counter edge to edge: lamps, four boards and the crew 
   expect(await footer.locator(".bar-cup--sit").count()).toBeGreaterThanOrEqual(2);
   // the counter: marble top, walnut front, brass rail
   await expect(footer.locator(".bar-marble, .bar-front, .bar-rail")).toHaveCount(3);
-  // the giant wordmark spans the width, cut at the bottom
-  const word = await footer.locator(".bar-word").evaluate((el) => {
-    const r = document.createRange();
-    r.selectNodeContents(el);
-    const b = r.getBoundingClientRect();
-    return [b.left, b.right, b.bottom, el.parentElement!.getBoundingClientRect().bottom];
-  });
-  expect(word[0]).toBeLessThan(10);
-  expect(word[1]).toBeGreaterThan(1430);
-  expect(word[2]).toBeGreaterThan(word[3]);
+  // no wordmark; the floor is just the small print, about 70px
+  await expect(footer.locator(".bar-word")).toHaveCount(0);
+  const floor = (await footer.locator(".bar-floor").boundingBox())!;
+  expect(floor.height).toBeLessThan(90);
+  // the boards are big: each at least 300px wide
+  for (const b of await footer.locator(".bar-board").all()) expect(await b.evaluate((el) => (el as HTMLElement).offsetWidth)).toBeGreaterThanOrEqual(300);
+  // the sign is held by the back-to-top cup
+  await expect(page.getByTestId("back-to-top").locator(".bar-sign")).toHaveCount(1);
   await expect(page.getByTestId("footer-demo-note")).toHaveText("Demo: prices & details are placeholders");
   await expect(footer).toContainText("ŚOLE Coffee House & Bar");
   // the sign cup: back to the top, with a hop

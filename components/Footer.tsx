@@ -21,7 +21,7 @@ const reducedMotion = {
 
 /** a cup on the counter: standing, or sitting on the edge with its legs swinging over the front */
 function Cup({ who, sit, lean, near, i }: { who: CrewWho; sit?: boolean; lean: "l" | "r"; near: string; i: number }) {
-  const sizes = "(max-width: 767px) 56px, 92px";
+  const sizes = "(max-width: 767px) 72px, 140px";
   return (
     <span className={`bar-cup ${sit ? "bar-cup--sit" : ""}`.trim()} data-lean={lean} data-near={near} style={{ ["--i" as string]: i }} aria-hidden="true">
       <span className="bar-cup-fig">
@@ -49,15 +49,15 @@ const Pendant = ({ i }: { i: number }) => (
 );
 
 /**
- * The footer on every page: a bar counter, edge to edge. Up top the back wall, three small pendant
- * lamps swaying a touch over it. On the counter, four menu boards standing in a row (Visit, with
- * the open/closed line in Adelaide time; Explore; Follow; Family) and the cup crew between them,
- * some sitting on the edge with their legs swinging over the front; hovering a board's link turns
- * the cup beside it towards it. The far-right cup holds a little sign that takes you back to the
- * top (and hops). The counter: a marble top, a walnut front with slats and a brass foot rail.
- * Under it, the floor, with a giant ŚOLE across the full width, cut by the bottom of the page,
- * and the small print. It comes in once as it scrolls into view: the counter wipes in, the
- * boards pop up onto it, the cups hop on. Reduced motion: all simply in place.
+ * The footer on every page: a bar counter, edge to edge. Up top the back wall, three pendant lamps
+ * swaying a touch over it. On the counter, four menu boards standing in a row (Visit, with the
+ * open/closed line in Adelaide time; Explore; Follow; Family) and the cup crew in front of the
+ * gaps between them, some sitting on the edge with their legs swinging over the front; hovering a
+ * board's link turns the cup beside it towards it. The far-right cup holds a little sign in its
+ * hand: a click makes it hop once and takes you back to the top. The counter: a marble top, a
+ * walnut front with slats and a brass foot rail. Under it, the floor, with just the small print.
+ * It comes in once as it scrolls into view: the counter wipes in, the boards pop up onto it, the
+ * cups hop on. Reduced motion: all simply in place.
  */
 export function Footer() {
   const ref = useRef<HTMLElement>(null);
@@ -97,9 +97,10 @@ export function Footer() {
   const state = now ? openState(rows, now) : null;
   const status = state ? (state.open ? `● Open now · until ${state.until}` : `○ Closed now · opens ${state.opens?.time ?? ""}${state.opens?.when ? ` ${state.opens.when}` : ""}`) : " ";
 
+  // the cup jumps once, then up we go
   const toTop = () => {
     setHop((n) => n + 1);
-    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    window.setTimeout(() => window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }), reduced ? 0 : 420);
   };
 
   return (
@@ -189,11 +190,12 @@ export function Footer() {
           <button type="button" className="bar-cup bar-cup--top" data-hop={hop > 0 || undefined} onClick={toTop} style={{ ["--i" as string]: 5 }} data-testid="back-to-top">
             {/* a new key each click: the hop plays again */}
             <span key={hop} className="bar-cup-fig" aria-hidden="true">
-              <Picture image={crew("burgundy", "stand")} sizes="(max-width: 767px) 56px, 92px" alt="" className="bar-cup-img" />
-            </span>
-            <span className="bar-sign" aria-hidden="true">
-              <Picture image={crewSign} sizes="(max-width: 767px) 52px, 84px" alt="" />
-              <Handwriting text={bar.backToTop} className="bar-sign-text" />
+              <Picture image={crew("burgundy", "stand")} sizes="(max-width: 767px) 72px, 140px" alt="" className="bar-cup-img" />
+              {/* the sign is held: its handle in the cup's left hand, so it hops with the cup */}
+              <span className="bar-sign">
+                <Picture image={crewSign} sizes="(max-width: 767px) 80px, 160px" alt="" />
+                <Handwriting text={bar.backToTop} className="bar-sign-text" />
+              </span>
             </span>
             <span className="sr-only">Back to top</span>
           </button>
@@ -207,14 +209,11 @@ export function Footer() {
         <span className="bar-rail" />
       </div>
 
-      {/* the floor: the giant wordmark, cut by the bottom of the page, and the small print */}
+      {/* the floor: just the small print; the footer ends here */}
       <div className="bar-floor">
         <p className="bar-small">
           <span>© {now?.getFullYear() ?? 2026} {bar.copyright}</span>
           {hasDemoContent && <span data-testid="footer-demo-note">{bar.demo}</span>}
-        </p>
-        <p className="bar-word" aria-hidden="true">
-          ŚOLE
         </p>
       </div>
       <p id={DEMO_NOTE_ID} className="sr-only">
