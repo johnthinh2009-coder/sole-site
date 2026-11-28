@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { STAMPS_FOR_REWARD, alignStampLog, canRedeem, memberNumber, stampDate, stampTilt, stampsRemaining } from "@/lib/society";
 import { site, societyRules } from "@/lib/content";
 import { societyActions, stampFallback, useAccount, useSocietyCard, useStampLog } from "@/lib/store";
-import { WaxSeal } from "@/components/WaxSeal";
+import { RoundMark } from "@/components/graphic/RoundMark";
 import { useTilt } from "@/lib/useTilt";
 
 const noSubscription = () => () => {};
@@ -21,14 +21,24 @@ const todayIso = () => {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 };
 
+/** A small takeaway cup, printed on the card (the eighth one is filled: it's the reward). */
+function CupIcon({ reward = false }: { reward?: boolean }) {
+  return (
+    <svg className="soc-cup" viewBox="0 0 40 48" aria-hidden="true">
+      <path d="M8 13h24l-3 30H11z" fill={reward ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M6 8h28v5H6z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M12 8l2-4h12l2 4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M10.5 22h19" stroke={reward ? "var(--ivory)" : "currentColor"} strokeWidth="1.6" />
+    </svg>
+  );
+}
+
 /**
- * The ŚOLE Society card, drawn in code: burgundy with a gold double rule, the
- * member's name in Cormorant, and eight ivory spots in two rows. One visit
- * presses one burgundy wax Ś seal (a squash and a slight turn); the eighth turns
- * the card over into the reward ticket, and redeeming it starts a fresh card.
- * The card tilts towards the pointer (6° at most) and a gold foil sheen runs
- * across its lettering only. The rules are lib/society's; everything is saved
- * in this browser only.
+ * The ŚOLE Society punch card, drawn in code: ivory card stock with a burgundy
+ * border print, the round mark, eight cups. Each visit punches one cup out (the
+ * paper chad falls away); the eighth turns the card over to the reward side,
+ * and redeeming it starts a fresh card. The card leans towards the pointer.
+ * The rules are lib/society's; everything is saved in this browser only.
  */
 export function SocietyCard() {
   const card = useSocietyCard();
@@ -96,11 +106,14 @@ export function SocietyCard() {
 
       <div ref={stageRef} className="soc-stage" data-turned={turned || undefined}>
         <div className="soc-flip">
-          {/* the card */}
-          <div className="soc-face soc-front plaster" inert={turned} aria-label={`${card.stamps} of ${STAMPS_FOR_REWARD} stamps collected`} role="group" data-testid="stamps" data-stamps={card.stamps}>
+          {/* the card: ivory card stock, a burgundy border print, eight cups to punch */}
+          <div className="soc-face soc-front" inert={turned} aria-label={`${card.stamps} of ${STAMPS_FOR_REWARD} stamps collected`} role="group" data-testid="stamps" data-stamps={card.stamps}>
             <div className="soc-head">
-              <span className="mark mark-wordmark soc-mark foil" aria-hidden="true" />
-              <p className="caps soc-kicker">The Society</p>
+              <RoundMark className="soc-mark" size={46} />
+              <div className="soc-titles">
+                <p className="soc-name cond">The ŚOLE Society</p>
+                <p className="soc-kicker">Coffee punch card</p>
+              </div>
             </div>
             <ol className="soc-spots">
               {Array.from({ length: STAMPS_FOR_REWARD }, (_, i) => {
@@ -108,12 +121,21 @@ export function SocietyCard() {
                 const entry = entries[i];
                 return (
                   <li key={n} className="soc-spot" data-slot={n} data-filled={Boolean(entry)} data-reward={n === STAMPS_FOR_REWARD || undefined}>
-                    <span className="soc-spot-empty" aria-hidden="true">
-                      {n === STAMPS_FOR_REWARD ? "On us" : n}
-                    </span>
+                    <CupIcon reward={n === STAMPS_FOR_REWARD} />
                     {entry && (
-                      <span role="img" aria-label={`Stamp ${n}: ${entry.item}, ${stampDate(entry.date)}`} className="soc-spot-seal">
-                        <WaxSeal tilt={stampTilt(i, card.redeemed)} pressing={n === just} sizes="(max-width: 519px) 64px, 96px" className="stamp-seal" testId={`stamp-${n}`} />
+                      <span
+                        role="img"
+                        aria-label={`Stamp ${n}: ${entry.item}, ${stampDate(entry.date)}`}
+                        className="soc-hole"
+                        data-just={n === just || undefined}
+                        style={{ ["--spin" as string]: `${stampTilt(i, card.redeemed) * 6}deg` }}
+                        data-testid={`stamp-${n}`}
+                      >
+                        {n === just && (
+                          <span className="soc-chad" aria-hidden="true">
+                            <CupIcon reward={n === STAMPS_FOR_REWARD} />
+                          </span>
+                        )}
                       </span>
                     )}
                   </li>
@@ -123,7 +145,7 @@ export function SocietyCard() {
             <dl className="soc-meta">
               <div>
                 <dt>Member</dt>
-                <dd className="soc-holder foil-text" data-testid="society-holder">
+                <dd className="soc-holder" data-testid="society-holder">
                   {holder || "Your name"}
                 </dd>
               </div>
@@ -135,10 +157,10 @@ export function SocietyCard() {
           </div>
 
           {/* the back: the reward ticket */}
-          <div className="soc-face soc-back paper" inert={!turned} data-testid={turned ? "ticket" : undefined}>
-            <div className="soc-ticket dr">
-              <p className="caps caps--gold">The ŚOLE Society · Reward</p>
-              <p className="soc-ticket-title">A coffee on us.</p>
+          <div className="soc-face soc-back" inert={!turned} data-testid={turned ? "ticket" : undefined}>
+            <div className="soc-ticket">
+              <p className="soc-kicker">The ŚOLE Society · Reward</p>
+              <p className="soc-ticket-title cond">Your eighth one&rsquo;s on us.</p>
               <span className="diamond-rule" aria-hidden="true">
                 <i />
               </span>

@@ -1,7 +1,8 @@
 import "./society.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { site, societyRules } from "@/lib/content";
+import { clipImages, site, societyRules } from "@/lib/content";
+import { Pill } from "@/components/graphic/Pill";
 import { SocietyCard } from "@/components/SocietyCard";
 
 export const metadata: Metadata = {
@@ -21,9 +22,17 @@ const faq = [
 export default function SocietyPage() {
   return (
     <main>
-      <header className="page-head container soc-header">
-        <h1 className="page-title">{site.society.title}</h1>
-        <p className="page-sub">{site.society.sub}</p>
+      <header className="split-head container soc-header">
+        <div>
+          <p className="label">Loyalty</p>
+          <h1 className="cond cond-xl">
+            <span className="soc-title-line">
+              {site.society.title.replace(/ Society\.$/, "")} <Pill image={clipImages.pills.latte} eager />
+            </span>
+            <span className="soc-title-line tone-sand">Society.</span>
+          </h1>
+        </div>
+        <p className="page-sub split-intro">{site.society.sub}</p>
       </header>
 
       <section className="container" aria-label="Your card">
