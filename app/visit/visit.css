@@ -21,70 +21,96 @@
   min-height: 32px;
   color: var(--burgundy);
 }
+/* the map and the ticket, on the dark stage under one light */
+.vs-stage {
+  --cone-a: 18deg;
+  --cone-o: 0.6;
+  padding-block: clamp(3rem, 6vw, 5rem);
+}
 .vs-wall {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  align-items: stretch;
-  gap: clamp(1.4rem, 3vw, 2.4rem);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(1.6rem, 4vw, 3.2rem);
 }
-/* the map: a rounded card with a burgundy border */
-.map-card {
+/* the map: a tall arch window cut into a burgundy panel, the thin warm LED line round it */
+.map-arch {
   position: relative;
-  height: 100%;
-  min-height: 420px;
+  aspect-ratio: 4 / 5;
+  max-height: 78svh;
   overflow: hidden;
-  border: 3px solid var(--burgundy);
-  border-radius: 18px;
+  border-radius: 10px;
   background: var(--burgundy);
+  box-shadow: 0 30px 50px -28px rgb(0 0 0 / 0.8);
 }
-.map-card iframe {
+.map-arch iframe {
+  position: absolute;
+  inset: 2.4% 3.5% 2.8%;
+  width: 93%;
+  height: 94.8%;
+  border: 0;
+  /* a solid paper ground behind the map */
+  background: #f2eee7;
+  filter: sepia(0.15) saturate(0.9);
+}
+.map-wall {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  border: 0;
+  pointer-events: none;
 }
-.map-closed {
+.map-wall path:first-child {
+  fill: var(--burgundy);
+}
+.map-led {
+  fill: none;
+  stroke: rgb(232 185 135 / 0.85);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.map-tag {
   position: absolute;
-  inset: 0;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 0.9rem;
-  padding: 2rem;
-  text-align: center;
+  left: 7%;
+  bottom: 6%;
+  max-width: calc(100% - 28px);
+  padding: 0.45rem 0.75rem;
+  border-radius: 4px;
+  background: rgb(26 6 9 / 0.88);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
   color: var(--ivory);
 }
-.map-closed .caps {
-  color: var(--sand);
-}
-.map-place {
-  font-family: var(--font-cond);
-  font-weight: 700;
-  font-size: clamp(2.2rem, 4vw, 3.4rem);
-  line-height: 0.95;
-  text-transform: uppercase;
-  color: var(--ivory);
-}
-.map-closed .btn-gold {
-  box-shadow: inset 0 0 0 1px var(--sand);
-  color: var(--sand);
-}
-.map-closed .note {
-  max-width: 30ch;
-  color: rgb(246 240 230 / 0.7);
-}
-/* the ticket: address and hours */
-.vs-card {
+
+/* the ticket: ivory, a perforated top edge, a tear-off stub for directions */
+.vt {
+  position: relative;
   display: grid;
-  align-content: start;
-  gap: 1.1rem;
-  padding: clamp(1.6rem, 3vw, 2.2rem);
   border-radius: 6px;
   background: var(--ivory);
-  box-shadow: 0 22px 40px -28px rgb(31 26 26 / 0.5);
+  box-shadow: 0 26px 44px -26px rgb(0 0 0 / 0.8);
+  color: var(--charcoal);
+  transition: transform 0.4s var(--ease);
 }
-.vs-card-top {
+.vt::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -4px;
+  height: 8px;
+  background: radial-gradient(circle at 7px 50%, #220a0f 3.5px, transparent 4px) 0 0 / 14px 8px repeat-x;
+}
+.vt:hover {
+  transform: rotate(-1deg) translate3d(0, -3px, 0);
+}
+.vt-main {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.6rem, 3vw, 2.2rem) clamp(1.4rem, 3vw, 2.2rem) 1.4rem;
+}
+.vt-top {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -92,35 +118,133 @@
   padding-bottom: 0.8rem;
   border-bottom: 1px dashed rgb(31 26 26 / 0.3);
 }
-.vs-card-brand {
+/* the wordmark catches the light on hover */
+.vt-brand {
   font-family: var(--font-cond);
   font-weight: 700;
-  font-size: 1.5rem;
+  font-size: 1.6rem;
+  background: linear-gradient(105deg, var(--burgundy) 40%, #c9a56b 50%, var(--burgundy) 60%) 120% 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: background-position 0.8s var(--ease);
+}
+.vt:hover .vt-brand {
+  background-position: -20% 0;
+}
+.vt-status {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-cond);
+  font-weight: 500;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(31 26 26 / 0.6);
+}
+.vt-status[data-open] {
   color: var(--burgundy);
 }
-.vs-facts {
+.vt-lamp {
+  width: 14px;
+  height: 18px;
+  fill: rgb(31 26 26 / 0.12);
+  stroke: rgb(31 26 26 / 0.4);
+  stroke-width: 1.5;
+}
+.vt-status[data-open] .vt-lamp {
+  fill: #e8b987;
+  stroke: #b07a3e;
+}
+.vt-facts {
   display: grid;
   gap: 1rem;
 }
-.vs-facts dt {
+.vt-facts dt {
   margin-bottom: 0.2rem;
   color: var(--terracotta);
 }
-.vs-facts dd {
+.vt-facts dd {
   display: grid;
   gap: 0.15rem;
 }
-.vs-row {
+.vt-row {
   display: flex;
   justify-content: space-between;
   gap: 0.75rem;
+  padding: 0.15rem 0.4rem;
+  margin-inline: -0.4rem;
+  border-radius: 3px;
 }
-.vs-row > span:first-child {
+.vt-row > span:first-child {
   color: var(--ink-soft);
 }
+.vt-row[data-today] {
+  background: rgb(217 181 122 / 0.28);
+  font-weight: 500;
+}
+.vt-demo {
+  margin-left: 0.4rem;
+  padding: 0 0.3rem;
+  border-radius: 2px;
+  background: rgb(31 26 26 / 0.08);
+  font-size: 0.62rem;
+  font-style: normal;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgb(31 26 26 / 0.6);
+}
+.vt-note {
+  font-size: 0.76rem;
+}
+/* the stub: a dashed perforation, then the button */
+.vt-stub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  padding: 0 clamp(1.4rem, 3vw, 2.2rem);
+  border-top: 2px dashed rgb(31 26 26 / 0.28);
+  border-radius: 0 0 6px 6px;
+  background: var(--burgundy);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ivory);
+  transition: background-color 0.2s;
+}
+.vt-stub:hover {
+  background: var(--burgundy-deep);
+}
+.vt-stub-arrow {
+  font-size: 1.1rem;
+  transition: transform 0.3s var(--ease);
+}
+.vt-stub:hover .vt-stub-arrow {
+  transform: translate3d(4px, 0, 0);
+}
+@media (max-width: 859px) {
+  .vs-wall {
+    grid-template-columns: 1fr;
+  }
+  .map-arch {
+    aspect-ratio: 3 / 4;
+    max-height: 70svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt,
+  .vt-brand {
+    transition: none;
+  }
+}
+
 /* how to find us: three short lines */
 .vs-find {
-  margin-top: var(--rhythm);
+  margin-top: clamp(3rem, 6vw, 4.5rem);
 }
 .vs-find-title {
   color: var(--charcoal);
@@ -135,12 +259,4 @@
 .vs-find-lines li {
   padding-bottom: 0.6rem;
   border-bottom: 1px solid rgb(31 26 26 / 0.12);
-}
-@media (max-width: 859px) {
-  .vs-wall {
-    grid-template-columns: 1fr;
-  }
-  .map-card {
-    min-height: 320px;
-  }
 }

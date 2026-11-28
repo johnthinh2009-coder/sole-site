@@ -6,6 +6,8 @@ const routes = ["/", "/menu/", "/book/", "/book/?type=function", "/book/?type=ca
 for (const route of routes) {
   test(`${route} loads with no console errors, failed requests or sideways scroll`, async ({ page }) => {
     await skipIntro(page);
+    // the Visit map is a Google frame: answered locally, so the check stays about this site
+    await page.route(/google\.com\/maps/, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<p>map</p>" }));
     const problems: string[] = [];
     page.on("console", (message) => {
       if (message.type() === "error") problems.push(`console: ${message.text()}`);

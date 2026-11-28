@@ -62,6 +62,7 @@ test.describe("/about", () => {
 
 test.describe("/visit", () => {
   test("the condensed FIND US IN ST CLAIR with a pill; the demo address, hours and contact on an ivory ticket; no tel: or mailto: while they are placeholders", async ({ page }) => {
+    await page.route(/google\.com\/maps/, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<p>map</p>" }));
     await page.goto("/visit/");
     const h1 = page.locator("h1");
     await expect(h1).toHaveText("Find us in St Clair");
@@ -86,17 +87,58 @@ test.describe("/visit", () => {
     await expect(page.getByTestId("visit-find").locator("li")).toHaveCount(3);
   });
 
-  test("the map waits in a rounded card with a burgundy border and loads only when asked for", async ({ page }) => {
-    await page.goto("/visit/");
-    const map = page.getByTestId("visit-map");
-    await expect(map.locator("iframe")).toHaveCount(0);
-    const card = map.locator(".map-card");
-    expect(await card.evaluate((el) => [getComputedStyle(el).borderTopColor, getComputedStyle(el).borderTopLeftRadius])).toEqual(["rgb(91, 18, 32)", "18px"]);
-    await expect(map).toContainText("Shows the suburb until the street address is confirmed.");
+  test("the map is shown at once through a tall arch window in a burgundy panel (a warm LED line), lazily, warmed a little, with the coming-soon tag", async ({ page }) => {
     // keep the test offline: the frame's own content is not what is being checked
     await page.route(/google\.com\/maps/, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<p>map</p>" }));
-    await page.getByTestId("map-show").click();
-    await expect(page.getByTestId("map-frame")).toHaveAttribute("src", /google\.com\/maps\?q=St%20Clair%20SA%205011&output=embed/);
+    await page.goto("/visit/");
+    const map = page.getByTestId("visit-map");
+    const frame = page.getByTestId("map-frame");
+    await expect(frame).toHaveAttribute("src", /google\.com\/maps\?q=St%20Clair%20SA%205011&output=embed/);
+    await expect(frame).toHaveAttribute("loading", "lazy");
+    expect(await frame.evaluate((el) => getComputedStyle(el).filter)).toBe("sepia(0.15) saturate(0.9)");
+    await expect(page.getByTestId("map-show")).toHaveCount(0);
+    // an arch window cut into a burgundy panel, the warm LED line round the arch
+    const arch = map.locator(".map-arch");
+    expect(await arch.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(91, 18, 32)");
+    await expect(map.locator(".map-wall path")).toHaveCount(2);
+    expect(await map.locator(".map-wall path").first().getAttribute("d")).toMatch(/A186 186/);
+    const box = (await arch.boundingBox())!;
+    expect(box.height).toBeGreaterThan(box.width);
+    expect(await map.locator(".map-led").evaluate((el) => getComputedStyle(el).stroke)).toMatch(/^rgba?\(232, 185, 135/);
+    expect(parseFloat(await map.locator(".map-led").evaluate((el) => getComputedStyle(el).strokeWidth))).toBeLessThanOrEqual(2);
+    await expect(page.getByTestId("map-tag")).toHaveText("ŚOLE · St Clair. Exact spot coming soon");
+    // on the dark stage
+    expect(await page.locator(".vs-stage").evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/rgb\(42, 10, 16\)/);
+  });
+
+  test("the ticket: a perforated top, a live open/closed line with a lamp, today's row picked out, plain demo contacts, and the stub is Get directions", async ({ page }) => {
+    // Thursday 26 November 2026, 10:15am: open
+    await page.clock.setFixedTime(new Date(2026, 10, 26, 10, 15));
+    await page.route(/google\.com\/maps/, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<p>map</p>" }));
+    await page.goto("/visit/");
+    const ticket = page.getByTestId("visit-card");
+    expect(await ticket.evaluate((el) => getComputedStyle(el, "::before").backgroundImage)).toMatch(/radial-gradient/);
+    const status = page.getByTestId("visit-status");
+    await expect(status).toHaveText("Open now · until 5:00pm");
+    await expect(status).toHaveAttribute("data-open", "true");
+    expect(await status.locator(".vt-lamp").evaluate((el) => getComputedStyle(el).fill)).toBe("rgb(232, 185, 135)");
+    await expect(page.locator('.vt-row[data-today="true"]')).toHaveText(/Monday – Friday/);
+    await expect(page.getByTestId("visit-phone").locator(".vt-demo")).toHaveText("demo");
+    await expect(page.getByTestId("visit-email").locator(".vt-demo")).toHaveText("demo");
+    const stub = page.getByTestId("visit-directions");
+    await expect(stub).toContainText("Get directions");
+    expect(await stub.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("dashed");
+    const stubBox = (await stub.boundingBox())!;
+    const ticketBox = (await ticket.boundingBox())!;
+    expect(Math.round(stubBox.y + stubBox.height)).toBe(Math.round(ticketBox.y + ticketBox.height));
+  });
+
+  test("closed hours turn the lamp off", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 10, 26, 18, 0));
+    await page.route(/google\.com\/maps/, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<p>map</p>" }));
+    await page.goto("/visit/");
+    await expect(page.getByTestId("visit-status")).toHaveText("Closed · opens tomorrow 7:00am");
+    await expect(page.getByTestId("visit-status")).not.toHaveAttribute("data-open", "true");
   });
 });
 
