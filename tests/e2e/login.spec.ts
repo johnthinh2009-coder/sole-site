@@ -2,120 +2,151 @@ import { type Page, expect, test } from "@playwright/test";
 import { signUp } from "./helpers";
 
 const ready = (page: Page, mode: "login" | "signup") => page.locator(`[data-testid=${mode}-form][data-ready]`).waitFor();
-const onCup = (page: Page) => page.getByTestId("cup-name");
+const initials = (page: Page) => page.getByTestId("seal-initials");
 
-test.describe("/login and /signup: the barista writes your name on the cup", () => {
-  test("Create account: the first name is written on the order label in marker as it is typed; the password only ticks EXTRA SHOT", async ({ page }) => {
-    await page.goto("/signup/");
-    await ready(page, "signup");
-    await expect(page.locator("h1")).toHaveText("Your first stamp is on us.");
-    await expect(onCup(page)).toHaveText("");
-    await page.getByLabel("Your name").pressSequentially("Ada");
-    await expect(onCup(page)).toHaveText("Ada");
-    // letter by letter, each revealed by a clip, the marker tip on the newest
-    await expect(onCup(page).locator(".hand-g")).toHaveCount(3);
-    expect(await onCup(page).locator(".hand-g").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("hand-write");
-    expect(await onCup(page).evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/marker/i);
-    expect(await onCup(page).locator(".hand-g").last().evaluate((el) => getComputedStyle(el, "::after").animationName)).toBe("hand-tip");
-    // the label: white, a little askew, its printed fields
-    const label = page.getByTestId("order-label");
-    await expect(label.locator(".olabel-field")).toHaveText(["Name", "Drink", "Extra shot"]);
-    expect(await label.evaluate((el) => getComputedStyle(el).transform)).not.toBe("none");
-    await expect(page.getByTestId("label-check").locator("svg")).toHaveCount(0);
-    // only the first name
-    await page.getByLabel("Your name").fill("Ada Lovell");
-    await expect(onCup(page)).toHaveText("Ada");
-    await page.getByLabel("Email").fill("ada@example.com");
-    await page.getByLabel("Password").fill("demo-pass-123");
-    await expect(onCup(page)).toHaveText("Ada");
-    // the password is never written: the box gets a tick instead
-    await expect(page.getByTestId("label-check").locator("svg")).toHaveCount(1);
-    expect(await page.getByTestId("login-cup").innerText()).not.toContain("demo-pass-123");
-    expect(await page.getByTestId("login-cup").innerText()).not.toContain("ada@example.com");
-  });
-
-  test("a new account: an underline and a heart, a MEMBER sticker, the lid presses on and the cup turns; then the Society with a first stamp", async ({ page }) => {
-    await page.goto("/signup/");
-    await ready(page, "signup");
-    await page.getByLabel("Your name").fill("Ada Lovell");
-    await page.getByLabel("Email").fill("ada@example.com");
-    await page.getByLabel("Password").fill("demo-pass-123");
-    await page.getByTestId("signup-submit").click();
-    await expect(page.getByTestId("login-cup")).toHaveAttribute("data-state", "member");
-    await expect(page.getByTestId("member-sticker")).toHaveText("Member");
-    await expect(page.getByTestId("member-sticker")).toHaveCSS("animation-name", "slap");
-    await expect(page.getByTestId("label-heart")).toBeVisible();
-    await expect(page.locator(".lcup-lid")).toHaveCSS("animation-name", "lid-press");
-    // then the half turn: the label goes round the cup
-    await expect(page.locator(".lcup")).toHaveAttribute("data-turn", "true");
-    await expect(page.locator(".lcup-label")).toHaveCSS("animation-name", "cup-turn");
-    await expect(page).toHaveURL(/\/society\/$/, { timeout: 8000 });
-    await expect(page.getByTestId("stamps")).toHaveAttribute("data-stamps", "1");
-    await expect(page.getByTestId("society-holder")).toHaveText("Ada Lovell");
-  });
-
-  test("Sign in: the part of the email before the @ is written; a wrong password scribbles it out, with a plain message; the right one underlines it, presses the lid on and turns the cup", async ({ page }) => {
-    await signUp(page, "Nora Test", "nora@example.com");
-    await page.getByTestId("account-button").click();
-    await page.getByTestId("account-signout").click();
-
+test.describe("/login and /signup: the wax-sealed Society invitation", () => {
+  test("a big envelope beside the form; the seal shows only two initials from the email, never the email or the password", async ({ page }) => {
     await page.goto("/login/");
     await ready(page, "login");
     await expect(page.locator("h1")).toHaveText("Welcome back.");
-    const cup = page.getByTestId("login-cup");
-    await expect(cup).toHaveAttribute("data-state", "rest");
+    // the cup is gone
+    await expect(page.locator(".lcup, .olabel, [data-testid=order-label]")).toHaveCount(0);
+    // big: about 620 × 420 at 1440, beside the form
+    const env = (await page.getByTestId("envelope").boundingBox())!;
+    expect(env.width).toBeGreaterThan(560);
+    expect(env.width / env.height).toBeCloseTo(620 / 420, 1);
+    const form = (await page.getByTestId("login-form").boundingBox())!;
+    expect(form.x).toBeGreaterThan(env.x + env.width);
+    await expect(page.getByTestId("invite-line")).toHaveText("The ŚOLE Society · St Clair");
+    // empty: the Ś
+    await expect(initials(page)).toHaveText("Ś");
+    await page.getByLabel("Email").fill("luong.nguyen46@example.com");
+    await expect(initials(page)).toHaveText("LN");
+    expect(await initials(page).evaluate((el) => getComputedStyle(el).animationName)).toBe("inv-press");
+    await page.getByLabel("Email").fill("ada@example.com");
+    await expect(initials(page)).toHaveText("A");
+    await page.getByLabel("Password").fill("secret-words-99");
+    // nothing of the email beyond those letters, nothing of the password, anywhere on the visual
+    const visual = await page.getByTestId("invitation").innerText();
+    expect(visual).not.toMatch(/ada@|example|secret/i);
+    // the seal warms while the password is in focus
+    await expect(page.getByTestId("invitation")).toHaveAttribute("data-state", "warm");
+    await expect(page.locator(".inv-warm")).toHaveCSS("animation-name", "inv-warm");
+    await page.getByLabel("Email").focus();
+    await expect(page.getByTestId("invitation")).toHaveAttribute("data-state", "rest");
+  });
+
+  test("Create account: You're invited, a + on the seal until there are initials; success cracks the seal, opens the flap and slides out the member card", async ({ page }) => {
+    await page.goto("/signup/");
+    await ready(page, "signup");
+    await expect(page.locator("h1")).toHaveText("Your first stamp is on us.");
+    await expect(page.getByTestId("invite-line")).toHaveText("You’re invited");
+    await expect(initials(page)).toHaveText("+");
+    await page.getByLabel("Your name").fill("Luong Nguyen");
+    await page.getByLabel("Email").fill("luong.nguyen46@example.com");
+    await expect(initials(page)).toHaveText("LN");
+    await page.getByLabel("Password").fill("demo-pass-123");
+    await page.getByTestId("signup-submit").click();
+    await expect(page.getByTestId("invitation")).toHaveAttribute("data-state", "open");
+    await expect(page.locator(".inv-piece")).toHaveCount(3);
+    await expect(page.locator(".inv-piece--a")).toHaveCSS("animation-name", "inv-fall-a");
+    await expect(page.locator(".inv-flap")).toHaveCSS("animation-name", "inv-open");
+    const card = page.getByTestId("member-card");
+    await expect(card).toHaveCSS("animation-name", "inv-card");
+    await expect(card).toHaveAttribute("data-tier", "member");
+    await expect(card).toContainText("Welcome back, Luong");
+    await expect(card).toContainText("Member");
+    await expect(page).toHaveURL(/\/society\/$/, { timeout: 8000 });
+    await expect(page.getByTestId("stamps")).toHaveAttribute("data-stamps", "1");
+    await expect(page.getByTestId("society-holder")).toHaveText("Luong Nguyen");
+  });
+
+  test("the card follows the tier: a Gold member's card is brushed gold", async ({ page }) => {
+    await signUp(page, "Nora Test", "nora.test@example.com");
+    await page.evaluate(() => {
+      const card = JSON.parse(localStorage.getItem("sole.society.v1") ?? "{}");
+      localStorage.setItem("sole.society.v1", JSON.stringify({ ...card, visits: 20 }));
+    });
+    await page.getByTestId("account-button").click();
+    await page.getByTestId("account-signout").click();
+    await page.goto("/login/");
+    await ready(page, "login");
+    await page.getByLabel("Email").fill("nora.test@example.com");
+    await page.getByLabel("Password").fill("demo-pass-123");
+    await page.getByTestId("login-submit").click();
+    const card = page.getByTestId("member-card");
+    await expect(card).toHaveAttribute("data-tier", "gold");
+    await expect(card).toContainText("Welcome back, Nora");
+    await expect(card).toContainText("Gold");
+    expect(await card.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/repeating-linear-gradient/);
+    await expect(page).toHaveURL(/\/society\/?$/, { timeout: 8000 });
+  });
+
+  test("a mistake: the envelope shakes once, with the plain message under the field", async ({ page }) => {
+    await signUp(page, "Nora Test", "nora@example.com");
+    await page.getByTestId("account-button").click();
+    await page.getByTestId("account-signout").click();
+    await page.goto("/login/");
+    await ready(page, "login");
     await page.getByLabel("Email").fill("nora@example.com");
-    await expect(onCup(page)).toHaveText("nora");
     await page.getByLabel("Password").fill("wrong-password");
     await page.getByTestId("login-submit").click();
-    await expect(cup).toHaveAttribute("data-state", "error");
-    await expect(page.getByTestId("cup-scribble").locator("path")).toHaveCSS("animation-name", "draw");
+    await expect(page.getByTestId("invitation")).toHaveAttribute("data-state", "error");
+    await expect(page.getByTestId("envelope")).toHaveCSS("animation-name", "inv-shake");
     const error = page.getByTestId("error-form");
     await expect(error).toBeVisible();
     expect(await error.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
-    expect(await error.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
-
     await page.getByLabel("Password").fill("demo-pass-123");
     await page.getByTestId("login-submit").click();
-    await expect(cup).toHaveAttribute("data-state", "success");
-    await expect(onCup(page)).toHaveText("nora");
-    await expect(page.getByTestId("label-heart")).toBeVisible();
-    await expect(page.locator(".lcup-lid")).toHaveCSS("animation-name", "lid-press");
-    await expect(page).toHaveURL(/\/society\/?$/, { timeout: 6000 });
+    await expect(page).toHaveURL(/\/society\/?$/, { timeout: 8000 });
     await expect(page.getByTestId("account-button")).toContainText("Nora");
   });
 
-  test("the form validates before it asks anything of the account store; an error scribbles over the name", async ({ page }) => {
+  test("the form validates before it asks anything of the account store", async ({ page }) => {
     await page.goto("/signup/");
     await ready(page, "signup");
     await page.getByLabel("Your name").fill("Ada");
     await page.getByTestId("signup-submit").click();
     for (const field of ["email", "password"]) await expect(page.getByTestId(`error-${field}`)).toBeVisible();
     await expect(page.getByTestId("error-email")).toHaveText("Enter a valid email address.");
-    await expect(page.getByTestId("login-cup")).toHaveAttribute("data-state", "error");
-    await expect(page.getByTestId("cup-scribble")).toBeVisible();
+    await expect(page.getByTestId("envelope")).toHaveCSS("animation-name", "inv-shake");
     await expect(page.locator(".gate-fields .note")).toContainText("saved in this browser only");
-    await expect(page).toHaveURL(/\/signup\/?$/);
     const users = await page.evaluate(() => localStorage.getItem("sole.users.v1"));
     expect(users === null || JSON.parse(users).length === 0).toBe(true);
   });
 
-  test("everything, the button included, fits on the first screen at 1440×900 and 390×844", async ({ page }) => {
-    for (const [w, h] of [
-      [1440, 900],
-      [390, 844],
-    ]) {
-      await page.setViewportSize({ width: w, height: h });
-      for (const mode of ["login", "signup"] as const) {
-        await page.goto(`/${mode}/`);
-        await ready(page, mode);
-        const button = (await page.getByTestId(`${mode}-submit`).boundingBox())!;
-        const cup = (await page.locator(".lcup-cup").boundingBox())!;
-        expect(button.y + button.height, `${mode} ${w}`).toBeLessThanOrEqual(h);
-        expect(cup.y, `${mode} ${w}`).toBeGreaterThanOrEqual(0);
-        expect(cup.height, `${mode} ${w}`).toBeGreaterThan(130);
-      }
+  test("larger fields: 18px text, 56px inputs, a 60px button; nothing wider than the screen at 360 and 390", async ({ page }) => {
+    await page.goto("/login/");
+    await ready(page, "login");
+    const input = page.getByLabel("Email");
+    expect(await input.evaluate((el) => [getComputedStyle(el).fontSize, getComputedStyle(el).height])).toEqual(["18px", "56px"]);
+    expect(Math.round((await page.getByTestId("login-submit").boundingBox())!.height)).toBe(60);
+    for (const w of [390, 360]) {
+      await page.setViewportSize({ width: w, height: 800 });
+      await page.goto("/login/");
+      await ready(page, "login");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+      const env = (await page.getByTestId("envelope").boundingBox())!;
+      expect(env.width).toBeGreaterThan(w * 0.88);
+      expect((await page.getByTestId("login-form").boundingBox())!.y).toBeGreaterThan(env.y + env.height);
     }
+  });
+
+  test("reduced motion: no crack or slide, the card is simply out", async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto("/signup/");
+    await ready(page, "signup");
+    await page.getByLabel("Your name").fill("Ada Lovell");
+    await page.getByLabel("Email").fill("ada@example.com");
+    await page.getByLabel("Password").fill("demo-pass-123");
+    await page.getByTestId("signup-submit").click();
+    await expect(page.getByTestId("member-card")).toHaveCSS("opacity", "1");
+    expect(await page.getByTestId("member-card").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    await expect(page.locator(".inv-piece")).toHaveCount(3);
+    expect(await page.locator(".inv-piece").first().evaluate((el) => getComputedStyle(el).display)).toBe("none");
+    await expect(page).toHaveURL(/\/society\/$/, { timeout: 8000 });
+    await context.close();
   });
 
   test("?next= takes you back where you were going", async ({ page }) => {

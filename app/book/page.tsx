@@ -1,4 +1,4 @@
-import "../label.css";
+import "../handwriting.css";
 import "../book.css";
 import type { Metadata } from "next";
 import { business, opening } from "@/lib/content";

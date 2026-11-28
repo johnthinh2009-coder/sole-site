@@ -6,30 +6,27 @@ import { type FormEvent, useEffect, useId, useRef, useState, useSyncExternalStor
 import { site } from "@/lib/content";
 import { auth, firstName, useSession } from "@/lib/auth";
 import { societyActions, useSocietyCard } from "@/lib/store";
+import { tierFor, tierInfo } from "@/lib/society";
 import { noSubscription, useReducedMotion } from "@/components/Reservation";
-import { LabelCup } from "@/components/LabelCup";
-import { OrderLabel } from "@/components/OrderLabel";
+import { Invitation, monogram, welcomeName } from "@/components/Invitation";
 
 type Mode = "login" | "signup";
 type Field = "name" | "email" | "password";
 type Errors = Partial<Record<Field | "form", string>>;
-/** what the cup is doing: resting, scribbled out after a mistake, or on the way in */
-/** what the cup is doing: resting, scribbled out after a mistake, or on the way in */
-type CupState = "rest" | "error" | "member" | "success";
+/** what the invitation is doing: waiting, shaking after a mistake, or opening */
+type CupState = "rest" | "error" | "success";
 
-/** success: the underline and heart (0–0.9s), the lid presses on (0.5–1.2s), the half turn (from 1.1s), then on */
-const TURN_MS = 1100;
-const DONE_MS = 2500;
+/** success: the seal cracks (0–0.5s), the flap opens (0.3–0.9s), the card slides up (0.8–1.4s), then on ~1.2s later */
+const DONE_MS = 2600;
 
 /**
- * Sign in / Create account: the barista writes your name on the cup. The sand cup stands under
- * the spotlight with a white order label on it (NAME, DRINK, ☐ EXTRA SHOT). As you type, the
- * label is written in marker, letter by letter: the first name when creating an account, the
- * part of the email before the @ when signing in. The password is never written: while it is
- * typed the EXTRA SHOT box gets a tick. Success: an underline and a small heart, the lid presses
- * on, the cup makes a half turn, and you go on to /society (or ?next=); a new member also gets a
- * MEMBER sticker. A mistake scribbles the name out, with a plain message. The inputs are real
- * (labels, keyboard, password managers). All auth goes through lib/auth.
+ * Sign in / Create account: a wax-sealed invitation to the Society. A big envelope under the
+ * spotlight, its seal pressed with two initials from the email (never the email itself, never
+ * anything of the password); the form beside it. The seal warms while the password is typed. A
+ * mistake shakes the envelope, with a plain message under the field. Success cracks the seal,
+ * opens the flap and slides the member card out in the tier's colours, then goes on to /society
+ * (or ?next=). The inputs are real (labels, keyboard, password managers); all auth goes through
+ * lib/auth.
  */
 export function AuthForm({ mode: initialMode }: { mode: Mode }) {
   const uid = useId();
@@ -38,13 +35,15 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
   const card = useSocietyCard();
   const reduced = useReducedMotion();
   const hydrated = useSyncExternalStore(noSubscription, () => true, () => false);
+  // the card's tier, from the Society card on this browser (as on /society)
+  const tier = hydrated ? tierFor(card.visits) : "member";
   const [mode, setMode] = useState<Mode>(initialMode);
   const [values, setValues] = useState({ name: "", email: "", password: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [state, setState] = useState<CupState>("rest");
-  const [scribble, setScribble] = useState(0);
-  const [turn, setTurn] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [warm, setWarm] = useState(false);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
 
@@ -66,7 +65,7 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
   const fail = (found: Errors) => {
     setErrors(found);
     setState("error");
-    setScribble((n) => n + 1);
+    setAttempt((n) => n + 1);
   };
 
   const submit = async (event: FormEvent) => {
@@ -83,16 +82,17 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
     if (first) societyActions.stamp("Welcome");
     const next = new URLSearchParams(window.location.search).get("next");
     const target = next && next.startsWith("/") && !next.startsWith("//") ? next : "/society/";
-    if (reduced) return router.push(target);
-    setState(mode === "signup" ? "member" : "success");
-    timers.current.push(window.setTimeout(() => setTurn(true), TURN_MS));
-    timers.current.push(window.setTimeout(() => router.push(target), DONE_MS));
+    setState("success");
+    // on a phone the envelope is above the form: bring it into view to watch it open
+    document.querySelector("[data-testid=invitation]")?.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+    // reduced motion: the card is simply out, then on
+    timers.current.push(window.setTimeout(() => router.push(target), reduced ? 1200 : DONE_MS));
   };
 
   if (session && (state === "rest" || state === "error")) {
     return (
       <div className="cupgate" data-testid="login-cup">
-        <Cup name={firstName(session.name)} state="rest" scribble={0} turn={false} extraShot={false} />
+        <Invitation initials={monogram(session.email)} state="open" attempt={0} signup={false} tier={tier} tierName={tierInfo(tier).name} name={welcomeName(session.email)} />
         <div className="cupgate-body" data-testid="account-panel">
           <h1 className="cupgate-title cond">Hello, {firstName(session.name)}.</h1>
           <p className="cupgate-sub">You&rsquo;re signed in as {session.email}.</p>
@@ -125,6 +125,8 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
             aria-invalid={errors[name] ? true : undefined}
             aria-describedby={errors[name] ? `${uid}-${name}-error` : undefined}
             onChange={(e) => setValues({ ...values, [name]: e.target.value })}
+            onFocus={name === "password" ? () => setWarm(true) : undefined}
+            onBlur={name === "password" ? () => setWarm(false) : undefined}
             data-testid={`login-${name}`}
           />
         </span>
@@ -137,12 +139,17 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
     </div>
   );
 
-  // on the label: the first name (create account) or what comes before the @ (sign in); never the password
-  const onLabel = (mode === "signup" ? firstName(values.name.trim()) : values.email.split("@")[0].trim()).slice(0, 14);
-
   return (
     <div className="cupgate" data-state={state} data-testid="login-cup">
-      <Cup name={onLabel} state={state} scribble={scribble} turn={turn} extraShot={values.password.length > 0} />
+      <Invitation
+        initials={monogram(values.email)}
+        state={state === "success" ? "open" : state === "error" ? "error" : warm ? "warm" : "rest"}
+        attempt={attempt}
+        signup={mode === "signup"}
+        tier={tier}
+        tierName={tierInfo(tier).name}
+        name={welcomeName(values.email)}
+      />
       <div className="cupgate-body">
         <p className="label">The ŚOLE Society</p>
         <h1 className="cupgate-title cond">{mode === "signup" ? site.auth.signup : site.auth.login}</h1>
@@ -163,43 +170,12 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
               {errors.form}
             </p>
           )}
-          <button type="submit" className="btn btn-primary gate-submit" disabled={busy || state === "success" || state === "member"} data-testid={`${mode}-submit`}>
+          <button type="submit" className="btn btn-primary gate-submit" disabled={busy || state === "success"} data-testid={`${mode}-submit`}>
             {mode === "signup" ? "Create account" : "Sign in"}
           </button>
           <p className="note">Demo account: saved in this browser only. Don&rsquo;t reuse a real password.</p>
         </form>
       </div>
-    </div>
-  );
-}
-
-/** The cup and its order label; a new member's cup also gets the MEMBER sticker. */
-function Cup({ name, state, scribble, turn, extraShot }: { name: string; state: CupState; scribble: number; turn: boolean; extraShot: boolean }) {
-  const won = state === "success" || state === "member";
-  return (
-    <div className="cupname" aria-hidden="true">
-      <LabelCup
-        moment={won ? "success" : state === "error" ? "error" : "rest"}
-        turn={turn}
-        sizes="(max-width: 767px) 44vw, 240px"
-        extra={
-          state === "member" && (
-            <span className="cupname-sticker" data-testid="member-sticker">
-              Member
-            </span>
-          )
-        }
-      >
-        <OrderLabel
-          rows={[
-            { field: "Name", text: name, testId: "cup-name" },
-            { field: "Drink", text: "" },
-          ]}
-          check={{ label: "Extra shot", on: extraShot }}
-          state={won ? "success" : state === "error" ? "error" : "rest"}
-          attempt={scribble}
-        />
-      </LabelCup>
     </div>
   );
 }
