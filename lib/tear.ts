@@ -24,8 +24,3 @@ const y = (t: number) => `${(t * 100).toFixed(2)}%`;
 export const tearLeft = `polygon(-5% -1%, ${points.map(([k, t]) => `${x(k)} ${y(t)}`).join(", ")}, -5% 101%)`;
 /** the part right of it */
 export const tearRight = `polygon(105% -1%, ${points.map(([k, t]) => `${x(k)} ${y(t)}`).join(", ")}, 105% 101%)`;
-/** the opening between the two lips, `--open` wide on each side of the line (0 = shut) */
-export const tearWindow = `polygon(${[
-  ...points.map(([k, t]) => `${x(k, " + var(--open)")} ${y(t)}`),
-  ...[...points].reverse().map(([k, t]) => `${x(k, " - var(--open)")} ${y(t)}`),
-].join(", ")})`;

@@ -3,9 +3,6 @@ import "./clip.css";
 import { clipImages, image } from "@/lib/content";
 import { preloadImage } from "@/lib/preload";
 import { CUP_SIZES, Clip } from "@/components/home/Clip";
-import { Journey } from "@/components/home/Journey";
-import { Signatures } from "@/components/home/Signatures";
-import { Niches } from "@/components/home/Niches";
 import { Poster } from "@/components/home/Poster";
 
 export default function HomePage() {
@@ -18,9 +15,6 @@ export default function HomePage() {
   return (
     <main className="home">
       <Clip />
-      <Journey />
-      <Signatures />
-      <Niches />
       <Poster />
     </main>
   );

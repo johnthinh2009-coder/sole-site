@@ -1,7 +1,7 @@
 /**
  * The home stage next to the Lounge clip:  node scripts/qa-clip-compare.mjs <baseUrl> <clip.mp4>
  *
- * Writes qa/clip-compare.jpg: the clip's site frames at 1.3s (intro), 3.0s (hero) and 5.6s
+ * Writes qa/clip-compare.jpg (or the name in COMPARE_OUT, e.g. clip-compare-2.jpg): the clip's site frames at 1.3s (intro), 3.0s (hero) and 5.6s
  * (section 2) in the top row, ours at 1440×900 (the intro at the same beat, the hero at rest,
  * Secret Sauce) underneath. Needs ffmpeg on the PATH. Serve the static export first.
  */
@@ -53,7 +53,8 @@ const ours = [];
   await page.waitForTimeout(1500);
   ours.push(await sharp(await page.screenshot()).resize(W, H).toBuffer());
   await page.evaluate(() => window.scrollTo(0, window.innerHeight * 1.05));
-  await page.waitForTimeout(1200);
+  // the stage follows the scroll with a lerp: let it settle
+  await page.waitForTimeout(1800);
   ours.push(await sharp(await page.screenshot()).resize(W, H).toBuffer());
   await page.close();
 }
@@ -63,5 +64,5 @@ const gap = 12;
 await sharp({ create: { width: W * 3 + gap * 2, height: H * 2 + gap, channels: 3, background: "#1a0609" } })
   .composite([...clip.map((input, i) => ({ input, left: i * (W + gap), top: 0 })), ...ours.map((input, i) => ({ input, left: i * (W + gap), top: H + gap }))])
   .jpeg({ quality: 86 })
-  .toFile(path.join(out, "clip-compare.jpg"));
-console.log("qa/clip-compare.jpg");
+  .toFile(path.join(out, process.env.COMPARE_OUT ?? "clip-compare.jpg"));
+console.log(`qa/${process.env.COMPARE_OUT ?? "clip-compare.jpg"}`);

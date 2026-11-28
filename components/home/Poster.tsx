@@ -14,7 +14,7 @@ export function Poster() {
   const poster = opening.poster;
   return (
     <section className="poster-wall plaster" aria-labelledby="poster-title" data-testid="grand-opening" data-kind={poster.kind}>
-      <TornEdge side="bottom" color="var(--ivory)" seed={11} className="poster-tear" />
+      <TornEdge side="bottom" color="var(--cream)" seed={11} className="poster-tear" />
       <div className="container">
         <DoubleRule className="poster paper" inset={12}>
           <p className="caps caps--gold">{business.fullName}</p>

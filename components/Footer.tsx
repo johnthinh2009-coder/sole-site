@@ -4,17 +4,13 @@ import { NAV } from "@/lib/nav";
 import { DEMO_NOTE_ID, Demo } from "@/components/Demo";
 
 /**
- * The footer: a burgundy band with a huge condensed ŚOLE in sand, then the
- * address and hours (flagged while they are samples), the pages, Instagram,
- * the family line and the demo note.
+ * The footer: a burgundy band with the address and hours (flagged while they
+ * are samples), the pages, Instagram, the family line and the demo note.
  */
 export function Footer() {
   return (
     <footer className="footer on-dark" data-testid="footer">
       <div className="container footer-inner">
-        <p className="footer-giant cond" role="img" aria-label={business.name} data-testid="footer-wordmark">
-          {business.name}
-        </p>
         <div className="footer-grid">
           <div data-testid="footer-visit" className="footer-col">
             <h2 className="footer-h">Visit</h2>

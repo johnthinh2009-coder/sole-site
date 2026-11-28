@@ -267,17 +267,6 @@ async function shards() {
 /** the niche photos: the arch's LED line runs at x 118–883, top y 92, down to y≈1270 (all twelve share the framing) */
 export const NICHE_CROP = { left: 100, top: 74, width: 801, height: 1216 };
 
-const MOMENTS = [
-  ["m1-coffee", "A cappuccino in a patterned paper cup set down on the marble counter in morning light", "Cappuccino"],
-  ["m2-brunch", "Eggs on toast, smashed avocado and a flat white on a linen table by the window", "Eggs on Toast, Smashed Avocado, Flat White"],
-  ["m3-deli", "Mortadella and caprese focaccia on a marble board, one lifted by hand", "Mortadella Focaccia, Caprese Focaccia"],
-  ["m4-bar", "An Aperol spritz on the marble counter in front of the lit arch at night", "Aperol Spritz"],
-];
-const SIGS = [
-  ["sig-01-cappuccino", "A cappuccino in a patterned paper cup, its lid beside it, on ivory", "Cappuccino"],
-  ["sig-02-iced-latte", "An iced latte in a tall glass on a gold-beige backdrop", "Iced Latte"],
-  ["sig-03-spritz", "An Aperol spritz in a wine glass on burgundy", "Aperol Spritz"],
-];
 const NICHES = [
   ["niche-espresso", "An espresso on a marble stand in a lit arched niche", "Espresso"],
   ["niche-cappuccino", "A cappuccino on a marble stand in a lit arched niche", "Cappuccino"],
@@ -303,11 +292,6 @@ const ABOUT = [
 
 async function photos() {
   const ai = (from, shows) => ({ source: "ai-demo", note: DEMO_NOTE, from: `${from}.png`, shows });
-  for (const [id, alt, shows] of MOMENTS) {
-    await emit(`${id}-land`, sharp(v2(`${id}-land`)), { alt, ...ai(`${id}-land`, shows) }, [960, 1280, 1536]);
-    await emit(`${id}-port`, sharp(v2(`${id}-port`)), { alt, ...ai(`${id}-port`, shows) }, [480, 720, 1024]);
-  }
-  for (const [id, alt, shows] of SIGS) await emit(id, sharp(v2(id)), { alt, ...ai(id, shows) }, [640, 960, 1280, 1536]);
   for (const [id, alt, shows] of NICHES) {
     // the arch tile: cropped so the arch fills the frame (the LED line 18px inside the edge)
     await emit(`${id}-tile`, sharp(v2(id)).extract(NICHE_CROP), { alt, ...ai(id, `${shows} (arch crop)`) }, [220, 330, 440, 600, 801]);

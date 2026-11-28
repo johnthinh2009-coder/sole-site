@@ -107,17 +107,16 @@ test("desktop: a thin nav with no bar at the top, cream once scrolled; it hides 
   await expect.poll(() => nav.evaluate((el) => getComputedStyle(el).backgroundColor)).toMatch(/^rgba?\(243, 233, 221/);
 });
 
-test("the footer: a burgundy band, a huge condensed sand ŚOLE, address and hours flagged as samples, the links, the family line", async ({ page }) => {
+test("the footer: a burgundy band, address and hours flagged as samples, the links, the family line", async ({ page }) => {
   await skipIntro(page);
   await page.goto("/about/");
   const footer = page.getByTestId("footer");
   expect(await footer.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(91, 18, 32)");
   await expect(footer.locator(".footer-pendant, .pendant")).toHaveCount(0);
-  const mark = page.getByTestId("footer-wordmark");
-  await expect(mark).toHaveText("ŚOLE");
-  expect(await mark.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).fontFamily])).toEqual(["rgb(217, 181, 122)", expect.stringMatching(/oswald/i)]);
-  // the wordmark is the focal point
-  expect((await mark.boundingBox())!.width).toBeGreaterThan(700);
+  // no giant wordmark any more: the band starts with the four columns
+  await expect(page.getByTestId("footer-wordmark")).toHaveCount(0);
+  const grid = (await footer.locator(".footer-grid").boundingBox())!;
+  expect(grid.y - (await footer.boundingBox())!.y).toBeLessThan(70);
   await expect(footer).toContainText("Our family of cafés: Lumi Lane · Lightsview — Le Bon · Dernancourt");
   await expect(page.getByTestId("footer-visit")).toContainText("Shop 0, St Clair, SA 5011");
   await expect(page.getByTestId("footer-visit").locator("[data-demo]")).toHaveCount(1);

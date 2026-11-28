@@ -3,10 +3,15 @@
    heights in svh) and moved by transform/opacity from --p (0 = hero, 1 = Secret Sauce), which
    ClipMotion writes from the scroll. */
 
+@property --p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 .clip {
   position: relative;
-  /* the move takes the first screen of scrolling; Secret Sauce then holds for a short read */
-  height: 225svh;
+  /* the pin (100svh) + the move (95svh of scrolling) + a beat on Secret Sauce, then the page carries on */
+  height: 210svh;
   margin-top: calc(-1 * var(--nav-h));
 }
 .clip-pin {
@@ -55,8 +60,11 @@
   transform: translate3d(calc(var(--p) * var(--fx, 0) * 1vw), calc(var(--p) * var(--fy, 0) * 1svh), 0) rotate(calc(var(--p) * var(--fr, 0) * 1deg));
   opacity: clamp(0, calc(1.5 - var(--p) * 1.6), 1);
 }
-.clip-pin[data-moving] .cup-fly {
-  will-change: transform;
+/* layers only while the stage is moving */
+.clip-pin[data-moving] .cup-fly,
+.clip-pin[data-moving] .sticker,
+.clip-pin[data-moving] .sauce-side {
+  will-change: transform, opacity;
 }
 /* a slow float, each on its own phase, and a drift with the pointer (10px at most, by depth) */
 .cup-float {
@@ -81,8 +89,8 @@ html[data-intro="play"] .cup-float {
 
 .cup--burgundy {
   --x: 20;
-  --y: 7;
-  --h: 62;
+  --y: 9;
+  --h: 70;
   --r: -4;
   --fx: -12;
   --fy: -75;
@@ -93,8 +101,8 @@ html[data-intro="play"] .cup-float {
 }
 .cup--sand {
   --x: 44;
-  --y: 49;
-  --h: 74;
+  --y: 50;
+  --h: 82;
   --r: -8;
   --fx: -62;
   --fy: -8;
@@ -105,8 +113,8 @@ html[data-intro="play"] .cup-float {
 }
 .cup--terracotta {
   --x: 97;
-  --y: 50;
-  --h: 58;
+  --y: 48;
+  --h: 64;
   --r: 4;
   --fx: 30;
   --fy: -24;
@@ -119,11 +127,11 @@ html[data-intro="play"] .cup-float {
    Sauce, upright and large) and drawn back to its hero place while --p is 0 */
 .cup--charcoal {
   --x: 50;
-  --y: 64;
-  --h: 86;
+  --y: 70;
+  --h: 104;
   --hx: 71;
-  --hy: 70;
-  --hh: 62;
+  --hy: 72;
+  --hh: 70;
   --hr: 6;
   --t: 6s;
   --delay: -3.1s;
@@ -321,8 +329,8 @@ html[data-intro="play"] .clip-stickers .sticker-pop {
   inset: 0;
   font-family: var(--font-cond);
   font-weight: 700;
-  font-size: clamp(3rem, 6.8vw, 8.4rem);
-  line-height: 0.98;
+  font-size: clamp(3rem, 8.2vw, 10rem);
+  line-height: 0.96;
   letter-spacing: -0.01em;
   text-transform: uppercase;
 }
@@ -332,14 +340,15 @@ html[data-intro="play"] .clip-stickers .sticker-pop {
   display: grid;
   white-space: nowrap;
 }
+/* each side starts at its own edge and runs in under the cup, as in the clip */
 .sauce-side--l {
-  right: 57vw;
-  justify-items: end;
+  left: max(var(--pad), calc((100vw - 1360px) / 2 + var(--pad)));
+  justify-items: start;
   transform: translate3d(calc((1 - var(--q)) * -60px), 0, 0);
 }
 .sauce-side--r {
-  left: 56vw;
-  justify-items: start;
+  right: max(var(--pad), calc((100vw - 1360px) / 2 + var(--pad)));
+  justify-items: end;
   transform: translate3d(calc((1 - var(--q)) * 60px), 0, 0);
 }
 .sauce-pills {
@@ -561,7 +570,7 @@ html[data-intro="play"] .cup--sand .cup-in {
 /* ── phones: the same composition, scaled; the stats hidden; a shorter scroll ── */
 @media (max-width: 767px) {
   .clip {
-    height: 175svh;
+    height: 165svh;
   }
   .clip-pin {
     min-height: 0;

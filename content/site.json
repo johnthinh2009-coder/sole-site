@@ -38,67 +38,28 @@
       }
     ]
   },
-  "journey": {
-    "title": "From first coffee to last cocktail",
-    "moments": [
-      {
-        "key": "coffee",
-        "label": "7 AM · COFFEE",
-        "line": "First light, first pour.",
-        "image": "m1-coffee"
-      },
-      {
-        "key": "brunch",
-        "label": "10 AM · BRUNCH",
-        "line": "Long mornings, slow plates.",
-        "image": "m2-brunch"
-      },
-      {
-        "key": "deli",
-        "label": "1 PM · DELI",
-        "line": "Focaccia, wrapped to go.",
-        "image": "m3-deli"
-      },
-      {
-        "key": "bar",
-        "label": "7 PM · BAR",
-        "line": "Evenings under the arches.",
-        "image": "m4-bar"
-      }
-    ]
-  },
-  "signatures": {
-    "kicker": "SIGNATURES",
-    "panels": [
-      {
-        "name": "Cappuccino",
-        "image": "sig-01-cappuccino",
-        "tone": "ivory"
-      },
-      {
-        "name": "Iced Latte",
-        "image": "sig-02-iced-latte",
-        "tone": "beige"
-      },
-      {
-        "name": "Aperol Spritz",
-        "image": "sig-03-spritz",
-        "tone": "burgundy"
-      }
-    ]
-  },
-  "niches": {
-    "kicker": "THE MENU",
-    "title": "Every dish has its own arch.",
-    "accent": "arch",
-    "link": "See the full menu",
-    "items": [
-      "Cappuccino",
-      "Eggs on Toast",
-      "Mortadella Focaccia",
-      "Aperol Spritz"
-    ]
-  },
+  "moments": [
+    {
+      "key": "coffee",
+      "label": "7 AM · COFFEE",
+      "line": "First light, first pour."
+    },
+    {
+      "key": "brunch",
+      "label": "10 AM · BRUNCH",
+      "line": "Long mornings, slow plates."
+    },
+    {
+      "key": "deli",
+      "label": "1 PM · DELI",
+      "line": "Focaccia, wrapped to go."
+    },
+    {
+      "key": "bar",
+      "label": "7 PM · BAR",
+      "line": "Evenings under the arches."
+    }
+  ],
   "menu": {
     "kicker": "THE MENU",
     "title": "Coffee to cocktails.",

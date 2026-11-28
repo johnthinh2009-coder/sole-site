@@ -1,21 +1,32 @@
 /**
  * The one requestAnimationFrame loop for pointer- and scroll-driven motion.
- * Anything that moves per frame subscribes here; the loop only runs while
- * something is subscribed and awake, and sleeps while the tab is hidden.
- * Scroll and pointer positions are read from passive listeners (no layout
- * reads in the loop).
+ * Anything that moves per frame subscribes here. The scroll listener only
+ * raises a flag; scrollY is read once at the start of a frame. A tick returns
+ * false once it has settled: when every tick has, the loop sleeps until the
+ * next scroll or pointer move (and always while the tab is hidden).
  */
-type Tick = (now: number) => void;
+type Tick = (now: number, dt: number) => boolean | void;
 
 const subscribers = new Set<Tick>();
 let frame = 0;
+let last = 0;
+let scrolled = true;
 
 export const input = { scrollY: 0, px: 0, py: 0, vw: 1, vh: 1 };
 
 function loop(now: number) {
   frame = 0;
-  for (const tick of subscribers) tick(now);
-  if (subscribers.size && !document.hidden) frame = requestAnimationFrame(loop);
+  // a frame's worth of time, capped so a wake-up after a sleep doesn't jump
+  const dt = last ? Math.min(64, now - last) : 16.7;
+  last = now;
+  if (scrolled) {
+    scrolled = false;
+    input.scrollY = window.scrollY;
+  }
+  let busy = false;
+  for (const tick of subscribers) if (tick(now, dt) !== false) busy = true;
+  if (busy && !document.hidden) frame = requestAnimationFrame(loop);
+  else last = 0;
 }
 
 /** wake the loop up (after a scroll, a pointer move or a subscriber coming back on screen) */
@@ -37,7 +48,7 @@ function listen() {
   window.addEventListener(
     "scroll",
     () => {
-      input.scrollY = window.scrollY;
+      scrolled = true;
       wake();
     },
     { passive: true },

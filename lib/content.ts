@@ -86,15 +86,7 @@ const siteSchema = z.object({
   }),
   kicker: z.string(),
   hero: z.object({ headline: z.string(), accent: z.string(), ctas: z.array(link).length(2) }),
-  journey: z.object({
-    title: z.string(),
-    moments: z.array(z.object({ key: z.string(), label: z.string(), line: z.string(), image: z.string() })).length(4),
-  }),
-  signatures: z.object({
-    kicker: z.string(),
-    panels: z.array(z.object({ name: z.string(), image: z.string(), tone: z.enum(["ivory", "beige", "burgundy"]) })).length(3),
-  }),
-  niches: z.object({ kicker: z.string(), title: z.string(), accent: z.string(), link: z.string(), items: z.array(z.string()).length(4) }),
+  moments: z.array(z.object({ key: z.string(), label: z.string(), line: z.string() })).length(4),
   menu: z.object({
     kicker: z.string(),
     title: z.string(),
@@ -280,21 +272,9 @@ export const site = siteData;
 export const opening = openingView(businessData.status.value, siteData.opening);
 export const societyRules = { stampsForReward: siteData.society.stampsForReward, reward: siteData.society.reward };
 
-export type Moment = { key: string; label: string; line: string; land: ImageAsset; port: ImageAsset };
-export const moments: Moment[] = siteData.journey.moments.map((m) => ({ key: m.key, label: m.label, line: m.line, land: image(`${m.image}-land`), port: image(`${m.image}-port`) }));
-
-export type Signature = { item: MenuItem; image: ImageAsset; tone: "ivory" | "beige" | "burgundy" };
-export const signaturePanels: Signature[] = siteData.signatures.panels.map((panel) => {
-  const item = signatures.find((entry) => entry.name === panel.name);
-  if (!item) throw new Error(`content: signature panel "${panel.name}" is not in menu.json signatures`);
-  return { item, image: image(panel.image), tone: panel.tone };
-});
-
-export const nicheItems: MenuItem[] = siteData.niches.items.map((name) => {
-  const item = menuItems.find((entry) => entry.name === name);
-  if (!item?.tile) throw new Error(`content: niche "${name}" is not on the menu with a photo`);
-  return item;
-});
+/** the four moments of the day (the About band) */
+export type Moment = { key: string; label: string; line: string };
+export const moments: Moment[] = siteData.moments;
 
 export const findUs = flagged(siteData.visit.findUs);
 

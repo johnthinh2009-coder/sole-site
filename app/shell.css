@@ -223,30 +223,24 @@
   flex: 1;
 }
 
-/* ───────────────────────── Footer: a burgundy band, a huge ŚOLE in sand ───────────────────────── */
+/* ───────────────────────── Footer: a burgundy band ───────────────────────── */
 
 .footer {
   background: var(--burgundy);
   color: rgb(246 240 230 / 0.86);
-  padding-block: clamp(3rem, 6vw, 4.5rem) clamp(1.8rem, 3vw, 2.4rem);
+  padding-block: clamp(2.6rem, 5vw, 3.6rem) clamp(1.8rem, 3vw, 2.4rem);
   overflow: hidden;
-}
-.footer-giant {
-  font-size: min(46vw, 36rem);
-  line-height: 0.82;
-  padding-top: 0.2em;
-  letter-spacing: -0.02em;
-  color: var(--sand);
-  margin-left: -0.03em;
 }
 .footer-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2rem;
-  margin-top: clamp(2rem, 4vw, 3rem);
-  padding-top: clamp(1.6rem, 3vw, 2.2rem);
-  border-top: 1px solid rgb(217 181 122 / 0.35);
   font-size: 0.98rem;
+}
+/* after a burgundy section (the home poster) the band carries on, split by a hairline */
+main:has(> .plaster:last-child) + .footer .footer-grid {
+  padding-top: clamp(1.6rem, 3vw, 2.2rem);
+  border-top: 1px solid rgb(217 181 122 / 0.3);
 }
 .footer-h {
   margin-bottom: 0.7rem;

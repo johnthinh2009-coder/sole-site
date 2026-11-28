@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { business, clipImages, findUs, hasDemoContent, image, moments, menu, menuItems, menuTabs, nicheItems, signaturePanels, signatures, site, slugify } from "@/lib/content";
-import { LIP_BAND, tearLeft, tearRight, tearWindow } from "@/lib/tear";
+import { business, clipImages, findUs, hasDemoContent, image, moments, menu, menuItems, menuTabs, signatures, site, slugify } from "@/lib/content";
+import { LIP_BAND, tearLeft, tearRight } from "@/lib/tear";
 import { memberNumber, stampDate, stampTilt } from "@/lib/society";
 
 const read = (file: string) => readFileSync(path.resolve(import.meta.dirname, "..", "..", file), "utf8");
@@ -29,9 +29,6 @@ describe("the content layer", () => {
       ["1 PM · DELI", "Focaccia, wrapped to go."],
       ["7 PM · BAR", "Evenings under the arches."],
     ]);
-    expect(site.signatures.kicker).toBe("SIGNATURES");
-    expect(site.niches.title).toBe("Every dish has its own arch.");
-    expect(site.niches.link).toBe("See the full menu");
     expect(site.opening.poster).toEqual({ title: "Grand opening soon", text: "We're pouring in St Clair while we get ready for the big day. Follow along for the date.", cta: "Follow on Instagram" });
     expect(site.opening.openPoster.title).toBe("Now open in St Clair");
     expect(site.menu.kicker).toBe("THE MENU");
@@ -73,13 +70,6 @@ describe("the content layer", () => {
     expect(menuItems).toHaveLength(30);
     expect(menuItems.find((item) => item.name === "Cannoli")).toMatchObject({ tab: "deli", section: "Little Treats", id: "deli--cannoli" });
     expect(signatures.map((item) => item.name)).toEqual(["Cappuccino", "Iced Latte", "Aperol Spritz"]);
-    // the signature panels take their prices from menu.json
-    expect(signaturePanels.map((panel) => [panel.item.name, panel.item.price, panel.tone])).toEqual([
-      ["Cappuccino", 5.5, "ivory"],
-      ["Iced Latte", 7, "beige"],
-      ["Aperol Spritz", 16, "burgundy"],
-    ]);
-    expect(nicheItems.map((item) => item.name)).toEqual(["Cappuccino", "Eggs on Toast", "Mortadella Focaccia", "Aperol Spritz"]);
   });
 
   it("gives the twelve niche photos to their items; the rest get the typographic niche", () => {
@@ -91,9 +81,11 @@ describe("the content layer", () => {
   });
 
   it("uses only the approved image sets (v2 and the clip set), each logged with its source", () => {
-    for (const id of ["bean-l", "bean-r", "tear-lip-l", "tear-lip-r", "m1-coffee-land", "m4-bar-port", "sig-03-spritz", "about-hero-land"]) {
+    for (const id of ["bean-l", "bean-r", "tear-lip-l", "tear-lip-r", "niche-cappuccino-tile", "about-hero-land"]) {
       expect(image(id).source).toBe("ai-demo");
     }
+    // the home journey and signature photos are gone with their sections
+    for (const id of ["m1-coffee-land", "sig-03-spritz"]) expect(() => image(id)).toThrow();
     // the clip set: the cups, stickers and pills, each logged
     for (const img of [...Object.values(clipImages.cups), ...Object.values(clipImages.stickers), ...Object.values(clipImages.pills)]) {
       expect(img.source).toBe("ai-demo");
@@ -114,8 +106,7 @@ describe("the torn-paper line", () => {
     expect(left.every(([, y], i) => i === 0 || y > left[i - 1][1])).toBe(true);
     // the right half is cut along the very same points
     expect(points(tearRight)).toEqual(left);
-    // the window opens on the same line, both ways
-    expect(tearWindow.match(/var\(--open\)/g)?.length).toBe(left.length * 2);
+    // the paper lips are cut to the same line
     expect(LIP_BAND).toBeGreaterThan(0.1);
   });
 });
