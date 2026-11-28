@@ -164,16 +164,14 @@ test.describe("home: the cups turn", () => {
 test.describe("home: below the hero", () => {
   test.beforeEach(async ({ page }) => skipIntro(page));
 
-  test("the poster follows the opening status: grand opening soon, no date, an Instagram button", async ({ page }) => {
+  test("no opening poster: Secret Sauce runs straight into the footer", async ({ page }) => {
     await page.goto("/");
-    const poster = page.getByTestId("grand-opening");
-    await expect(poster).toHaveAttribute("data-kind", "soon");
-    await expect(poster.locator("h2")).toHaveText("Grand opening soon");
-    await expect(poster).toContainText("We're pouring in St Clair while we get ready for the big day. Follow along for the date.");
-    await expect(poster.getByTestId("grand-opening-instagram")).toHaveAttribute("href", "https://www.instagram.com/sole.coffee.house.bar/");
-    await expect(poster).not.toContainText(/free|\d{1,2}(st|nd|rd|th)?\s(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i);
-    expect(await poster.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(91, 18, 32)");
-    expect(await poster.locator(".poster").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(246, 240, 230)");
+    await expect(page.getByTestId("grand-opening")).toHaveCount(0);
+    await expect(page.locator(".poster, .poster-wall")).toHaveCount(0);
+    // the stage is the last thing in main; the footer follows with no gap
+    const stage = (await page.getByTestId("hero").boundingBox())!;
+    const footer = (await page.getByTestId("footer").boundingBox())!;
+    expect(Math.abs(footer.y - (stage.y + stage.height))).toBeLessThan(2);
   });
 
   test("the nav and footer links work", async ({ page }) => {

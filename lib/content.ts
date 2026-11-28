@@ -79,8 +79,6 @@ const link = z.object({ label: z.string(), href: z.string() });
 const siteSchema = z.object({
   opening: z.object({
     statusLine: z.object({ "grand-opening": z.string(), "opening-soon": z.string(), open: z.string() }),
-    poster: z.object({ title: z.string(), text: z.string(), cta: z.string() }),
-    openPoster: z.object({ title: z.string() }),
     list: z.object({ title: z.string(), sub: z.string(), submit: z.string(), thanks: z.string() }),
     menuPreview: z.string(),
   }),

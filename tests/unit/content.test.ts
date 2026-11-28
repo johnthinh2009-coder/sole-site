@@ -29,8 +29,6 @@ describe("the content layer", () => {
       ["1 PM · DELI", "Focaccia, wrapped to go."],
       ["7 PM · BAR", "Evenings under the arches."],
     ]);
-    expect(site.opening.poster).toEqual({ title: "Grand opening soon", text: "We're pouring in St Clair while we get ready for the big day. Follow along for the date.", cta: "Follow on Instagram" });
-    expect(site.opening.openPoster.title).toBe("Now open in St Clair");
     expect(site.menu.kicker).toBe("THE MENU");
     expect(site.menu.title).toBe("Coffee to cocktails.");
     expect(site.menu.demoNote).toBe("Sample menu — our full menu is coming soon.");
