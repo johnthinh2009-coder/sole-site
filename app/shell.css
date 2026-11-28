@@ -32,12 +32,17 @@
   gap: 0.6rem;
   color: var(--burgundy);
 }
+.nav-logo-mark {
+  flex: none;
+  width: 46px;
+  height: 46px;
+}
 .nav-logo-text {
   display: grid;
-  gap: 1px;
+  gap: 2px;
 }
 .nav-logo-text .mark {
-  width: 48px;
+  width: 68px;
 }
 .nav-logo-sub {
   font-size: 0.5rem;

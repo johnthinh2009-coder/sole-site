@@ -57,7 +57,7 @@ export function Nav() {
       <header className="nav" data-hidden={(hidden && !open) || undefined} data-solid={solid || undefined} data-testid="site-nav">
         <div className="nav-inner">
           <Link href="/" className="nav-logo" aria-label={`${business.fullName}: home`} data-testid="nav-logo">
-            <RoundMark className="nav-logo-mark" size={30} />
+            <RoundMark className="nav-logo-mark" size={46} compact />
             <span className="nav-logo-text">
               <span className="mark mark-wordmark" />
               <span className="nav-logo-sub">Coffee</span>
