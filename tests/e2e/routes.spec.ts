@@ -114,52 +114,85 @@ test("desktop: a thin nav with no bar at the top, cream once scrolled (dark on t
   await expect.poll(() => nav.evaluate((el) => getComputedStyle(el).backgroundColor)).toMatch(/^rgba?\(243, 233, 221/);
 });
 
-test("the footer is a receipt on the dark stage: it prints out of a slot line by line, its line items are links with a highlighter on hover, today's hours in bold, and the barcode goes back to the top", async ({ page }) => {
+test("the footer is a bar counter edge to edge: lamps, four boards and the crew on a marble-and-walnut counter, the giant ŚOLE on the floor; it comes in once; the sign cup goes back to the top", async ({ page }) => {
   await skipIntro(page);
-  // Saturday 28 November 2026, 10:15am: open
-  await page.clock.setFixedTime(new Date(2026, 10, 28, 10, 15));
   await page.goto("/about/");
   const footer = page.getByTestId("footer");
-  expect(await footer.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/rgb\(42, 10, 16\)/);
-  const wrap = page.getByTestId("receipt-wrap");
-  await expect(wrap).toHaveAttribute("data-print", "wait");
+  // no receipt any more
+  await expect(page.locator(".rc, .rc-wrap, [data-testid=receipt]")).toHaveCount(0);
+  // full width, no card in the middle
+  const box = (await footer.boundingBox())!;
+  expect(Math.round(box.width)).toBe(1440);
+  await expect(footer.locator(".bar-lamp")).toHaveCount(3);
+  expect(await footer.locator(".bar-lamp").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("bar-sway");
+  await expect(footer).toHaveAttribute("data-enter", "wait");
   await footer.scrollIntoViewIfNeeded();
-  await expect(wrap).toHaveAttribute("data-print", "go");
-  const receipt = page.getByTestId("receipt");
-  await expect(receipt).toHaveCSS("animation-name", "rc-print");
-  expect(await receipt.locator(".rc-row").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("rc-line");
-  // ivory thermal paper, about 520px, torn top and bottom, a monospace face under a condensed head
-  // (the strip is 520px; its slight curl leans it a few px wider in perspective)
-  expect(await wrap.evaluate((el) => (el as HTMLElement).offsetWidth)).toBe(520);
-  expect(await receipt.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/mono|Menlo|Consolas/i);
-  expect(await receipt.locator(".rc-head").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/oswald/i);
-  expect(await receipt.evaluate((el) => getComputedStyle(el, "::after").backgroundImage)).toMatch(/linear-gradient/);
-  await expect(receipt.locator(".rc-head")).toHaveText("ŚOLE · COFFEE HOUSE & BAR");
-  await expect(receipt).toContainText("ORDER #ŚOLE-0001");
-  await expect(page.getByTestId("receipt-time")).toHaveText("28 NOV 2026 · 10:15");
-  // the pages as line items, each a link
-  await expect(receipt.locator(".rc-item .rc-label")).toHaveText(["Menu", "Book a table", "The ŚOLE Society", "Functions & Catering", "About", "Visit"]);
-  for (const href of await receipt.locator("a.rc-item").evaluateAll((els) => els.map((el) => el.getAttribute("href")))) {
+  await expect(footer).toHaveAttribute("data-enter", "go");
+  await expect(footer.locator(".bar-counter")).toHaveCSS("animation-name", "bar-wipe");
+  // the boards: Visit (open or closed in Adelaide), Explore, Follow, Family
+  await expect(footer.locator(".bar-h")).toHaveText(["Visit", "Explore", "Follow", "Family"]);
+  await expect(page.getByTestId("footer-status")).toHaveText(/^(● Open now · until \d{1,2}:\d{2}[ap]m|○ Closed now · opens \d{1,2}:\d{2}[ap]m( \w+)?)$/);
+  await expect(page.getByTestId("footer-visit")).toContainText("St Clair, Adelaide");
+  await expect(page.getByTestId("footer-visit").locator("[data-demo]").first()).toHaveAttribute("aria-describedby", "demo-note");
+  await expect(footer.locator(".bar-board--explore a")).toHaveText(["Menu", "Book a table", "The ŚOLE Society", "Functions & Catering", "About"]);
+  for (const href of await footer.locator(".bar-board--explore a").evaluateAll((els) => els.map((el) => el.getAttribute("href")))) {
     expect(href).toMatch(/^\/(menu|book|society|about|visit)\//);
   }
   await expect(page.getByTestId("footer-functions")).toHaveAttribute("href", "/book/?type=function");
-  const item = receipt.locator(".rc-item").nth(1);
-  await item.hover();
-  await expect.poll(() => item.evaluate((el) => new DOMMatrix(getComputedStyle(el, "::before").transform).a)).toBeGreaterThan(0.95);
-  // hours: today in bold, open now
-  await expect(page.getByTestId("receipt-status")).toHaveText("● Open now");
-  await expect(receipt.locator(".rc-row[data-today]")).toContainText("Saturday – Sunday");
-  expect(await receipt.locator(".rc-row[data-today]").evaluate((el) => getComputedStyle(el).fontWeight)).toBe("700");
-  await expect(receipt.locator("[data-demo]").first()).toHaveAttribute("aria-describedby", "demo-note");
   await expect(footer.getByRole("link", { name: /sole\.coffee\.house\.bar/ })).toHaveAttribute("href", "https://www.instagram.com/sole.coffee.house.bar/");
-  await expect(receipt).toContainText("A little European charm");
-  await expect(receipt).toContainText("THANK YOU · COME AGAIN");
-  await expect(receipt).toContainText("Our family: Lumi Lane · Le Bon");
-  // two of the crew peek round the edges
-  await expect(footer.locator(".rc-peek img")).toHaveCount(2);
-  // the barcode takes you back to the top
+  await expect(footer.locator(".bar-family li")).toHaveText(["Lumi Lane", "Le Bon"]);
+  // the board text is the normal sans, cream on charcoal, readable
+  const link = footer.locator(".bar-board--explore a").first();
+  expect(await link.evaluate((el) => [getComputedStyle(el).fontFamily, getComputedStyle(el).fontSize])).toEqual([expect.not.stringMatching(/mono/i), "16px"]);
+  // a link hovered: a chalk underline draws in, and the cup beside the board turns to it
+  await link.hover();
+  await expect.poll(() => link.evaluate((el) => new DOMMatrix(getComputedStyle(el, "::after").transform).a)).toBeGreaterThan(0.95);
+  await expect.poll(() => footer.locator('.bar-cup[data-near="explore"] .bar-cup-fig').evaluate((el) => getComputedStyle(el).transform)).not.toBe("none");
+  // the crew on the counter, some sitting with their legs over the front
+  expect(await footer.locator(".bar-cup").count()).toBeGreaterThanOrEqual(6);
+  expect(await footer.locator(".bar-cup--sit").count()).toBeGreaterThanOrEqual(2);
+  // the counter: marble top, walnut front, brass rail
+  await expect(footer.locator(".bar-marble, .bar-front, .bar-rail")).toHaveCount(3);
+  // the giant wordmark spans the width, cut at the bottom
+  const word = await footer.locator(".bar-word").evaluate((el) => {
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    const b = r.getBoundingClientRect();
+    return [b.left, b.right, b.bottom, el.parentElement!.getBoundingClientRect().bottom];
+  });
+  expect(word[0]).toBeLessThan(10);
+  expect(word[1]).toBeGreaterThan(1430);
+  expect(word[2]).toBeGreaterThan(word[3]);
+  await expect(page.getByTestId("footer-demo-note")).toHaveText("Demo: prices & details are placeholders");
+  await expect(footer).toContainText("ŚOLE Coffee House & Bar");
+  // the sign cup: back to the top, with a hop
   await page.getByTestId("back-to-top").click();
+  await expect(page.getByTestId("back-to-top")).toHaveAttribute("data-hop", "true");
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("the footer on phones: the boards in a 2×2 grid above the counter, three cups and the sign cup, nothing wider than the screen", async ({ page }) => {
+  await skipIntro(page);
+  for (const w of [390, 360]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    await page.goto("/visit/");
+    const footer = page.getByTestId("footer");
+    await footer.scrollIntoViewIfNeeded();
+    // once the boards have popped up onto the counter
+    await expect(footer).toHaveAttribute("data-enter", "go");
+    await expect.poll(() => footer.locator(".bar-board--family").evaluate((el) => getComputedStyle(el).transform)).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+    const visit = (await footer.locator(".bar-board--visit").boundingBox())!;
+    const explore = (await footer.locator(".bar-board--explore").boundingBox())!;
+    const follow = (await footer.locator(".bar-board--follow").boundingBox())!;
+    expect(visit.width).toBeGreaterThan(w * 0.85);
+    expect(explore.y).toBeGreaterThan(visit.y + visit.height - 1);
+    expect(Math.abs(explore.y - follow.y)).toBeLessThan(2);
+    const shown = await footer.locator(".bar-cup").evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== "none").length);
+    expect(shown).toBe(4);
+    const counter = (await footer.locator(".bar-counter").boundingBox())!;
+    expect(counter.y).toBeGreaterThan(visit.y + visit.height);
+  }
 });
 
 test("a demo with placeholders: noindex, no structured data, a robots.txt that disallows everything", async ({ page, request }) => {
@@ -173,5 +206,5 @@ test("a demo with placeholders: noindex, no structured data, a robots.txt that d
   expect(robots).toMatch(/User-Agent: \*/i);
   expect(robots).toMatch(/Disallow: \/\s*$/m);
   // the footer says so, in small grey text, on every page
-  await expect(page.getByTestId("footer-demo-note")).toHaveText("*Demo: prices & details are placeholders.");
+  await expect(page.getByTestId("footer-demo-note")).toHaveText("Demo: prices & details are placeholders");
 });

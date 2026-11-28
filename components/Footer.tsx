@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { business, crew, hasDemoContent, site } from "@/lib/content";
-import { daysOf, openState } from "@/lib/hours";
+import { type CrewWho, business, crew, crewSign, hasDemoContent, site } from "@/lib/content";
+import { adelaideNow, daysOf, openState } from "@/lib/hours";
 import { DEMO_NOTE_ID, Demo } from "@/components/Demo";
+import { IconInstagram } from "@/components/Icons";
 import { Picture } from "@/components/Picture";
-import { Spotlight } from "@/components/graphic/Spotlight";
+import { Handwriting } from "@/components/Handwriting";
 
 const noSubscription = () => () => {};
 const reducedMotion = {
@@ -19,51 +19,58 @@ const reducedMotion = {
   get: () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
 };
 
-/** "28 NOV 2026 · 10:15" */
-const stamp = (now: Date) =>
-  `${now.getDate()} ${now.toLocaleDateString("en-AU", { month: "short" }).toUpperCase()} ${now.getFullYear()} · ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-
-/** a barcode: bar widths from the order number, so it never changes between visits */
-function Barcode({ code }: { code: string }) {
-  const bars: Array<[number, number]> = [];
-  let x = 0;
-  for (const char of `*${code}*`) {
-    const n = char.charCodeAt(0);
-    for (let k = 0; k < 4; k++) {
-      const w = 1 + ((n >> k) & 1) + ((n >> (k + 2)) & 1);
-      bars.push([x, w]);
-      x += w + 1 + ((n >> (k + 1)) & 1);
-    }
-  }
+/** a cup on the counter: standing, or sitting on the edge with its legs swinging over the front */
+function Cup({ who, sit, lean, near, i }: { who: CrewWho; sit?: boolean; lean: "l" | "r"; near: string; i: number }) {
+  const sizes = "(max-width: 767px) 56px, 92px";
   return (
-    <svg className="rc-barcode-bars" viewBox={`0 0 ${x} 40`} preserveAspectRatio="none" aria-hidden="true">
-      {bars.map(([bx, w]) => (
-        <rect key={bx} x={bx} y="0" width={w} height="40" />
-      ))}
-    </svg>
+    <span className={`bar-cup ${sit ? "bar-cup--sit" : ""}`.trim()} data-lean={lean} data-near={near} style={{ ["--i" as string]: i }} aria-hidden="true">
+      <span className="bar-cup-fig">
+        {sit ? (
+          <>
+            <Picture image={crew(who, "walk-a")} sizes={sizes} alt="" className="bar-cup-img bar-swing-a" />
+            <Picture image={crew(who, "walk-b")} sizes={sizes} alt="" className="bar-cup-img bar-swing-b" />
+          </>
+        ) : (
+          <Picture image={crew(who, "stand")} sizes={sizes} alt="" className="bar-cup-img" />
+        )}
+      </span>
+    </span>
   );
 }
 
+/** a small lamp hanging over the bar */
+const Pendant = ({ i }: { i: number }) => (
+  <svg className="bar-lamp" style={{ ["--i" as string]: i }} viewBox="0 0 60 120" aria-hidden="true">
+    <path className="bar-lamp-cord" d="M30 0V64" />
+    <path className="bar-lamp-shade" d="M14 92Q14 66 30 64Q46 66 46 92Z" />
+    <path className="bar-lamp-rib" d="M22 91Q22 70 30 66M38 91Q38 70 30 66M30 66V92" />
+    <ellipse className="bar-lamp-bulb" cx="30" cy="93" rx="9" ry="3" />
+  </svg>
+);
+
 /**
- * The receipt: the end of the day, printed. An ivory thermal-paper strip, torn zig-zag top and
- * bottom, on the dark stage under a soft light. In ŚOLE's condensed type at the head and a
- * monospace receipt face below: the order number and the time now, the pages as line items with
- * dotted leaders (a sand highlighter swipes behind one on hover), the hours with today in bold and
- * whether it is open now, Instagram, the total (a little European charm ×1, a lot of soul ×1),
- * thank you, and a barcode that takes you back to the top. It prints out of a dark slot as it
- * comes into view, line by line, once per page view. Two of the cup crew peek round its edges.
+ * The footer on every page: a bar counter, edge to edge. Up top the back wall, three small pendant
+ * lamps swaying a touch over it. On the counter, four menu boards standing in a row (Visit, with
+ * the open/closed line in Adelaide time; Explore; Follow; Family) and the cup crew between them,
+ * some sitting on the edge with their legs swinging over the front; hovering a board's link turns
+ * the cup beside it towards it. The far-right cup holds a little sign that takes you back to the
+ * top (and hops). The counter: a marble top, a walnut front with slats and a brass foot rail.
+ * Under it, the floor, with a giant ŚOLE across the full width, cut by the bottom of the page,
+ * and the small print. It comes in once as it scrolls into view: the counter wipes in, the
+ * boards pop up onto it, the cups hop on. Reduced motion: all simply in place.
  */
-function Receipt() {
-  const ref = useRef<HTMLDivElement>(null);
+export function Footer() {
+  const ref = useRef<HTMLElement>(null);
   const hydrated = useSyncExternalStore(noSubscription, () => true, () => false);
   const reduced = useSyncExternalStore(reducedMotion.subscribe, reducedMotion.get, () => false);
-  const [printed, setPrinted] = useState(false);
+  const [shown, setShown] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
+  const [hop, setHop] = useState(0);
 
   useEffect(() => {
-    const tick = () => setNow(new Date());
+    const tick = () => setNow(adelaideNow());
     const first = window.setTimeout(tick, 0);
-    const id = window.setInterval(tick, 30_000);
+    const id = window.setInterval(tick, 60_000);
     return () => {
       window.clearTimeout(first);
       window.clearInterval(id);
@@ -76,139 +83,143 @@ function Receipt() {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
-        setPrinted(true);
+        setShown(true);
         observer.disconnect();
       },
-      { rootMargin: "0px 0px -12% 0px" },
+      { rootMargin: "0px 0px -10% 0px" },
     );
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
+  const bar = site.footer.bar;
   const rows = business.hours.value;
   const state = now ? openState(rows, now) : null;
-  const r = site.footer.receipt;
-  const [first, second] = r.total;
-  let line = 0;
-  const L = () => ({ ["--l" as string]: line++ });
+  const status = state ? (state.open ? `● Open now · until ${state.until}` : `○ Closed now · opens ${state.opens?.time ?? ""}${state.opens?.when ? ` ${state.opens.when}` : ""}`) : " ";
+
+  const toTop = () => {
+    setHop((n) => n + 1);
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  };
 
   return (
-    <div ref={ref} className="rc-wrap" data-print={reduced || !hydrated ? undefined : printed ? "go" : "wait"} data-testid="receipt-wrap">
-      <span className="rc-slot" aria-hidden="true" />
-      <span className="rc-peek rc-peek--l" aria-hidden="true">
-        <Picture image={crew("burgundy", "peek")} sizes="90px" alt="" />
-      </span>
-      <span className="rc-peek rc-peek--r" aria-hidden="true">
-        <Picture image={crew("sand", "peek")} sizes="90px" alt="" />
-      </span>
-      <div className="rc" data-testid="receipt">
-        <p className="rc-head" style={L()}>
-          ŚOLE · {site.footer.tagline}
-        </p>
-        <p className="rc-sub" style={L()}>
-          {site.visit.title}
-        </p>
-        <p className="rc-row" style={L()}>
-          <span>{r.order}</span>
-          <span data-testid="receipt-time">{now ? stamp(now) : " "}</span>
-        </p>
-        <hr className="rc-rule" style={L()} />
-        <nav aria-label="Explore">
-          <ul className="rc-items">
-            {r.items.map((item) => (
-              <li key={item.href} style={L()}>
-                <Link href={item.href} className="rc-item" data-testid={item.href === "/book/?type=function" ? "footer-functions" : undefined}>
-                  <span className="rc-label">{item.label}</span>
-                  <span className="rc-dots" aria-hidden="true" />
-                  {item.note && <span className="rc-note">{item.note}</span>}
-                  <span className="rc-arrow" aria-hidden="true">
-                    →
-                  </span>
-                </Link>
-              </li>
-            ))}
-            <li style={L()} className="rc-pair">
-              <Link href="/about/" className="rc-item">
-                <span className="rc-label">{r.aboutVisit[0]}</span>
-              </Link>
-              <span className="rc-mid" aria-hidden="true">
-                ·
-              </span>
-              <Link href="/visit/" className="rc-item rc-item--grow">
-                <span className="rc-label">{r.aboutVisit[1]}</span>
-                <span className="rc-dots" aria-hidden="true" />
-                <span className="rc-arrow" aria-hidden="true">
-                  →
-                </span>
-              </Link>
-            </li>
-          </ul>
-        </nav>
-        <hr className="rc-rule" style={L()} />
-        <p className="rc-row rc-strong" style={L()}>
-          <span>Hours</span>
-          <span data-testid="receipt-status" data-open={state?.open || undefined}>
-            {state ? (state.open ? "● Open now" : "○ Closed now") : " "}
-          </span>
-        </p>
-        {rows.map((row) => (
-          <p key={row.days} className="rc-row" style={L()} data-today={(state && daysOf(row.days).includes(state.today)) || undefined}>
-            <span>{row.days}</span>
-            <Demo demo={business.hours.demo}>
-              {row.open} – {row.close}
-            </Demo>
-          </p>
+    <footer ref={ref} className="bar" data-testid="footer" data-enter={reduced || !hydrated ? undefined : shown ? "go" : "wait"}>
+      {/* the back wall and its lamps */}
+      <div className="bar-wall" aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <span key={i} className="bar-pool" style={{ ["--i" as string]: i }} />
         ))}
-        <p className="rc-row" style={L()}>
-          <span>Follow</span>
-          <a href={business.instagramUrl} target="_blank" rel="noreferrer" className="rc-link">
-            {business.instagramHandle}
-            <span className="sr-only"> on Instagram (opens in a new tab)</span>
-          </a>
-        </p>
-        <hr className="rc-rule" style={L()} />
-        <p className="rc-row rc-strong" style={L()}>
-          <span>Total</span>
-          <span />
-        </p>
-        <p className="rc-row" style={L()}>
-          <span>{first}</span>
-          <span>×1</span>
-        </p>
-        <p className="rc-row" style={L()}>
-          <span>{second}</span>
-          <span>×1</span>
-        </p>
-        <p className="rc-thanks" style={L()}>
-          {r.thanks}
-        </p>
-        <button type="button" className="rc-barcode" style={L()} onClick={() => window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" })} data-testid="back-to-top">
-          <Barcode code="SOLE-0001" />
-          <span className="rc-barcode-label">Back to top ↑</span>
-        </button>
-        <p className="rc-small" style={L()}>
-          {r.family}
-        </p>
-        {hasDemoContent && (
-          <p className="rc-small" style={L()} data-testid="footer-demo-note">
-            {r.demo}
-          </p>
-        )}
+        {[0, 1, 2].map((i) => (
+          <Pendant key={i} i={i} />
+        ))}
       </div>
-    </div>
-  );
-}
 
-/** The footer on every page: the receipt, centred on the dark stage. */
-export function Footer() {
-  const pathname = usePathname();
-  return (
-    <Spotlight as="footer" className="footer" data-testid="footer" pool={false}>
-      {/* a new page view prints a new receipt */}
-      <Receipt key={pathname} />
+      {/* on the counter: the boards, and the crew between them */}
+      <div className="bar-top">
+        <div className="bar-row">
+          <Cup who="sand" sit lean="r" near="visit" i={0} />
+          <section className="bar-board bar-board--visit" aria-labelledby="bar-visit" style={{ ["--b" as string]: 0 }} data-testid="footer-visit">
+            <h2 id="bar-visit" className="bar-h">
+              Visit
+            </h2>
+            <p>{site.visit.title}</p>
+            <p className="bar-status" data-open={state?.open || undefined} data-testid="footer-status">
+              {status}
+            </p>
+            <ul className="bar-hours">
+              {rows.map((row) => (
+                <li key={row.days} data-today={(state && daysOf(row.days).includes(state.today)) || undefined}>
+                  <span>{row.days}</span>{" "}
+                  <Demo demo={business.hours.demo}>
+                    {row.open} – {row.close}
+                  </Demo>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <Cup who="burgundy" lean="r" near="explore" i={1} />
+          <nav className="bar-board bar-board--explore" aria-label="Explore" style={{ ["--b" as string]: 1 }}>
+            <h2 className="bar-h">Explore</h2>
+            <ul className="bar-links">
+              {bar.explore.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="bar-link" data-testid={item.href === "/book/?type=function" ? "footer-functions" : undefined}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <Cup who="spritz" sit lean="r" near="follow" i={2} />
+          <section className="bar-board bar-board--follow" aria-labelledby="bar-follow" style={{ ["--b" as string]: 2 }}>
+            <h2 id="bar-follow" className="bar-h">
+              Follow
+            </h2>
+            <a href={business.instagramUrl} target="_blank" rel="noreferrer" className="bar-link bar-handle">
+              <IconInstagram size={18} />
+              {/* it may break at its dots, never inside a word */}
+              <span>
+                {business.instagramHandle.split(".").map((part, i, all) => (
+                  <span key={part}>
+                    {part}
+                    {i < all.length - 1 && (
+                      <>
+                        .<wbr />
+                      </>
+                    )}
+                  </span>
+                ))}
+              </span>
+              <span className="sr-only"> on Instagram (opens in a new tab)</span>
+            </a>
+          </section>
+          <Cup who="charcoal" lean="r" near="family" i={3} />
+          <section className="bar-board bar-board--family" aria-labelledby="bar-family" style={{ ["--b" as string]: 3 }}>
+            <h2 id="bar-family" className="bar-h">
+              Family
+            </h2>
+            <ul className="bar-family">
+              {bar.family.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+          </section>
+          <Cup who="terracotta" sit lean="l" near="family" i={4} />
+          {/* the far-right cup: its sign takes you back to the top */}
+          <button type="button" className="bar-cup bar-cup--top" data-hop={hop > 0 || undefined} onClick={toTop} style={{ ["--i" as string]: 5 }} data-testid="back-to-top">
+            {/* a new key each click: the hop plays again */}
+            <span key={hop} className="bar-cup-fig" aria-hidden="true">
+              <Picture image={crew("burgundy", "stand")} sizes="(max-width: 767px) 56px, 92px" alt="" className="bar-cup-img" />
+            </span>
+            <span className="bar-sign" aria-hidden="true">
+              <Picture image={crewSign} sizes="(max-width: 767px) 52px, 84px" alt="" />
+              <Handwriting text={bar.backToTop} className="bar-sign-text" />
+            </span>
+            <span className="sr-only">Back to top</span>
+          </button>
+        </div>
+      </div>
+
+      {/* the counter: a marble top, a walnut front with slats, a brass foot rail */}
+      <div className="bar-counter" aria-hidden="true">
+        <span className="bar-marble" />
+        <span className="bar-front" />
+        <span className="bar-rail" />
+      </div>
+
+      {/* the floor: the giant wordmark, cut by the bottom of the page, and the small print */}
+      <div className="bar-floor">
+        <p className="bar-small">
+          <span>© {now?.getFullYear() ?? 2026} {bar.copyright}</span>
+          {hasDemoContent && <span data-testid="footer-demo-note">{bar.demo}</span>}
+        </p>
+        <p className="bar-word" aria-hidden="true">
+          ŚOLE
+        </p>
+      </div>
       <p id={DEMO_NOTE_ID} className="sr-only">
         Sample information
       </p>
-    </Spotlight>
+    </footer>
   );
 }

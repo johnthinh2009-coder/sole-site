@@ -34,19 +34,37 @@ export function rowFor(rows: HoursRow[], weekday: number): HoursRow | undefined 
   return rows.find((row) => daysOf(row.days).includes(weekday));
 }
 
-export type OpenState = { open: boolean; line: string; today: number };
+export type OpenState = {
+  open: boolean;
+  line: string;
+  today: number;
+  /** while open: the closing time */
+  until?: string;
+  /** while closed: the next opening time, and when ("" today, "tomorrow", or a weekday) */
+  opens?: { time: string; when: string };
+};
 
 /** "Open now · until 5:00pm", or "Closed now · opens 7:00am" (today, later) / "Closed now · opens tomorrow 7:00am" */
 export function openState(rows: HoursRow[], now: Date): OpenState {
   const today = now.getDay();
   const minutes = now.getHours() * 60 + now.getMinutes();
   const row = rowFor(rows, today);
-  if (row && minutes >= minutesOf(row.open) && minutes < minutesOf(row.close)) return { open: true, line: `Open now · until ${row.close}`, today };
-  if (row && minutes < minutesOf(row.open)) return { open: false, line: `Closed now · opens ${row.open}`, today };
+  if (row && minutes >= minutesOf(row.open) && minutes < minutesOf(row.close)) return { open: true, line: `Open now · until ${row.close}`, today, until: row.close };
+  if (row && minutes < minutesOf(row.open)) return { open: false, line: `Closed now · opens ${row.open}`, today, opens: { time: row.open, when: "" } };
   for (let ahead = 1; ahead <= 7; ahead++) {
     const day = (today + ahead) % 7;
     const next = rowFor(rows, day);
-    if (next) return { open: false, line: `Closed now · opens ${ahead === 1 ? "tomorrow" : DAYS[day][0].toUpperCase() + DAYS[day].slice(1)} ${next.open}`, today };
+    if (next) {
+      const when = ahead === 1 ? "tomorrow" : DAYS[day][0].toUpperCase() + DAYS[day].slice(1);
+      return { open: false, line: `Closed now · opens ${when} ${next.open}`, today, opens: { time: next.open, when } };
+    }
   }
   return { open: false, line: "Closed now", today };
+}
+
+/** the time now in Adelaide (the café's clock), whatever the visitor's own time zone */
+export function adelaideNow(now: Date = new Date()): Date {
+  const parts = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Adelaide", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(now);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+  return new Date(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"));
 }

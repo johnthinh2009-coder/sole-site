@@ -249,319 +249,526 @@ html:has(main.spot--stage) .nav .cart-count {
   flex: 1;
 }
 
-/* ───────────────────────── Footer: the end-of-day receipt ───────────────────────── */
+/* ───────────────────────── Footer: the bar counter, edge to edge ───────────────────────── */
 
-.footer {
-  --cone-a: 16deg;
-  --cone-o: 0.55;
-  display: grid;
-  justify-items: center;
-  padding-block: clamp(3rem, 6vw, 4.5rem) clamp(3.5rem, 7vw, 5rem);
+.bar {
+  --wall: #1a0609;
+  --fig: clamp(70px, 5.4vw, 104px);
+  position: relative;
   overflow: hidden;
+  background: var(--wall);
+  color: var(--ivory);
 }
-.rc-wrap {
+/* the back wall: three small lamps, their light pooling on the wall */
+.bar-wall {
   position: relative;
-  width: min(92%, 520px);
-  padding-top: 14px;
-  /* the paper's own shadow, following its torn edges */
-  filter: drop-shadow(0 22px 26px rgb(0 0 0 / 0.55)) drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+  height: 150px;
 }
-/* the printer's slot it comes out of */
-.rc-slot {
+.bar-pool {
   position: absolute;
-  left: -4%;
-  right: -4%;
+  top: 20px;
+  left: calc(16.66% + var(--i) * 33.33%);
+  width: 34vw;
+  height: 300px;
+  translate: -50% 0;
+  background: radial-gradient(50% 48% at 50% 30%, rgb(255 205 150 / 0.13), rgb(255 205 150 / 0.04) 55%, rgb(255 205 150 / 0));
+  pointer-events: none;
+}
+.bar-lamp {
+  position: absolute;
   top: 0;
-  z-index: 3;
-  height: 14px;
-  border-radius: 7px;
-  background: linear-gradient(180deg, #050102, #1c0609);
-  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.06);
-}
-/* the strip: ivory thermal paper, a very slight curl, torn zig-zag top and bottom */
-.rc {
-  --paper: #f8f4ec;
-  position: relative;
-  padding: 1.6rem clamp(1.2rem, 5vw, 2.2rem) 1.5rem;
-  background:
-    linear-gradient(180deg, rgb(0 0 0 / 0.05), rgb(0 0 0 / 0) 18px),
-    linear-gradient(90deg, rgb(0 0 0 / 0.04), rgb(0 0 0 / 0) 6%, rgb(0 0 0 / 0) 94%, rgb(0 0 0 / 0.05)),
-    var(--paper);
-  color: #2a2422;
-  font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
-  font-size: 0.8rem;
-  line-height: 1.55;
-  letter-spacing: 0.02em;
-  transform: perspective(900px) rotateX(1.5deg);
+  left: calc(16.66% + var(--i) * 33.33%);
+  width: 74px;
+  height: 148px;
+  translate: -50% 0;
   transform-origin: 50% 0;
+  animation: bar-sway 6s ease-in-out calc(var(--i) * -2s) infinite alternate;
+  overflow: visible;
 }
-/* the torn edges: a row of small triangles in the paper colour */
-.rc::before,
-.rc::after {
+@keyframes bar-sway {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.5deg);
+  }
+}
+.bar-lamp-cord {
+  stroke: rgb(176 141 87 / 0.7);
+  stroke-width: 1.5;
+}
+.bar-lamp-shade {
+  fill: #d9b57a;
+}
+.bar-lamp-rib {
+  fill: none;
+  stroke: rgb(120 80 40 / 0.35);
+  stroke-width: 1;
+}
+.bar-lamp-bulb {
+  fill: #fff4dc;
+}
+
+/* on the counter: boards and cups share one grid, so they never overlap */
+.bar-top {
+  position: relative;
+  z-index: 2;
+  padding-inline: clamp(12px, 2vw, 40px);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns:
+    minmax(var(--fig), 0.8fr) minmax(0, 3.9fr) minmax(var(--fig), 0.8fr) minmax(0, 3fr) minmax(var(--fig), 0.8fr) minmax(0, 3.3fr)
+    minmax(var(--fig), 0.8fr) minmax(0, 2.3fr) minmax(var(--fig), 0.8fr) minmax(calc(var(--fig) * 1.9), 1.3fr);
+  align-items: end;
+  column-gap: clamp(6px, 0.8vw, 16px);
+}
+/* a menu board standing on the counter: chalk-dark, a walnut frame, a little shadow behind */
+.bar-board {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  min-height: 210px;
+  padding: 1.2rem 1.3rem 1.3rem;
+  border: 6px solid #5a3a24;
+  border-radius: 6px 6px 2px 2px;
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0) 60%),
+    #221c1a;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.4),
+    0 12px 18px -10px rgb(0 0 0 / 0.7);
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgb(246 240 230 / 0.88);
+}
+.bar-h {
+  margin-bottom: 0.2rem;
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sand);
+}
+.bar-status {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(246 240 230 / 0.6);
+}
+.bar-status[data-open] {
+  color: #b9d39a;
+}
+.bar-hours li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.6rem;
+}
+.bar-hours li > * {
+  white-space: nowrap;
+}
+.bar-hours li[data-today] {
+  font-weight: 600;
+  color: var(--ivory);
+}
+.bar-hours .demo-value {
+  text-decoration: none;
+}
+.bar-links {
+  display: grid;
+  gap: 0.15rem;
+}
+/* links: a chalk underline draws in on hover */
+.bar-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 30px;
+  font-size: 16px;
+  color: var(--ivory);
+}
+.bar-link::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  height: 7px;
-  background:
-    linear-gradient(135deg, var(--paper) 50%, transparent 50%) 0 0 / 14px 7px repeat-x,
-    linear-gradient(225deg, var(--paper) 50%, transparent 50%) 7px 0 / 14px 7px repeat-x;
-}
-.rc::before {
-  top: -7px;
-  transform: scaleY(-1);
-}
-.rc::after {
-  bottom: -7px;
-}
-/* printing: the strip slides down out of the slot, the lines come up one after another */
-.rc-wrap[data-print="wait"] .rc {
-  clip-path: inset(0 0 100% 0);
-}
-.rc-wrap[data-print="go"] .rc {
-  animation: rc-print 1.2s cubic-bezier(0.25, 0.6, 0.3, 1) both;
-}
-@keyframes rc-print {
-  from {
-    clip-path: inset(0 0 100% 0);
-    translate: 0 -40px;
-  }
-  to {
-    clip-path: inset(-20px -20px -20px -20px);
-    translate: 0 0;
-  }
-}
-.rc-wrap[data-print] .rc > *,
-.rc-wrap[data-print] .rc-items > li {
-  opacity: 0;
-}
-.rc-wrap[data-print="go"] .rc > *,
-.rc-wrap[data-print="go"] .rc-items > li {
-  animation: rc-line 0.3s ease-out calc(0.25s + var(--l, 0) * 0.05s) forwards;
-}
-@keyframes rc-line {
-  to {
-    opacity: 1;
-  }
-}
-.rc-wrap[data-print="go"] .rc > nav {
-  animation-delay: 0s;
-  animation-duration: 0.01s;
-}
-.rc-head {
-  font-family: var(--font-cond);
-  font-weight: 700;
-  font-size: 1.35rem;
-  letter-spacing: 0.04em;
-  text-align: center;
-  text-transform: uppercase;
-  color: var(--burgundy);
-}
-.rc-sub {
-  margin-bottom: 0.8rem;
-  text-align: center;
-  text-transform: uppercase;
-}
-.rc-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  text-transform: uppercase;
-}
-.rc-row[data-today] {
-  font-weight: 700;
-}
-.rc-strong {
-  font-weight: 700;
-}
-.rc-rule {
-  margin: 0.7rem 0;
-  border: 0;
-  border-top: 1.5px dashed rgb(42 36 34 / 0.45);
-}
-.rc-items {
-  display: grid;
-  gap: 0.1rem;
-}
-.rc-item {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  min-height: 34px;
-  padding: 0.25rem 0.3rem;
-  margin-inline: -0.3rem;
-  text-transform: uppercase;
-  color: inherit;
-  isolation: isolate;
-}
-/* a sand highlighter swipe behind it on hover, and the arrow nudges on */
-.rc-item::before {
-  content: "";
-  position: absolute;
-  inset: 4px 0;
-  z-index: -1;
+  bottom: 3px;
+  height: 2px;
   border-radius: 2px;
-  background: rgb(217 181 122 / 0.55);
-  transform: scaleX(0) skewX(-8deg);
+  background: rgb(246 240 230 / 0.75);
+  transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.35s var(--ease);
 }
-.rc-item:hover::before,
-.rc-item:focus-visible::before {
-  transform: scaleX(1) skewX(-8deg);
+.bar-link:hover::after,
+.bar-link:focus-visible::after {
+  transform: scaleX(1);
 }
-.rc-item:focus-visible {
-  outline: 2px solid var(--burgundy);
-  outline-offset: 2px;
+.bar-link:focus-visible {
+  outline: 2px solid var(--sand);
+  outline-offset: 3px;
 }
-.rc-dots {
-  flex: 1;
-  min-width: 1rem;
-  border-bottom: 2px dotted rgb(42 36 34 / 0.45);
-  translate: 0 -4px;
+.bar-handle {
+  font-size: 15px;
 }
-.rc-arrow {
-  transition: transform 0.3s var(--ease);
-}
-.rc-item:hover .rc-arrow,
-.rc-item:focus-visible .rc-arrow {
-  transform: translate3d(5px, 0, 0);
-}
-.rc-pair {
-  display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
-}
-.rc-item--grow {
-  flex: 1;
-}
-.rc-mid {
-  text-transform: uppercase;
-}
-.rc-link {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.rc-link:focus-visible,
-.rc-barcode:focus-visible {
-  outline: 2px solid var(--burgundy);
-  outline-offset: 2px;
-}
-.rc-thanks {
-  margin-top: 0.9rem;
-  font-weight: 700;
-  text-align: center;
-  letter-spacing: 0.12em;
-}
-.rc-barcode {
+.bar-family {
   display: grid;
-  justify-items: center;
-  gap: 0.25rem;
-  width: 100%;
-  margin-top: 0.8rem;
-  padding: 0.4rem 0;
-  color: inherit;
+  gap: 0.15rem;
+  font-size: 16px;
 }
-.rc-barcode-bars {
-  width: min(78%, 280px);
-  height: 44px;
-  fill: #2a2422;
+.bar-family li {
+  white-space: nowrap;
 }
-.rc-barcode-label {
-  font-size: 0.68rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+
+/* the cups on the counter */
+.bar-cup {
+  position: relative;
+  justify-self: center;
+  width: var(--fig);
+  aspect-ratio: 720 / 940;
+  z-index: 3;
 }
-.rc-barcode:hover .rc-barcode-label {
-  text-decoration: underline;
-}
-.rc-small {
-  margin-top: 0.5rem;
-  font-size: 0.68rem;
-  text-align: center;
-  color: rgb(42 36 34 / 0.7);
-}
-/* two of the cup crew peek round the edges, waving */
-.rc-peek {
+.bar-cup-fig {
   position: absolute;
-  z-index: -1;
-  width: clamp(60px, 9vw, 90px);
-  aspect-ratio: 560 / 410;
+  inset: 0;
+  transform-origin: 50% 100%;
+  transition: transform 0.25s var(--ease);
 }
-.rc-peek img {
+.bar-cup-img,
+.bar-cup-img img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
 }
-.rc-peek--l {
-  left: -11%;
-  top: 34%;
-  rotate: -72deg;
-  transform-origin: 50% 100%;
-  animation: rc-peek-l 3.2s ease-in-out infinite;
+.bar-cup[data-lean="l"] .bar-cup-img {
+  transform: scaleX(-1);
 }
-.rc-peek--r {
-  right: -11%;
-  top: 58%;
-  rotate: 72deg;
-  transform-origin: 50% 100%;
-  animation: rc-peek-r 3.6s ease-in-out 0.8s infinite;
+/* sitting on the edge: the cup drops onto the marble, its legs over the front, swinging (the two walk frames) */
+.bar-cup--sit {
+  translate: 0 22%;
 }
-@keyframes rc-peek-l {
-  0%,
+.bar-swing-b {
+  opacity: 0;
+}
+.bar-cup--sit .bar-swing-a {
+  animation: bar-swing-a 1.3s steps(1) calc(var(--i) * -0.45s) infinite;
+}
+.bar-cup--sit .bar-swing-b {
+  animation: bar-swing-b 1.3s steps(1) calc(var(--i) * -0.45s) infinite;
+}
+@keyframes bar-swing-a {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes bar-swing-b {
+  50% {
+    opacity: 1;
+  }
+}
+/* a link hovered: the cup beside that board turns towards it */
+.bar-row:has(.bar-board--visit:hover) .bar-cup[data-near="visit"] .bar-cup-fig,
+.bar-row:has(.bar-board--explore :is(:hover, :focus-visible)) .bar-cup[data-near="explore"] .bar-cup-fig,
+.bar-row:has(.bar-board--follow :is(:hover, :focus-visible)) .bar-cup[data-near="follow"] .bar-cup-fig,
+.bar-row:has(.bar-board--family:hover) .bar-cup[data-near="family"][data-lean="r"] .bar-cup-fig {
+  transform: translate3d(5px, 0, 0) rotate(7deg);
+}
+.bar-row:has(.bar-board--family:hover) .bar-cup[data-near="family"][data-lean="l"] .bar-cup-fig {
+  transform: translate3d(-5px, 0, 0) rotate(-7deg);
+}
+/* the far-right cup holds the sign: back to the top */
+.bar-cup--top {
+  justify-self: end;
+  margin-right: 6%;
+  cursor: pointer;
+}
+.bar-cup--top:focus-visible {
+  outline: 2px solid var(--sand);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+.bar-sign {
+  position: absolute;
+  right: 52%;
+  bottom: 28%;
+  width: 138%;
+  aspect-ratio: 386 / 455;
+  rotate: -5deg;
+  transform-origin: 70% 100%;
+  transition: transform 0.25s var(--ease);
+}
+.bar-cup--top:hover .bar-sign {
+  transform: rotate(-4deg);
+}
+.bar-sign picture,
+.bar-sign img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bar-sign-text {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 8%;
+  text-align: center;
+  white-space: normal;
+  --hand-fs: clamp(0.62rem, 0.78vw, 0.86rem);
+}
+.bar-cup--top[data-hop] .bar-cup-fig {
+  animation: bar-hop 0.5s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+@keyframes bar-hop {
+  45% {
+    transform: translate3d(0, -22%, 0);
+  }
+  80% {
+    transform: scale(1.04, 0.95);
+  }
+}
+
+/* the counter: one continuous bar, a marble top, a walnut front with slats, a brass foot rail */
+.bar-counter {
+  position: relative;
+  z-index: 1;
+  display: grid;
+}
+.bar-marble {
+  height: 18px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.85) 0 2px, rgb(255 255 255 / 0) 2px),
+    linear-gradient(103deg, rgb(150 138 126 / 0) 0 22%, rgb(150 138 126 / 0.16) 23%, rgb(150 138 126 / 0) 25% 61%, rgb(150 138 126 / 0.12) 62%, rgb(150 138 126 / 0) 64%),
+    linear-gradient(180deg, #efe9df 0%, #e2dacd 100%);
+  box-shadow: 0 3px 6px rgb(0 0 0 / 0.45);
+}
+.bar-front {
+  height: 90px;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0) 18%),
+    repeating-linear-gradient(90deg, #4b2f1d 0 34px, #3a2416 34px 37px, #553522 37px 40px),
+    #4b2f1d;
+}
+.bar-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  height: 7px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #e6c98f, #b08d57 50%, #7a5c33);
+  box-shadow: 0 3px 4px rgb(0 0 0 / 0.45);
+}
+
+/* the floor: the small print, then the giant wordmark, its lower third cut by the page */
+.bar-floor {
+  position: relative;
+  overflow: hidden;
+  padding-top: 14px;
+}
+.bar-small {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.3rem 1.5rem;
+  padding-inline: clamp(16px, 2vw, 40px);
+  font-size: 12px;
+  color: rgb(246 240 230 / 0.6);
+}
+/* sized to span the full width, centred on its own width (so it stays centred even when it is wider) */
+.bar-word {
+  display: block;
+  width: max-content;
+  margin: 0.02em 0 -0.3em 50%;
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 44vw;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: rgb(246 240 230 / 0.08);
+  animation: bar-rise linear both;
+  animation-timeline: view();
+  animation-range: entry 0% cover 60%;
+}
+@keyframes bar-rise {
+  from {
+    transform: translate3d(0, 30px, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* coming into view, once: the counter wipes in, the boards pop up onto it, the cups hop on */
+.bar[data-enter="wait"] .bar-counter {
+  clip-path: inset(0 100% 0 0);
+}
+.bar[data-enter="wait"] :is(.bar-board, .bar-cup) {
+  opacity: 0;
+}
+.bar[data-enter="go"] .bar-counter {
+  animation: bar-wipe 0.6s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+@keyframes bar-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.bar[data-enter="go"] .bar-board {
+  animation: bar-pop 0.4s cubic-bezier(0.3, 0.7, 0.4, 1) calc(0.55s + var(--b) * 0.08s) both;
+}
+@keyframes bar-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.97);
+  }
+}
+.bar[data-enter="go"] .bar-cup {
+  animation: bar-on 0.45s cubic-bezier(0.3, 0.7, 0.4, 1) calc(0.95s + var(--i) * 0.09s) both;
+}
+@keyframes bar-on {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -30%, 0);
+  }
+  60% {
+    opacity: 1;
+    transform: translate3d(0, 3%, 0);
+  }
   100% {
-    transform: translate3d(14px, 0, 0);
-  }
-  40%,
-  70% {
-    transform: translate3d(0, 0, 0) rotate(-4deg);
-  }
-  55% {
-    transform: translate3d(0, 0, 0) rotate(3deg);
+    transform: none;
   }
 }
-@keyframes rc-peek-r {
-  0%,
-  100% {
-    transform: translate3d(-14px, 0, 0);
+
+/* tablets: the four boards in a row of their own, the cups lined up on the counter in front */
+@media (max-width: 1099px) {
+  .bar-row {
+    position: relative;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    /* room for the cups, and the sign held up by the last one */
+    padding-bottom: calc(var(--fig) * 1.95 + 14px);
   }
-  40%,
-  70% {
-    transform: translate3d(0, 0, 0) rotate(4deg);
+  .bar-board {
+    min-height: 0;
+    padding: 1rem;
   }
-  55% {
-    transform: translate3d(0, 0, 0) rotate(-3deg);
+  .bar-cup {
+    position: absolute;
+    bottom: 0;
+  }
+  .bar-cup[data-near="visit"] {
+    left: 4%;
+  }
+  .bar-cup[data-near="explore"] {
+    left: 20%;
+  }
+  .bar-cup[data-near="follow"] {
+    left: 36%;
+  }
+  .bar-cup[data-near="family"][data-lean="r"] {
+    left: 52%;
+  }
+  .bar-cup[data-near="family"][data-lean="l"] {
+    left: 67%;
+  }
+  .bar-cup--top {
+    right: 6%;
+    margin-right: 0;
   }
 }
-@media (max-width: 599px) {
-  /* on a phone one sits on the top edge */
-  .rc-peek--l {
+/* phones: the boards in a 2×2 grid above the counter; three cups and the sign cup on it */
+@media (max-width: 767px) {
+  .bar {
+    --fig: 62px;
+  }
+  .bar-wall {
+    height: 96px;
+  }
+  .bar-lamp {
+    width: 40px;
+    height: 80px;
+  }
+  .bar-row {
+    position: relative;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "visit visit" "explore follow" "explore family";
+    align-items: start;
+    gap: 12px;
+    /* room for the cups, and the sign held up by the last one */
+    padding-bottom: calc(var(--fig) * 1.95 + 14px);
+  }
+  .bar-board--visit {
+    grid-area: visit;
+  }
+  .bar-board--explore {
+    grid-area: explore;
+  }
+  .bar-board--follow {
+    grid-area: follow;
+  }
+  .bar-board--family {
+    grid-area: family;
+  }
+  /* three cups and the sign cup along the counter */
+  .bar-cup[data-near="visit"] {
+    left: 6%;
+  }
+  .bar-cup[data-near="explore"] {
+    left: 26%;
+  }
+  .bar-cup[data-near="follow"],
+  .bar-cup[data-near="family"][data-lean="r"] {
     display: none;
   }
-  .rc-peek--r {
-    top: -30px;
-    right: 10%;
-    z-index: 4;
-    rotate: 0deg;
-    animation-name: rc-peek-top;
+  .bar-cup[data-near="family"][data-lean="l"] {
+    left: 46%;
   }
-  @keyframes rc-peek-top {
-    0%,
-    100% {
-      transform: none;
-    }
-    50% {
-      transform: rotate(-4deg);
-    }
+  .bar-cup--top {
+    right: 8%;
+  }
+  .bar-link {
+    min-height: 44px;
+  }
+  .bar-links {
+    gap: 0;
+  }
+  .bar-front {
+    height: 60px;
+  }
+  .bar-rail {
+    bottom: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rc-peek,
-  .rc-wrap[data-print] .rc,
-  .rc-wrap[data-print] .rc > *,
-  .rc-wrap[data-print] .rc-items > li {
+  .bar-lamp,
+  .bar-cup--sit .bar-swing-a,
+  .bar-cup--sit .bar-swing-b,
+  .bar-word,
+  .bar[data-enter] .bar-counter,
+  .bar[data-enter] .bar-board,
+  .bar[data-enter] .bar-cup {
     animation: none;
+  }
+  .bar[data-enter] :is(.bar-board, .bar-cup) {
     opacity: 1;
+  }
+  .bar[data-enter] .bar-counter {
     clip-path: none;
   }
 }

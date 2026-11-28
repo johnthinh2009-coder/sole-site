@@ -106,13 +106,11 @@ const siteSchema = z.object({
     family: z.string(),
     demoNote: z.string(),
     functions: z.string(),
-    receipt: z.object({
-      order: z.string(),
-      items: z.array(z.object({ label: z.string(), note: z.string(), href: z.string() })),
-      aboutVisit: z.tuple([z.string(), z.string()]),
-      total: z.tuple([z.string(), z.string()]),
-      thanks: z.string(),
-      family: z.string(),
+    bar: z.object({
+      explore: z.array(z.object({ label: z.string(), href: z.string() })),
+      family: z.array(z.string()),
+      backToTop: z.string(),
+      copyright: z.string(),
       demo: z.string(),
     }),
   }),
