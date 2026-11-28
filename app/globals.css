@@ -24,6 +24,14 @@
   --font-display: var(--font-cormorant), "Cormorant Garamond", "Times New Roman", serif;
   --font-text: var(--font-cormorant-text), var(--font-cormorant), "Cormorant Garamond", "Times New Roman", serif;
   --font-sans: var(--font-jost), var(--font-jost-medium), "Jost", "Segoe UI", Arial, sans-serif;
+  --font-cond: var(--font-oswald), "Oswald", "Arial Narrow", sans-serif;
+  --font-hand: var(--font-marker), "Permanent Marker", cursive;
+  --cream: #f3e9dd;
+  --sand: #d9b57a;
+  --terracotta: #b5532f;
+  --charcoal: #1f1a1a;
+  /* soft diagonal window light across the cream (~-30°) */
+  --shafts: linear-gradient(118deg, rgb(255 255 255 / 0) 8%, rgb(255 255 255 / 0.32) 17%, rgb(255 255 255 / 0) 27%, rgb(255 255 255 / 0) 44%, rgb(255 255 255 / 0.22) 53%, rgb(255 255 255 / 0) 63%, rgb(255 255 255 / 0) 74%, rgb(255 250 242 / 0.18) 82%, rgb(255 255 255 / 0) 90%);
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

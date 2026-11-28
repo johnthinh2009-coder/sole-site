@@ -2,8 +2,8 @@
  * Image pipeline:  node scripts/build-images.mjs
  *
  * Reads the approved v2 photography in _reference/v2-images (read-only; see its
- * MANIFEST.md), the wax seal blank in _reference/gpt-images, the cup still in
- * content/renders (rendered from the three.js cup by `npm run cup`) and any
+ * MANIFEST.md) and _reference/clip (the cups, stickers and pills), the wax seal
+ * blank in _reference/gpt-images, and any
  * client photos in content/photos/, and writes AVIF + WebP files at the sizes
  * the site displays to public/img/, with the typed manifest content/images.json,
  * the human-readable AI image log content/ai-manifest.md and the torn-paper
@@ -18,7 +18,7 @@
  * To give a menu item a real photo: drop  content/photos/<id>.jpg  (or .png),
  * run `npm run images`, and set  "image": "<id>"  on the item in content/menu.json.
  */
-import { access, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -60,11 +60,6 @@ async function emit(id, pipeline, meta, widths, { alpha = false, quality } = {})
   process.stdout.write(`  ${id}  ${sizes.join("/")}\n`);
 }
 
-const exists = (file) =>
-  access(file).then(
-    () => true,
-    () => false,
-  );
 
 /** RGBA buffer helpers */
 async function rgba(file) {
@@ -322,32 +317,43 @@ async function photos() {
   for (const [id, alt, shows, widths] of ABOUT) await emit(id, sharp(v2(id)), { alt, ...ai(id, shows) }, widths);
 }
 
-/** the cup cluster, rendered from the three.js scene (npm run cup): the hero's still, desktop 16:9 and phone 4:5 */
-async function clusters() {
-  for (const [layout, widths] of [
-    ["desktop", [960, 1440, 1920, 2400]],
-    ["phone", [480, 720, 960, 1200]],
-  ]) {
-    const file = path.join(root, "content", "renders", `cluster-${layout}.png`);
-    if (!(await exists(file))) {
-      console.log(`  (no content/renders/cluster-${layout}.png yet: run \`npm run cup\`)`);
-      continue;
-    }
-    await emit(`hero-cluster-${layout}`, sharp(file), { alt: "Four ŚOLE takeaway cups: burgundy with the gold wordmark, ivory COFFEE, charcoal BAR, gold-beige BRUNCH", source: "rendered", from: `content/renders/cluster-${layout}.png`, shows: `the 3D cup cluster (three.js), ${layout} frame` }, widths, {
-      alpha: true,
-      quality: 60,
-    });
+/* ───────────── the clip set: product-shot cups, die-cut stickers, image pills (_reference/clip) ───────────── */
+const CLIP = [
+  ["cup-burgundy", "A burgundy ŚOLE takeaway cup", [240, 360, 540, 720, 960]],
+  ["cup-sand", "A sand ŚOLE takeaway cup with a black lid", [320, 480, 720, 960, 1240]],
+  ["cup-charcoal", "A charcoal ŚOLE takeaway cup", [280, 420, 640, 860, 1100]],
+  ["cup-charcoal-front", "A charcoal ŚOLE takeaway cup, straight on", [360, 540, 760, 1000, 1200]],
+  ["cup-terracotta", "A terracotta ŚOLE takeaway cup", [240, 360, 540, 720, 960]],
+  ["sticker-moka", "A moka pot sticker", [120, 200, 320, 480]],
+  ["sticker-croissant", "A croissant sticker", [120, 200, 320, 480]],
+  ["sticker-bean", "A coffee bean sticker", [100, 160, 240, 360]],
+  ["sticker-spritz", "A spritz glass sticker", [100, 160, 240, 360]],
+  ["sticker-arch", "A lit arch sticker", [120, 200, 320, 480]],
+  ["pill-beans", "Roasted coffee beans", [180, 300, 480, 720]],
+  ["pill-latte", "Latte art", [180, 300, 480, 720]],
+  ["pill-focaccia", "Focaccia", [180, 300, 480, 720]],
+];
+async function clip() {
+  for (const [id, alt, widths] of CLIP) {
+    const file = ref("clip", `${id}.png`);
+    const { info } = await sharp(file).trim({ threshold: 1 }).toBuffer({ resolveWithObject: true });
+    const meta = await sharp(file).metadata();
+    const pad = 4;
+    const left = Math.max(0, -info.trimOffsetLeft - pad);
+    const top = Math.max(0, -info.trimOffsetTop - pad);
+    const box = { left, top, width: Math.min(meta.width - left, info.width + pad * 2), height: Math.min(meta.height - top, info.height + pad * 2) };
+    await emit(id, sharp(file).extract(box), { alt, source: "ai-demo", note: DEMO_NOTE, from: `clip/${id}.png`, shows: alt }, widths, { alpha: true, quality: 60 });
   }
-
 }
 
 /* ───────────── main ───────────── */
 
 async function main() {
-  // `--only=cluster`: re-emit just the hero stills after `npm run cup`, keeping everything else as built
-  if (process.argv.includes("--only=cluster")) {
+  // `--only=clip`: emit just the clip set, keeping everything else as built
+  if (process.argv.includes("--only=clip")) {
     Object.assign(manifest, JSON.parse(await readFile(path.join(root, "content", "images.json"), "utf8")));
-    await clusters();
+    for (const id of Object.keys(manifest)) if (id.startsWith("hero-cluster")) delete manifest[id];
+    await clip();
     await writeFile(path.join(root, "content", "images.json"), JSON.stringify(manifest, null, 2) + "\n");
     return;
   }
@@ -364,7 +370,8 @@ async function main() {
   console.log("photographs");
   await photos();
 
-  await clusters();
+  console.log("clip set");
+  await clip();
 
   // the wax seal: blank burgundy wax, the Ś is embossed on it in code
   {

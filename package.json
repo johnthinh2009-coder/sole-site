@@ -16,24 +16,23 @@
     "e2e:live": "playwright test -c playwright.live.config.ts",
     "shots": "node scripts/qa-capture.mjs",
     "perf": "node scripts/perf-audit.mjs",
-    "gate": "npm run typecheck && npm run lint && npm test && npm run build && npm run e2e",
-    "cup": "node scripts/render-cup.mjs"
+    "gate": "npm run typecheck && npm run lint && npm test && npm run build && npm run e2e"
   },
   "dependencies": {
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "three": "^0.187.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@expo-google-fonts/cormorant-garamond": "*",
     "@expo-google-fonts/jost": "*",
+    "@expo-google-fonts/oswald": "^0.4.2",
+    "@expo-google-fonts/permanent-marker": "^0.4.0",
     "@playwright/test": "1.65",
     "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/three": "^0.187.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "serve": "^14.2.8",

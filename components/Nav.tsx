@@ -1,29 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { business, opening, site } from "@/lib/content";
-import { NAV_LEFT, NAV_RIGHT, NAV_SHEET } from "@/lib/nav";
+import { NAV_MAIN } from "@/lib/nav";
 import { useSession } from "@/lib/auth";
 import { AccountMenu } from "@/components/AccountMenu";
 import { CartButton } from "@/components/CartButton";
-import { Arch } from "@/components/graphic/Arch";
+import { RoundMark } from "@/components/graphic/RoundMark";
 
-const isCurrent = (pathname: string, href: string) => pathname === href || pathname === href.slice(0, -1);
+const isCurrent = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname === href.slice(0, -1));
 
 /**
- * ŚOLE's own top bar: slim ivory paper with a hairline gold rule under it, the
- * wordmark in the middle, Menu · Book · Society on the left and About · Visit
- * on the right, then Sign in and the cart. It slides away while you scroll down
- * and comes back as soon as you scroll up. On phones: the wordmark and a
- * "Menu" button that opens the burgundy sheet of arches.
+ * The clip's thin top bar: the round mark and a small wordmark at the left, the
+ * pages in tiny centred caps, EN · the cart · the account at the right, and no
+ * bar at all over the page until you scroll (then a cream ground with a
+ * hairline). It slides away on the way down and comes back on the way up.
+ * Phones: the mark, the cart and "Menu", which opens a burgundy full-screen
+ * menu with the pages in big condensed type.
  */
 export function Nav() {
   const pathname = usePathname();
   const [hidden, setHidden] = useState(false);
-  // over the home hero, at the very top, the bar is see-through (the cups run up behind it, as in the video)
-  const [top, setTop] = useState(true);
+  const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
@@ -32,52 +32,50 @@ export function Nav() {
     setHidden(false);
   }
 
-  // hide on the way down, show on the way up: one passive listener, state only changes at a turn
   useEffect(() => {
     let last = window.scrollY;
     let down = false;
     const onScroll = () => {
       const y = window.scrollY;
-      setTop(y < 12);
+      setSolid(y > 12);
       const delta = y - last;
       if (Math.abs(delta) < 6) return;
-      const next = delta > 0 && y > 140;
+      const next = delta > 0 && y > 160;
       if (next !== down) {
         down = next;
         setHidden(next);
       }
       last = y;
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
     <>
-      <header className="nav" data-hidden={(hidden && !open) || undefined} data-clear={(top && pathname === "/") || undefined} data-testid="site-nav">
+      <header className="nav" data-hidden={(hidden && !open) || undefined} data-solid={solid || undefined} data-testid="site-nav">
         <div className="nav-inner">
-          <nav className="nav-links nav-links--left" aria-label="Main">
-            {NAV_LEFT.map(({ href, label }) => (
+          <Link href="/" className="nav-logo" aria-label={`${business.fullName}: home`} data-testid="nav-logo">
+            <RoundMark className="nav-logo-mark" size={30} />
+            <span className="nav-logo-text">
+              <span className="mark mark-wordmark" />
+              <span className="nav-logo-sub">Coffee</span>
+            </span>
+          </Link>
+          <nav className="nav-links" aria-label="Main">
+            {NAV_MAIN.map(({ href, label }) => (
               <Link key={href} href={href} className="nav-link" aria-current={isCurrent(pathname, href) ? "page" : undefined}>
                 {label}
               </Link>
             ))}
           </nav>
-          <Link href="/" className="nav-logo" aria-label={`${business.fullName}: home`} data-testid="nav-logo">
-            <span className="mark mark-wordmark" />
-          </Link>
           <div className="nav-end">
-            <nav className="nav-links" aria-label="More">
-              {NAV_RIGHT.map(({ href, label }) => (
-                <Link key={href} href={href} className="nav-link" aria-current={isCurrent(pathname, href) ? "page" : undefined}>
-                  {label}
-                </Link>
-              ))}
-            </nav>
-            <span className="nav-tools">
-              <AccountMenu />
-              {opening.shop && <CartButton />}
+            <span className="nav-lang" aria-label="Language: English">
+              {site.nav.lang}
             </span>
+            {opening.shop && <CartButton />}
+            <AccountMenu />
             <button type="button" className="nav-menu-btn" aria-expanded={open} aria-controls="nav-sheet" onClick={() => setOpen(true)} data-testid="menu-button">
               Menu
             </button>
@@ -89,14 +87,11 @@ export function Nav() {
   );
 }
 
-/** Phones: a full-screen sheet on the burgundy wall, each page in its own arch. A tap lights the arch, then goes. */
+/** Phones: a burgundy full-screen menu, the pages in big condensed type. */
 function Sheet({ onClose }: { onClose: () => void }) {
-  const router = useRouter();
   const pathname = usePathname();
   const session = useSession();
-  const [going, setGoing] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
-  const timer = useRef(0);
 
   useEffect(() => {
     const panel = ref.current;
@@ -122,46 +117,35 @@ function Sheet({ onClose }: { onClose: () => void }) {
     return () => {
       document.removeEventListener("keydown", onKey);
       document.documentElement.style.overflow = overflow;
-      window.clearTimeout(timer.current);
       lastFocus?.focus?.({ preventScroll: true });
     };
   }, [onClose]);
 
-  const go = (event: React.MouseEvent, href: string) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-    event.preventDefault();
-    if (going) return;
-    setGoing(href);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    timer.current = window.setTimeout(() => {
-      if (isCurrent(pathname, href)) onClose();
-      else router.push(href);
-    }, reduced ? 0 : 520);
-  };
-
-  const links = [...NAV_SHEET, session ? { href: "/account/", label: "Account" } : { href: "/login/", label: "Sign in" }];
   return (
-    <div className="sheet plaster on-dark" id="nav-sheet" role="dialog" aria-modal="true" aria-label="Menu" ref={ref} data-testid="nav-sheet">
+    <div className="sheet on-dark" id="nav-sheet" role="dialog" aria-modal="true" aria-label="Menu" ref={ref} data-testid="nav-sheet">
       <div className="sheet-top">
-        <span className="mark mark-wordmark sheet-mark" aria-hidden="true" />
+        <RoundMark className="sheet-mark" size={40} />
         <button type="button" className="sheet-close" onClick={onClose}>
           Close
         </button>
       </div>
-      <ul className="sheet-arches">
-        {links.map(({ href, label }) => (
-          <li key={href}>
-            <Link href={href} className="sheet-link" onClick={(event) => go(event, href)} aria-current={isCurrent(pathname, href) ? "page" : undefined}>
-              <Arch ratio={0.78} lit={isCurrent(pathname, href)} running={going === href} className="sheet-arch" overlay={<span className="sheet-label">{label}</span>} />
+      <ul className="sheet-links">
+        {NAV_MAIN.map(({ href, label }, i) => (
+          <li key={href} style={{ ["--i" as string]: i }}>
+            <Link href={href} className="sheet-link" onClick={onClose} aria-current={isCurrent(pathname, href) ? "page" : undefined}>
+              {label}
             </Link>
           </li>
         ))}
       </ul>
       <div className="sheet-foot">
-        <Link href="/book/?type=function" className="arrow-link" onClick={(event) => go(event, "/book/?type=function")}>
+        <Link href={session ? "/account/" : "/login/"} className="sheet-small" onClick={onClose}>
+          {session ? "Your account" : "Sign in"}
+        </Link>
+        <Link href="/book/?type=function" className="sheet-small" onClick={onClose}>
           {site.footer.functions}
         </Link>
-        <a href={business.instagramUrl} target="_blank" rel="noreferrer" className="sheet-ig">
+        <a href={business.instagramUrl} target="_blank" rel="noreferrer" className="sheet-small">
           {business.instagramHandle}
           <span className="sr-only"> on Instagram (opens in a new tab)</span>
         </a>

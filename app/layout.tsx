@@ -45,6 +45,25 @@ const jostMedium = localFont({
   adjustFontFallback: "Arial",
 });
 
+// the clip's condensed display type, and the barista's marker for names on cups
+const oswald = localFont({
+  variable: "--font-oswald",
+  display: "swap",
+  src: [
+    { path: "./fonts/oswald-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/oswald-700.woff2", weight: "700", style: "normal" },
+  ],
+  fallback: ["Arial Narrow", "Arial", "sans-serif"],
+  adjustFontFallback: "Arial",
+});
+const marker = localFont({
+  variable: "--font-marker",
+  display: "swap",
+  preload: false,
+  src: [{ path: "./fonts/marker-400.woff2", weight: "400", style: "normal" }],
+  fallback: ["Comic Sans MS", "cursive"],
+});
+
 const description = `${business.tagline} ${business.offer.join(", ")} in ${business.suburb.value}.`;
 
 export const metadata: Metadata = {
@@ -94,7 +113,7 @@ const jsonLd = hasDemoContent
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-AU" className={`${cormorant.variable} ${cormorantText.variable} ${jost.variable} ${jostMedium.variable}`} suppressHydrationWarning>
+    <html lang="en-AU" className={`${cormorant.variable} ${cormorantText.variable} ${jost.variable} ${jostMedium.variable} ${oswald.variable} ${marker.variable}`} suppressHydrationWarning>
       <body>
         <div id="top" />
         <Nav />

@@ -2,42 +2,42 @@ import { expect, test } from "@playwright/test";
 import { skipIntro } from "./helpers";
 
 test.describe("home: the intro", () => {
-  test("plays once per session, opens on the bean, tears, and ends on the hero", async ({ page }) => {
+  test("plays once per session: the bean on warm brown, the tear, the sand cup rising through the gap; ends on the hero", async ({ page }) => {
     // the intro's end is a timer: hold the clock so a slow load can't end it before we look
-    await page.clock.install();
+    await page.clock.install({ time: 0 });
+    await page.clock.pauseAt(1000);
     await page.goto("/");
     const html = page.locator("html");
     await expect(html).toHaveAttribute("data-intro", "play");
     const intro = page.getByTestId("intro");
     await expect(intro).toBeVisible();
-    // two dark halves cut along the same torn line, each with its paper lip
+    // two warm dark brown halves cut along the same torn line, each with its paper lip, and the bean
     await expect(intro.locator(".intro-half")).toHaveCount(2);
-    await expect(intro.locator(".tear-lip img")).toHaveCount(2);
+    expect(await intro.locator(".intro-half--l").evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/rgb\(58, 26, 18\)/);
     expect(await intro.locator(".intro-half--l").evaluate((el) => getComputedStyle(el).clipPath)).toMatch(/^polygon\(/);
-    // the bean halves, the shards and the cup are the hero's own, above the dark halves while it plays
-    expect(await page.locator(".hero-art").evaluate((el) => getComputedStyle(el).zIndex)).toBe("101");
-    await expect(page.locator(".bean")).toHaveCount(2);
-    await expect(page.locator(".bean").first()).toHaveCSS("animation-name", "intro-bean");
-    await expect(page.getByTestId("hero-cups")).toHaveCSS("animation-name", "intro-stage");
-    // it ends by itself (3.3s) on the resting hero
-    await page.clock.runFor(3400);
+    await expect(intro.locator(".tear-lip img")).toHaveCount(2);
+    await expect(intro.locator(".ibean")).toHaveCount(2);
+    await expect(page.getByTestId("cup-sand").locator(".cup-in")).toHaveCSS("animation-name", "intro-cup");
+    // the sand cup comes up above the dark halves
+    expect(Number(await page.getByTestId("cup-sand").evaluate((el) => getComputedStyle(el).zIndex))).toBeGreaterThan(20);
+    // it ends by itself within 1.8s, on the resting hero
+    await page.clock.runFor(1850);
     await expect(html).toHaveAttribute("data-intro", "done");
     await expect(intro).toBeHidden();
     await expect(page.getByTestId("hero-title")).toBeInViewport();
-    // once per session
     await page.reload();
     await expect(html).toHaveAttribute("data-intro", "done");
-    await expect(intro).toBeHidden();
   });
 
   test("any input skips it, at once", async ({ page }) => {
-    await page.clock.install();
+    await page.clock.install({ time: 0 });
+    await page.clock.pauseAt(1000);
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-intro", "play");
     await page.mouse.click(400, 400);
     await expect(page.locator("html")).toHaveAttribute("data-intro", "done");
     await expect(page.getByTestId("intro")).toBeHidden();
-    await expect(page.getByRole("link", { name: "See the menu" })).toBeVisible();
+    await expect(page.getByTestId("shop-now")).toBeVisible();
   });
 
   test("reduced motion: no intro, the hero straight away", async ({ browser }) => {
@@ -50,79 +50,76 @@ test.describe("home: the intro", () => {
   });
 });
 
-test.describe("home: the hero", () => {
+test.describe("home: the hero, as in the clip", () => {
   test.beforeEach(async ({ page }) => skipIntro(page));
 
-  test("the kicker, the headline with soul in italic gold, the status line and the two buttons", async ({ page }) => {
+  test("four cups placed like the clip, stickers, three stats, and the compact title with Shop now bottom left", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator(".hero-kicker")).toHaveText("ŚOLE · COFFEE HOUSE & BAR · ST CLAIR");
+    const box = async (id: string) => (await page.getByTestId(id).locator(".cup-fly").boundingBox())!;
+    const burgundy = await box("cup-burgundy");
+    const sand = await box("cup-sand");
+    const charcoal = await box("cup-charcoal");
+    const terracotta = await box("cup-terracotta");
+    // burgundy cut by the top edge at the left; sand the largest; charcoal right of it and lower; terracotta off the right edge
+    expect(burgundy.y).toBeLessThan(0);
+    expect(burgundy.x + burgundy.width / 2).toBeLessThan(sand.x + sand.width / 2);
+    expect(sand.height).toBeGreaterThan(charcoal.height * 0.95);
+    expect(sand.height / 900).toBeGreaterThan(0.7);
+    expect(charcoal.x).toBeGreaterThan(sand.x);
+    expect(charcoal.y).toBeGreaterThan(sand.y);
+    expect(terracotta.x + terracotta.width).toBeGreaterThan(1440);
+    await expect(page.locator(".clip-stickers .sticker")).toHaveCount(3);
+    await expect(page.getByTestId("hero-stats").locator("dt")).toHaveText(["30+", "4", "1"]);
+    await expect(page.getByTestId("hero-stats").locator("dd")).toHaveText(["Dishes", "Moments", "St Clair"]);
     const title = page.getByTestId("hero-title");
-    await expect(title).toHaveText("A little European charm, a lot of soul.");
-    await expect(title.locator("em")).toHaveText("soul");
-    expect(await title.locator("em").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(132, 100, 58)");
-    await expect(page.getByTestId("hero-status")).toHaveText("Now open in St Clair · grand opening soon");
-    const ctas = page.locator(".hero-ctas a");
-    await expect(ctas).toHaveText(["See the menu", "Book a table"]);
-    await expect(ctas.first()).toHaveAttribute("href", "/menu/");
-    expect(await ctas.first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(91, 18, 32)");
-    // the headline is compact, two lines, bottom left
-    const box = (await title.boundingBox())!;
-    expect(box.height).toBeLessThan(140);
-    expect(box.x).toBeLessThan(200);
-    expect(Math.round(parseFloat(await title.evaluate((el) => getComputedStyle(el).fontSize)))).toBe(56);
-    await expect(title.locator(".hero-line")).toHaveText(["A little European charm,", "a lot of soul."]);
-    const buttons = (await ctas.first().boundingBox())!;
-    expect(Math.round(buttons.height)).toBe(44);
-    expect(900 - (buttons.y + buttons.height)).toBeGreaterThanOrEqual(56);
-    expect(900 - (buttons.y + buttons.height)).toBeLessThanOrEqual(72);
-    // the cup cluster dominates the right: its still (16:9) covers the hero, painted first; no counter strip
-    const cups = page.getByTestId("hero-cups");
-    const stage = (await cups.boundingBox())!;
-    expect(stage.x + stage.width).toBe(1440);
-    expect(stage.height).toBeGreaterThanOrEqual(900);
-    await expect(cups.locator(".hero-still img")).toHaveJSProperty("complete", true);
-    expect(await cups.locator(".hero-still img").evaluate((el) => (el as HTMLImageElement).currentSrc)).toMatch(/hero-cluster-desktop/);
-    await expect(page.locator(".hero .fluted")).toHaveCount(0);
-    // one bean half settles, cropped, at the left edge; the other has left with the dark half
-    const left = (await page.locator(".bean--l").boundingBox())!;
-    expect(left.x).toBeLessThan(0);
-    expect((await page.locator(".bean--r").boundingBox())!.x).toBeGreaterThan(1440);
-    // seven bean pieces float around, some softer (further away)
-    await expect(page.locator(".shard")).toHaveCount(7);
-    const blurs = await page.locator(".shard-img").evaluateAll((els) => els.filter((el) => getComputedStyle(el).filter !== "none" && !getComputedStyle(el).filter.includes("blur(0px)")).length);
-    expect(blurs).toBeGreaterThanOrEqual(3);
-    // the bar is see-through over the hero at the top, as in the video
-    await expect(page.getByTestId("site-nav")).toHaveAttribute("data-clear");
+    await expect(title.locator(".clip-line")).toHaveText(["A little European charm,", "a lot of soul."]);
+    expect(await title.evaluate((el) => getComputedStyle(el).fontWeight)).toBe("700");
+    const shop = page.getByTestId("shop-now");
+    await expect(shop).toHaveText("Shop now");
+    await expect(shop).toHaveAttribute("href", "/menu/");
+    const t = (await title.boundingBox())!;
+    expect(t.x).toBeLessThan(200);
+    expect(t.y).toBeGreaterThan(600);
+    // a thin bar with no background at the top, the six pages in small caps
+    const nav = page.getByTestId("site-nav");
+    await expect(nav.locator(".nav-link")).toHaveText(["Home", "Menu", "Book", "Society", "About", "Visit"]);
+    expect(await nav.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+    // cream with window light; no three.js anywhere
+    expect(await page.locator(".clip-pin").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(243, 233, 221)");
+    await expect(page.locator("canvas")).toHaveCount(0);
   });
 
-  test("desktop: the three.js cups take over from the still on the first move, not while loading", async ({ page }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
-    await page.waitForTimeout(1500);
-    await expect(page.locator(".hero-canvas")).toHaveCount(0);
-    await page.mouse.move(720, 450);
-    await expect(page.getByTestId("hero-cups")).toHaveAttribute("data-live", { timeout: 20000 });
-    await expect(page.locator(".hero-canvas")).toHaveCount(1);
+  test("scrolling: the charcoal cup comes to the middle, straightens and grows; the others leave; Secret Sauce builds round it", async ({ page }) => {
+    await page.goto("/");
+    const charcoal = page.getByTestId("cup-charcoal");
+    const before = (await charcoal.locator(".cup-fly").boundingBox())!;
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight));
+    await expect.poll(() => page.locator(".clip-pin").evaluate((el) => Number(el.style.getPropertyValue("--p")))).toBe(1);
+    const after = (await charcoal.locator(".cup-fly").boundingBox())!;
+    expect(Math.abs(after.x + after.width / 2 - 720)).toBeLessThan(20);
+    expect(after.height).toBeGreaterThan(before.height * 1.25);
+    expect(await charcoal.locator(".cup-tilt").evaluate((el) => getComputedStyle(el).transform)).toMatch(/^matrix\(1, 0, 0, 1|^none/);
+    expect(Number(await page.getByTestId("cup-sand").locator(".cup-fly").evaluate((el) => getComputedStyle(el).opacity))).toBe(0);
+    const sauce = page.getByTestId("sauce");
+    expect(Number(await sauce.evaluate((el) => getComputedStyle(el).opacity))).toBe(1);
+    await expect(sauce.locator(".sauce-label")).toHaveText("Secret Sauce");
+    await expect(sauce.locator(".sauce-question")).toHaveText("What's our secret?");
+    await expect(sauce.locator(".sauce-line")).toHaveText(["SLOW-POURED", "FRESH BEANS", "FRESHLY", "BAKED DAILY"]);
+    await expect(sauce.locator(".pill img")).toHaveCount(3);
+    // the stage still holds Secret Sauce on screen
+    expect((await page.locator(".clip-pin").boundingBox())!.y).toBe(0);
   });
 
-  test("phones (390×844): the cluster in the top ~60% under the nav, the compact words below, all on the first screen; no 3D", async ({ page }) => {
+  test("phones (390×844): the cups in the top part, the title and Shop now at the bottom, all on the first screen; stats hidden", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
-    const stage = (await page.getByTestId("hero-cups").boundingBox())!;
-    const title = page.getByTestId("hero-title");
-    const box = (await title.boundingBox())!;
-    expect(stage.y).toBeGreaterThanOrEqual(56);
-    expect(stage.y + stage.height).toBeLessThanOrEqual(box.y);
-    expect((stage.y + stage.height) / 844).toBeGreaterThan(0.55);
-    expect(await page.getByTestId("hero-cups").locator(".hero-still img").evaluate((el) => (el as HTMLImageElement).currentSrc)).toMatch(/hero-cluster-phone/);
-    await expect(title.locator(".hero-line")).toHaveCount(2);
-    expect(Math.round(parseFloat(await title.evaluate((el) => getComputedStyle(el).fontSize)))).toBeGreaterThanOrEqual(32);
-    expect(box.height).toBeLessThan(90);
-    for (const name of ["See the menu", "Book a table"]) {
-      const button = (await page.getByRole("link", { name, exact: true }).first().boundingBox())!;
-      expect(button.y + button.height, name).toBeLessThanOrEqual(844);
-    }
-    await page.waitForTimeout(2500);
-    await expect(page.locator(".hero-canvas")).toHaveCount(0);
+    const sand = (await page.getByTestId("cup-sand").boundingBox())!;
+    expect(sand.y + sand.height).toBeLessThan(844 * 0.62);
+    await expect(page.getByTestId("hero-stats")).toBeHidden();
+    const shop = (await page.getByTestId("shop-now").boundingBox())!;
+    expect(shop.y + shop.height).toBeLessThanOrEqual(844);
+    const t = (await page.getByTestId("hero-title").boundingBox())!;
+    expect(t.y).toBeGreaterThan(sand.y + sand.height - 40);
   });
 });
 

@@ -1,7 +1,8 @@
 /**
  * Font subsetter:  node scripts/build-fonts.mjs
  *
- * Cuts Cormorant Garamond (500, 600, 600 italic) and Jost (400, 500) down to
+ * Cuts Cormorant Garamond (500, 600, 600 italic), Jost (400, 500), Oswald (500, 700)
+ * and Permanent Marker down to
  * Basic Latin + Latin-1 + the few extras the site uses, ALWAYS including
  * Ś (U+015A) so the name never falls back to another face. Writes woff2 files
  * to app/fonts/, which app/layout.tsx loads with next/font/local.
@@ -12,8 +13,8 @@ import { fileURLToPath } from "node:url";
 import subsetFont from "subset-font";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const src = (family, style) =>
-  path.join(root, "node_modules", "@expo-google-fonts", family, style, `${family === "jost" ? "Jost" : "CormorantGaramond"}_${style}.ttf`);
+const NAMES = { jost: "Jost", "cormorant-garamond": "CormorantGaramond", oswald: "Oswald", "permanent-marker": "PermanentMarker" };
+const src = (family, style) => path.join(root, "node_modules", "@expo-google-fonts", family, style, `${NAMES[family]}_${style}.ttf`);
 const out = path.join(root, "app", "fonts");
 
 // Basic Latin, Latin-1 Supplement, then: Ś ś, dashes, quotes, bullet, ellipsis, arrows, diamond, primes
@@ -28,6 +29,10 @@ const faces = [
   ["cormorant-garamond", "600SemiBold_Italic", "cormorant-600-italic.woff2"],
   ["jost", "400Regular", "jost-400.woff2"],
   ["jost", "500Medium", "jost-500.woff2"],
+  // the clip's condensed display type, and the barista's marker (names on cups)
+  ["oswald", "500Medium", "oswald-500.woff2"],
+  ["oswald", "700Bold", "oswald-700.woff2"],
+  ["permanent-marker", "400Regular", "marker-400.woff2"],
 ];
 
 await mkdir(out, { recursive: true });

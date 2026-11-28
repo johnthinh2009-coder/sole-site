@@ -784,33 +784,205 @@
     "demo": true,
     "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
   },
-  "hero-cluster-desktop": {
-    "file": "/img/hero-cluster-desktop",
+  "cup-burgundy": {
+    "file": "/img/cup-burgundy",
     "widths": [
-      960,
-      1440,
-      1920,
-      2400
+      240,
+      360,
+      540,
+      720,
+      960
     ],
-    "width": 2400,
-    "height": 1350,
-    "alt": "Four ŚOLE takeaway cups: burgundy with the gold wordmark, ivory COFFEE, charcoal BAR, gold-beige BRUNCH",
-    "source": "rendered",
-    "demo": false
+    "width": 960,
+    "height": 1472,
+    "alt": "A burgundy ŚOLE takeaway cup",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
   },
-  "hero-cluster-phone": {
-    "file": "/img/hero-cluster-phone",
+  "cup-sand": {
+    "file": "/img/cup-sand",
     "widths": [
+      320,
       480,
       720,
       960,
+      1240
+    ],
+    "width": 1240,
+    "height": 1821,
+    "alt": "A sand ŚOLE takeaway cup with a black lid",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "cup-charcoal": {
+    "file": "/img/cup-charcoal",
+    "widths": [
+      280,
+      420,
+      640,
+      860,
+      1100
+    ],
+    "width": 1100,
+    "height": 1766,
+    "alt": "A charcoal ŚOLE takeaway cup",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "cup-charcoal-front": {
+    "file": "/img/cup-charcoal-front",
+    "widths": [
+      360,
+      540,
+      760,
+      1000,
       1200
     ],
     "width": 1200,
-    "height": 1500,
-    "alt": "Four ŚOLE takeaway cups: burgundy with the gold wordmark, ivory COFFEE, charcoal BAR, gold-beige BRUNCH",
-    "source": "rendered",
-    "demo": false
+    "height": 1909,
+    "alt": "A charcoal ŚOLE takeaway cup, straight on",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "cup-terracotta": {
+    "file": "/img/cup-terracotta",
+    "widths": [
+      240,
+      360,
+      540,
+      720,
+      960
+    ],
+    "width": 960,
+    "height": 1456,
+    "alt": "A terracotta ŚOLE takeaway cup",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "sticker-moka": {
+    "file": "/img/sticker-moka",
+    "widths": [
+      120,
+      200,
+      320,
+      480
+    ],
+    "width": 480,
+    "height": 573,
+    "alt": "A moka pot sticker",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "sticker-croissant": {
+    "file": "/img/sticker-croissant",
+    "widths": [
+      120,
+      200,
+      320,
+      480
+    ],
+    "width": 480,
+    "height": 374,
+    "alt": "A croissant sticker",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "sticker-bean": {
+    "file": "/img/sticker-bean",
+    "widths": [
+      100,
+      160,
+      240,
+      360
+    ],
+    "width": 360,
+    "height": 358,
+    "alt": "A coffee bean sticker",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "sticker-spritz": {
+    "file": "/img/sticker-spritz",
+    "widths": [
+      100,
+      160,
+      240,
+      360
+    ],
+    "width": 360,
+    "height": 661,
+    "alt": "A spritz glass sticker",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "sticker-arch": {
+    "file": "/img/sticker-arch",
+    "widths": [
+      120,
+      200,
+      320,
+      480
+    ],
+    "width": 480,
+    "height": 519,
+    "alt": "A lit arch sticker",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "pill-beans": {
+    "file": "/img/pill-beans",
+    "widths": [
+      180,
+      300,
+      480,
+      720
+    ],
+    "width": 720,
+    "height": 240,
+    "alt": "Roasted coffee beans",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "pill-latte": {
+    "file": "/img/pill-latte",
+    "widths": [
+      180,
+      300,
+      480,
+      720
+    ],
+    "width": 720,
+    "height": 240,
+    "alt": "Latte art",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "pill-focaccia": {
+    "file": "/img/pill-focaccia",
+    "widths": [
+      180,
+      300,
+      480,
+      720
+    ],
+    "width": 720,
+    "height": 240,
+    "alt": "Focaccia",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
   },
   "wax-seal": {
     "file": "/img/wax-seal",

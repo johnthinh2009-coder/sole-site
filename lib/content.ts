@@ -111,6 +111,12 @@ const siteSchema = z.object({
   about: z.object({ title: z.string(), quote: z.string(), captions: z.array(z.string()).length(4), close: z.string(), signoff: z.string() }),
   visit: z.object({ title: z.string(), opening: z.string(), findUs: z.object({ value: z.array(z.string()).length(3), demo: demoFlag }) }),
   footer: z.object({ tagline: z.string(), family: z.string(), demoNote: z.string(), functions: z.string() }),
+  clip: z.object({
+    shop: z.string(),
+    stats: z.array(z.object({ value: z.string(), label: z.string() })).length(3),
+    sauce: z.object({ label: z.string(), question: z.string(), left: z.array(z.string()).length(2), right: z.array(z.string()).length(2) }),
+  }),
+  nav: z.object({ lang: z.string() }),
 });
 
 /** Where a picture came from. */
@@ -292,8 +298,12 @@ export const nicheItems: MenuItem[] = siteData.niches.items.map((name) => {
 
 export const findUs = flagged(siteData.visit.findUs);
 
-/** the cup cluster, rendered from the three.js scene (npm run cup): the 16:9 and 4:5 frames; missing only before the first render */
-export const heroStills = { desktop: optionalImage("hero-cluster-desktop"), phone: optionalImage("hero-cluster-phone") };
+/** the clip set: the product-shot cups, die-cut stickers and image pills (_reference/clip) */
+export const clipImages = {
+  cups: { burgundy: image("cup-burgundy"), sand: image("cup-sand"), charcoal: image("cup-charcoal"), charcoalFront: image("cup-charcoal-front"), terracotta: image("cup-terracotta") },
+  stickers: { moka: image("sticker-moka"), croissant: image("sticker-croissant"), bean: image("sticker-bean"), spritz: image("sticker-spritz"), arch: image("sticker-arch") },
+  pills: { beans: image("pill-beans"), latte: image("pill-latte"), focaccia: image("pill-focaccia") },
+};
 
 export const allImages: ImageAsset[] = Object.keys(imagesData).map(image);
 
