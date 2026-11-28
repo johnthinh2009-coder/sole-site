@@ -3,31 +3,33 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import { clipImages, site } from "@/lib/content";
+import { site } from "@/lib/content";
 import { auth, firstName, useSession } from "@/lib/auth";
 import { societyActions, useSocietyCard } from "@/lib/store";
 import { noSubscription, useReducedMotion } from "@/components/Reservation";
-import { Picture } from "@/components/Picture";
+import { LabelCup } from "@/components/LabelCup";
+import { OrderLabel } from "@/components/OrderLabel";
 
 type Mode = "login" | "signup";
 type Field = "name" | "email" | "password";
 type Errors = Partial<Record<Field | "form", string>>;
 /** what the cup is doing: resting, scribbled out after a mistake, or on the way in */
+/** what the cup is doing: resting, scribbled out after a mistake, or on the way in */
 type CupState = "rest" | "error" | "member" | "success";
 
-/** a sign-in writes the name and pops the lid; a new member also gets the sticker and the punch card */
-const SIGNIN_MS = 1300;
-const MEMBER_MS = 2000;
+/** success: the underline and heart (0–0.9s), the lid presses on (0.5–1.2s), the half turn (from 1.1s), then on */
+const TURN_MS = 1100;
+const DONE_MS = 2500;
 
 /**
- * Sign in / Create account, "your name on the cup": the sand cup large, the
- * form in a centred column under it. Creating an account, the first name is
- * written on the cup in barista marker as it is typed (never the email or the
- * password). Signing in, the cup says ŚOLE until it works, then the member's
- * name writes on, the lid pops and you go on to /society (or ?next=). A mistake
- * scribbles over the name, with a plain message. A new account gets a MEMBER
- * sticker slapped on, then the punch card with its first hole. All auth goes
- * through lib/auth.
+ * Sign in / Create account: the barista writes your name on the cup. The sand cup stands under
+ * the spotlight with a white order label on it (NAME, DRINK, ☐ EXTRA SHOT). As you type, the
+ * label is written in marker, letter by letter: the first name when creating an account, the
+ * part of the email before the @ when signing in. The password is never written: while it is
+ * typed the EXTRA SHOT box gets a tick. Success: an underline and a small heart, the lid presses
+ * on, the cup makes a half turn, and you go on to /society (or ?next=); a new member also gets a
+ * MEMBER sticker. A mistake scribbles the name out, with a plain message. The inputs are real
+ * (labels, keyboard, password managers). All auth goes through lib/auth.
  */
 export function AuthForm({ mode: initialMode }: { mode: Mode }) {
   const uid = useId();
@@ -42,6 +44,7 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
   const [busy, setBusy] = useState(false);
   const [state, setState] = useState<CupState>("rest");
   const [scribble, setScribble] = useState(0);
+  const [turn, setTurn] = useState(false);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
 
@@ -82,13 +85,14 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
     const target = next && next.startsWith("/") && !next.startsWith("//") ? next : "/society/";
     if (reduced) return router.push(target);
     setState(mode === "signup" ? "member" : "success");
-    timers.current.push(window.setTimeout(() => router.push(target), mode === "signup" ? MEMBER_MS : SIGNIN_MS));
+    timers.current.push(window.setTimeout(() => setTurn(true), TURN_MS));
+    timers.current.push(window.setTimeout(() => router.push(target), DONE_MS));
   };
 
   if (session && (state === "rest" || state === "error")) {
     return (
       <div className="cupgate" data-testid="login-cup">
-        <Cup name={firstName(session.name)} state="rest" scribble={0} />
+        <Cup name={firstName(session.name)} state="rest" scribble={0} turn={false} extraShot={false} />
         <div className="cupgate-body" data-testid="account-panel">
           <h1 className="cupgate-title cond">Hello, {firstName(session.name)}.</h1>
           <p className="cupgate-sub">You&rsquo;re signed in as {session.email}.</p>
@@ -133,13 +137,12 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
     </div>
   );
 
-  // on the cup: the first name as it is typed (create account); signing in, just the cup's own ŚOLE until it works, then the member's name
-  const typed = firstName(values.name.trim()).slice(0, 12);
-  const onCup = mode === "signup" ? typed : state === "success" && session ? firstName(session.name).slice(0, 12) : "";
+  // on the label: the first name (create account) or what comes before the @ (sign in); never the password
+  const onLabel = (mode === "signup" ? firstName(values.name.trim()) : values.email.split("@")[0].trim()).slice(0, 14);
 
   return (
     <div className="cupgate" data-state={state} data-testid="login-cup">
-      <Cup name={onCup} state={state} scribble={scribble} />
+      <Cup name={onLabel} state={state} scribble={scribble} turn={turn} extraShot={values.password.length > 0} />
       <div className="cupgate-body">
         <p className="label">The ŚOLE Society</p>
         <h1 className="cupgate-title cond">{mode === "signup" ? site.auth.signup : site.auth.login}</h1>
@@ -170,48 +173,33 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
   );
 }
 
-/**
- * The sand cup with a name written across it in barista marker, slightly
- * curved to the cup. New letters draw in stroke by stroke. The lid is the same
- * photo, clipped, so it can pop on success.
- */
-function Cup({ name, state, scribble }: { name: string; state: CupState; scribble: number }) {
-  const cup = clipImages.cups.sand;
-  const letters = [...name];
+/** The cup and its order label; a new member's cup also gets the MEMBER sticker. */
+function Cup({ name, state, scribble, turn, extraShot }: { name: string; state: CupState; scribble: number; turn: boolean; extraShot: boolean }) {
+  const won = state === "success" || state === "member";
   return (
-    <div className="cupname" data-state={state} aria-hidden="true">
-      <div className="cupname-cup" style={{ ["--ar" as string]: `${cup.width / cup.height}` }}>
-        <Picture image={cup} sizes="(max-width: 767px) 44vw, 220px" alt="" eager className="cupname-body" />
-        <Picture image={cup} sizes="(max-width: 767px) 44vw, 220px" alt="" eager className="cupname-lid" />
-        <svg className="cupname-ink" viewBox="0 0 200 100" data-testid="cup-name">
-          <path id="cup-curve" d="M14 58 Q100 76 186 58" fill="none" />
-          <text textAnchor="middle" fontSize={letters.length > 8 ? 26 : 32}>
-            <textPath href="#cup-curve" startOffset="50%">
-              {letters.map((letter, i) => (
-                <tspan key={`${i}-${letter}`} className="cupname-letter">
-                  {letter}
-                </tspan>
-              ))}
-            </textPath>
-          </text>
-          {state === "error" && <path key={scribble} className="cupname-scribble" d="M30 70 L60 44 L78 74 L102 42 L120 76 L146 44 L168 72" pathLength={1} data-testid="cup-scribble" />}
-        </svg>
-        {state === "member" && (
-          <span className="cupname-sticker" data-testid="member-sticker">
-            Member
-          </span>
-        )}
-      </div>
-      {state === "member" && (
-        <div className="cupname-card" data-testid="welcome-card">
-          <span className="cupname-card-title">The ŚOLE Society</span>
-          <span className="cupname-holes">
-            {Array.from({ length: 8 }, (_, i) => (
-              <span key={i} className="cupname-hole" data-punched={i === 0 || undefined} />
-            ))}
-          </span>
-        </div>
-      )}
+    <div className="cupname" aria-hidden="true">
+      <LabelCup
+        moment={won ? "success" : state === "error" ? "error" : "rest"}
+        turn={turn}
+        sizes="(max-width: 767px) 44vw, 240px"
+        extra={
+          state === "member" && (
+            <span className="cupname-sticker" data-testid="member-sticker">
+              Member
+            </span>
+          )
+        }
+      >
+        <OrderLabel
+          rows={[
+            { field: "Name", text: name, testId: "cup-name" },
+            { field: "Drink", text: "" },
+          ]}
+          check={{ label: "Extra shot", on: extraShot }}
+          state={won ? "success" : state === "error" ? "error" : "rest"}
+          attempt={scribble}
+        />
+      </LabelCup>
     </div>
   );
 }

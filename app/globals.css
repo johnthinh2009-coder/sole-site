@@ -835,6 +835,41 @@ hr {
 .spot--stage .note {
   color: rgb(246 240 230 / 0.6);
 }
+/* forms and buttons on the stage: ivory lines, the main button sand with burgundy lettering */
+.spot--stage {
+  --error: #f2a48e;
+}
+.spot--stage .field > span,
+.spot--stage .field > label {
+  color: rgb(246 240 230 / 0.7);
+}
+.spot--stage .field input,
+.spot--stage .field select,
+.spot--stage .field textarea {
+  border-bottom-color: rgb(246 240 230 / 0.3);
+  color: var(--ivory);
+}
+.spot--stage .field input::placeholder,
+.spot--stage .field textarea::placeholder {
+  color: rgb(246 240 230 / 0.4);
+}
+.spot--stage .field-line::after {
+  background: var(--sand);
+}
+.spot--stage .btn-primary {
+  background: var(--sand);
+  color: var(--burgundy-deep);
+}
+.spot--stage .btn-primary:hover:not(:disabled) {
+  background: #e6c690;
+}
+.spot--stage .btn-ghost {
+  box-shadow: inset 0 0 0 1px rgb(217 181 122 / 0.6);
+  color: var(--ivory);
+}
+.spot--stage .btn-ghost:hover:not(:disabled) {
+  background: rgb(217 181 122 / 0.12);
+}
 @media (prefers-reduced-motion: reduce) {
   .spot-cone,
   .spot-pool {
