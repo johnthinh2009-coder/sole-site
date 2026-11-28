@@ -100,7 +100,21 @@ const siteSchema = z.object({
   auth: z.object({ login: z.string(), signup: z.string() }),
   about: z.object({ title: z.string(), quote: z.string(), captions: z.array(z.string()).length(4), close: z.string(), signoff: z.string() }),
   visit: z.object({ title: z.string(), opening: z.string(), findUs: z.object({ value: z.array(z.string()).length(3), demo: demoFlag }) }),
-  footer: z.object({ tagline: z.string(), family: z.string(), demoNote: z.string(), functions: z.string() }),
+  footer: z.object({
+    tagline: z.string(),
+    family: z.string(),
+    demoNote: z.string(),
+    functions: z.string(),
+    receipt: z.object({
+      order: z.string(),
+      items: z.array(z.object({ label: z.string(), note: z.string(), href: z.string() })),
+      aboutVisit: z.tuple([z.string(), z.string()]),
+      total: z.tuple([z.string(), z.string()]),
+      thanks: z.string(),
+      family: z.string(),
+      demo: z.string(),
+    }),
+  }),
   clip: z.object({
     shop: z.string(),
     stats: z.array(z.object({ value: z.string(), label: z.string() })).length(3),

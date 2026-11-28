@@ -116,30 +116,52 @@ test("desktop: a thin nav with no bar at the top, cream once scrolled (dark on t
   await expect.poll(() => nav.evaluate((el) => getComputedStyle(el).backgroundColor)).toMatch(/^rgba?\(243, 233, 221/);
 });
 
-test("the footer: a burgundy band, address and hours flagged as samples, the links, the family line", async ({ page }) => {
+test("the footer is a receipt on the dark stage: it prints out of a slot line by line, its line items are links with a highlighter on hover, today's hours in bold, and the barcode goes back to the top", async ({ page }) => {
   await skipIntro(page);
+  // Saturday 28 November 2026, 10:15am: open
+  await page.clock.setFixedTime(new Date(2026, 10, 28, 10, 15));
   await page.goto("/about/");
   const footer = page.getByTestId("footer");
-  expect(await footer.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(91, 18, 32)");
-  await expect(footer.locator(".footer-pendant, .pendant")).toHaveCount(0);
-  // no giant wordmark any more: the band starts with the four columns
-  await expect(page.getByTestId("footer-wordmark")).toHaveCount(0);
-  const grid = (await footer.locator(".footer-grid").boundingBox())!;
-  expect(grid.y - (await footer.boundingBox())!.y).toBeLessThan(70);
-  await expect(footer).toContainText("Our family of cafés: Lumi Lane · Lightsview — Le Bon · Dernancourt");
-  await expect(page.getByTestId("footer-visit")).toContainText("Shop 0, St Clair, SA 5011");
-  await expect(page.getByTestId("footer-visit").locator("[data-demo]")).toHaveCount(1);
-  await expect(footer.locator(".footer-hours")).toContainText("Monday – Friday");
-  await expect(footer.locator(".footer-hours [data-demo]").first()).toBeVisible();
-  await expect(page.getByTestId("footer-functions")).toHaveAttribute("href", "/book/?type=function");
-  await expect(page.getByTestId("footer-functions")).toHaveText("Functions & Catering");
-  await expect(footer.getByRole("link", { name: /sole\.coffee\.house\.bar/ })).toHaveAttribute("href", "https://www.instagram.com/sole.coffee.house.bar/");
-  // the family line is text only: no links to the sister venues
-  await expect(footer.locator(".footer-family a")).toHaveCount(0);
-  // every footer link goes somewhere real
-  for (const href of await footer.locator("nav a").evaluateAll((els) => els.map((el) => el.getAttribute("href")))) {
+  expect(await footer.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/rgb\(42, 10, 16\)/);
+  const wrap = page.getByTestId("receipt-wrap");
+  await expect(wrap).toHaveAttribute("data-print", "wait");
+  await footer.scrollIntoViewIfNeeded();
+  await expect(wrap).toHaveAttribute("data-print", "go");
+  const receipt = page.getByTestId("receipt");
+  await expect(receipt).toHaveCSS("animation-name", "rc-print");
+  expect(await receipt.locator(".rc-row").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("rc-line");
+  // ivory thermal paper, about 520px, torn top and bottom, a monospace face under a condensed head
+  // (the strip is 520px; its slight curl leans it a few px wider in perspective)
+  expect(await wrap.evaluate((el) => (el as HTMLElement).offsetWidth)).toBe(520);
+  expect(await receipt.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/mono|Menlo|Consolas/i);
+  expect(await receipt.locator(".rc-head").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/oswald/i);
+  expect(await receipt.evaluate((el) => getComputedStyle(el, "::after").backgroundImage)).toMatch(/linear-gradient/);
+  await expect(receipt.locator(".rc-head")).toHaveText("ŚOLE · COFFEE HOUSE & BAR");
+  await expect(receipt).toContainText("ORDER #ŚOLE-0001");
+  await expect(page.getByTestId("receipt-time")).toHaveText("28 NOV 2026 · 10:15");
+  // the pages as line items, each a link
+  await expect(receipt.locator(".rc-item .rc-label")).toHaveText(["Menu", "Book a table", "The ŚOLE Society", "Functions & Catering", "About", "Visit"]);
+  for (const href of await receipt.locator("a.rc-item").evaluateAll((els) => els.map((el) => el.getAttribute("href")))) {
     expect(href).toMatch(/^\/(menu|book|society|about|visit)\//);
   }
+  await expect(page.getByTestId("footer-functions")).toHaveAttribute("href", "/book/?type=function");
+  const item = receipt.locator(".rc-item").nth(1);
+  await item.hover();
+  await expect.poll(() => item.evaluate((el) => new DOMMatrix(getComputedStyle(el, "::before").transform).a)).toBeGreaterThan(0.95);
+  // hours: today in bold, open now
+  await expect(page.getByTestId("receipt-status")).toHaveText("● Open now");
+  await expect(receipt.locator(".rc-row[data-today]")).toContainText("Saturday – Sunday");
+  expect(await receipt.locator(".rc-row[data-today]").evaluate((el) => getComputedStyle(el).fontWeight)).toBe("700");
+  await expect(receipt.locator("[data-demo]").first()).toHaveAttribute("aria-describedby", "demo-note");
+  await expect(footer.getByRole("link", { name: /sole\.coffee\.house\.bar/ })).toHaveAttribute("href", "https://www.instagram.com/sole.coffee.house.bar/");
+  await expect(receipt).toContainText("A little European charm");
+  await expect(receipt).toContainText("THANK YOU · COME AGAIN");
+  await expect(receipt).toContainText("Our family: Lumi Lane · Le Bon");
+  // two of the crew peek round the edges
+  await expect(footer.locator(".rc-peek img")).toHaveCount(2);
+  // the barcode takes you back to the top
+  await page.getByTestId("back-to-top").click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 test("a demo with placeholders: noindex, no structured data, a robots.txt that disallows everything", async ({ page, request }) => {
@@ -153,5 +175,5 @@ test("a demo with placeholders: noindex, no structured data, a robots.txt that d
   expect(robots).toMatch(/User-Agent: \*/i);
   expect(robots).toMatch(/Disallow: \/\s*$/m);
   // the footer says so, in small grey text, on every page
-  await expect(page.getByTestId("footer-demo-note")).toHaveText("Demo website — menu, prices, hours and contact details are placeholders.");
+  await expect(page.getByTestId("footer-demo-note")).toHaveText("*Demo: prices & details are placeholders.");
 });

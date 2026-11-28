@@ -137,7 +137,43 @@
     "tagline": "COFFEE HOUSE & BAR",
     "family": "Our family of cafés: Lumi Lane · Lightsview — Le Bon · Dernancourt",
     "demoNote": "Demo website — menu, prices, hours and contact details are placeholders.",
-    "functions": "Functions & Catering"
+    "functions": "Functions & Catering",
+    "receipt": {
+      "order": "ORDER #ŚOLE-0001",
+      "items": [
+        {
+          "label": "Menu",
+          "note": "30+ dishes",
+          "href": "/menu/"
+        },
+        {
+          "label": "Book a table",
+          "note": "seats 1–8",
+          "href": "/book/"
+        },
+        {
+          "label": "The ŚOLE Society",
+          "note": "8 = 1 free",
+          "href": "/society/"
+        },
+        {
+          "label": "Functions & Catering",
+          "note": "",
+          "href": "/book/?type=function"
+        }
+      ],
+      "aboutVisit": [
+        "About",
+        "Visit"
+      ],
+      "total": [
+        "A little European charm",
+        "A lot of soul"
+      ],
+      "thanks": "THANK YOU · COME AGAIN",
+      "family": "Our family: Lumi Lane · Le Bon",
+      "demo": "*Demo: prices & details are placeholders."
+    }
   },
   "clip": {
     "_note": "Home intro, hero and section 2, verbatim from the clip rebuild brief.",

@@ -249,70 +249,320 @@ html:has(main.spot--stage) .nav .cart-count {
   flex: 1;
 }
 
-/* ───────────────────────── Footer: a burgundy band ───────────────────────── */
+/* ───────────────────────── Footer: the end-of-day receipt ───────────────────────── */
 
 .footer {
-  background: var(--burgundy);
-  color: rgb(246 240 230 / 0.86);
-  padding-block: clamp(2.6rem, 5vw, 3.6rem) clamp(1.8rem, 3vw, 2.4rem);
+  --cone-a: 16deg;
+  --cone-o: 0.55;
+  display: grid;
+  justify-items: center;
+  padding-block: clamp(3rem, 6vw, 4.5rem) clamp(3.5rem, 7vw, 5rem);
   overflow: hidden;
 }
-.footer-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2rem;
-  font-size: 0.98rem;
+.rc-wrap {
+  position: relative;
+  width: min(92%, 520px);
+  padding-top: 14px;
+  /* the paper's own shadow, following its torn edges */
+  filter: drop-shadow(0 22px 26px rgb(0 0 0 / 0.55)) drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
 }
-.footer-h {
-  margin-bottom: 0.7rem;
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.22em;
+/* the printer's slot it comes out of */
+.rc-slot {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: 0;
+  z-index: 3;
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #050102, #1c0609);
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.06);
+}
+/* the strip: ivory thermal paper, a very slight curl, torn zig-zag top and bottom */
+.rc {
+  --paper: #f8f4ec;
+  position: relative;
+  padding: 1.6rem clamp(1.2rem, 5vw, 2.2rem) 1.5rem;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.05), rgb(0 0 0 / 0) 18px),
+    linear-gradient(90deg, rgb(0 0 0 / 0.04), rgb(0 0 0 / 0) 6%, rgb(0 0 0 / 0) 94%, rgb(0 0 0 / 0.05)),
+    var(--paper);
+  color: #2a2422;
+  font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  transform: perspective(900px) rotateX(1.5deg);
+  transform-origin: 50% 0;
+}
+/* the torn edges: a row of small triangles in the paper colour */
+.rc::before,
+.rc::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background:
+    linear-gradient(135deg, var(--paper) 50%, transparent 50%) 0 0 / 14px 7px repeat-x,
+    linear-gradient(225deg, var(--paper) 50%, transparent 50%) 7px 0 / 14px 7px repeat-x;
+}
+.rc::before {
+  top: -7px;
+  transform: scaleY(-1);
+}
+.rc::after {
+  bottom: -7px;
+}
+/* printing: the strip slides down out of the slot, the lines come up one after another */
+.rc-wrap[data-print="wait"] .rc {
+  clip-path: inset(0 0 100% 0);
+}
+.rc-wrap[data-print="go"] .rc {
+  animation: rc-print 1.2s cubic-bezier(0.25, 0.6, 0.3, 1) both;
+}
+@keyframes rc-print {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 -40px;
+  }
+  to {
+    clip-path: inset(-20px -20px -20px -20px);
+    translate: 0 0;
+  }
+}
+.rc-wrap[data-print] .rc > *,
+.rc-wrap[data-print] .rc-items > li {
+  opacity: 0;
+}
+.rc-wrap[data-print="go"] .rc > *,
+.rc-wrap[data-print="go"] .rc-items > li {
+  animation: rc-line 0.3s ease-out calc(0.25s + var(--l, 0) * 0.05s) forwards;
+}
+@keyframes rc-line {
+  to {
+    opacity: 1;
+  }
+}
+.rc-wrap[data-print="go"] .rc > nav {
+  animation-delay: 0s;
+  animation-duration: 0.01s;
+}
+.rc-head {
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  text-align: center;
   text-transform: uppercase;
-  color: var(--sand);
+  color: var(--burgundy);
 }
-.footer-col p + p {
-  margin-top: 0.2rem;
+.rc-sub {
+  margin-bottom: 0.8rem;
+  text-align: center;
+  text-transform: uppercase;
 }
-.footer-hours li + li {
-  margin-top: 0.2rem;
-}
-.footer-hours li > span:first-child {
-  color: rgb(246 240 230 / 0.66);
-}
-.footer-nav a,
-.footer-col > a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  transition: color 0.2s;
-}
-.footer-nav ul {
-  display: grid;
-}
-.footer-nav a:hover,
-.footer-col > a:hover {
-  color: var(--sand);
-}
-.footer-base {
+.rc-row {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.6rem 2rem;
-  margin-top: clamp(2rem, 4vw, 3rem);
-  padding-top: 1.2rem;
-  border-top: 1px solid rgb(217 181 122 / 0.25);
-  font-size: 0.86rem;
+  gap: 1rem;
+  text-transform: uppercase;
 }
-.footer-family {
-  color: var(--sand);
+.rc-row[data-today] {
+  font-weight: 700;
 }
-.footer-demo {
-  color: rgb(246 240 230 / 0.62);
+.rc-strong {
+  font-weight: 700;
 }
-@media (max-width: 899px) {
-  .footer-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.rc-rule {
+  margin: 0.7rem 0;
+  border: 0;
+  border-top: 1.5px dashed rgb(42 36 34 / 0.45);
+}
+.rc-items {
+  display: grid;
+  gap: 0.1rem;
+}
+.rc-item {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-height: 34px;
+  padding: 0.25rem 0.3rem;
+  margin-inline: -0.3rem;
+  text-transform: uppercase;
+  color: inherit;
+  isolation: isolate;
+}
+/* a sand highlighter swipe behind it on hover, and the arrow nudges on */
+.rc-item::before {
+  content: "";
+  position: absolute;
+  inset: 4px 0;
+  z-index: -1;
+  border-radius: 2px;
+  background: rgb(217 181 122 / 0.55);
+  transform: scaleX(0) skewX(-8deg);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease);
+}
+.rc-item:hover::before,
+.rc-item:focus-visible::before {
+  transform: scaleX(1) skewX(-8deg);
+}
+.rc-item:focus-visible {
+  outline: 2px solid var(--burgundy);
+  outline-offset: 2px;
+}
+.rc-dots {
+  flex: 1;
+  min-width: 1rem;
+  border-bottom: 2px dotted rgb(42 36 34 / 0.45);
+  translate: 0 -4px;
+}
+.rc-arrow {
+  transition: transform 0.3s var(--ease);
+}
+.rc-item:hover .rc-arrow,
+.rc-item:focus-visible .rc-arrow {
+  transform: translate3d(5px, 0, 0);
+}
+.rc-pair {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+.rc-item--grow {
+  flex: 1;
+}
+.rc-mid {
+  text-transform: uppercase;
+}
+.rc-link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.rc-link:focus-visible,
+.rc-barcode:focus-visible {
+  outline: 2px solid var(--burgundy);
+  outline-offset: 2px;
+}
+.rc-thanks {
+  margin-top: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.12em;
+}
+.rc-barcode {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  margin-top: 0.8rem;
+  padding: 0.4rem 0;
+  color: inherit;
+}
+.rc-barcode-bars {
+  width: min(78%, 280px);
+  height: 44px;
+  fill: #2a2422;
+}
+.rc-barcode-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.rc-barcode:hover .rc-barcode-label {
+  text-decoration: underline;
+}
+.rc-small {
+  margin-top: 0.5rem;
+  font-size: 0.68rem;
+  text-align: center;
+  color: rgb(42 36 34 / 0.7);
+}
+/* two of the cup crew peek round the edges, waving */
+.rc-peek {
+  position: absolute;
+  z-index: -1;
+  width: clamp(60px, 9vw, 90px);
+  aspect-ratio: 560 / 410;
+}
+.rc-peek img {
+  width: 100%;
+  height: auto;
+}
+.rc-peek--l {
+  left: -11%;
+  top: 34%;
+  rotate: -72deg;
+  transform-origin: 50% 100%;
+  animation: rc-peek-l 3.2s ease-in-out infinite;
+}
+.rc-peek--r {
+  right: -11%;
+  top: 58%;
+  rotate: 72deg;
+  transform-origin: 50% 100%;
+  animation: rc-peek-r 3.6s ease-in-out 0.8s infinite;
+}
+@keyframes rc-peek-l {
+  0%,
+  100% {
+    transform: translate3d(14px, 0, 0);
+  }
+  40%,
+  70% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+  55% {
+    transform: translate3d(0, 0, 0) rotate(3deg);
+  }
+}
+@keyframes rc-peek-r {
+  0%,
+  100% {
+    transform: translate3d(-14px, 0, 0);
+  }
+  40%,
+  70% {
+    transform: translate3d(0, 0, 0) rotate(4deg);
+  }
+  55% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+  }
+}
+@media (max-width: 599px) {
+  /* on a phone one sits on the top edge */
+  .rc-peek--l {
+    display: none;
+  }
+  .rc-peek--r {
+    top: -30px;
+    right: 10%;
+    z-index: 4;
+    rotate: 0deg;
+    animation-name: rc-peek-top;
+  }
+  @keyframes rc-peek-top {
+    0%,
+    100% {
+      transform: none;
+    }
+    50% {
+      transform: rotate(-4deg);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc-peek,
+  .rc-wrap[data-print] .rc,
+  .rc-wrap[data-print] .rc > *,
+  .rc-wrap[data-print] .rc-items > li {
+    animation: none;
+    opacity: 1;
+    clip-path: none;
   }
 }
 
