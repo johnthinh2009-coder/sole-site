@@ -248,32 +248,6 @@ hr {
 .text-link:hover {
   text-decoration-color: currentColor;
 }
-/* a link that reads as a line of type: "See the full menu →" */
-.arrow-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7rem;
-  min-height: 44px;
-  font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: 0.78rem;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  color: var(--burgundy);
-}
-.arrow-link::after {
-  content: "";
-  width: 30px;
-  height: 1px;
-  background: currentColor;
-  transition: width 0.35s var(--ease);
-}
-.arrow-link:hover::after {
-  width: 46px;
-}
-.on-dark .arrow-link {
-  color: var(--gold-light);
-}
 
 /* a placeholder value: a thin dotted gold underline, described as "Sample information" */
 .demo-value {
@@ -316,20 +290,6 @@ hr {
 }
 .btn-ghost:hover:not(:disabled) {
   background: rgb(132 100 58 / 0.1);
-}
-.btn-gold {
-  box-shadow: inset 0 0 0 1px var(--gold);
-  color: var(--gold-light);
-}
-.btn-gold:hover:not(:disabled) {
-  background: rgb(176 141 87 / 0.14);
-}
-.btn-ivory {
-  background: var(--ivory);
-  color: var(--burgundy);
-}
-.btn-ivory:hover:not(:disabled) {
-  background: #fff;
 }
 .btn:disabled {
   opacity: 0.45;
@@ -558,10 +518,6 @@ hr {
   --mark: url("/brand/wordmark-sole.svg");
   aspect-ratio: 506 / 290;
 }
-.mark-lockup {
-  --mark: url("/brand/logo-sole-lockup.svg");
-  aspect-ratio: 514 / 310;
-}
 
 /* ───────── the clip's type: huge condensed display with inline image pills ───────── */
 .cond {
@@ -639,21 +595,6 @@ hr {
   }
   .split-head--stack .split-intro {
     justify-self: start;
-  }
-}
-/* a die-cut sticker that pops in */
-.pop-in {
-  animation: pop-in 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) both;
-}
-@keyframes pop-in {
-  0% {
-    transform: scale(0);
-  }
-  70% {
-    transform: scale(1.08);
-  }
-  100% {
-    transform: scale(1);
   }
 }
 

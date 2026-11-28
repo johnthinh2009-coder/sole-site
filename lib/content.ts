@@ -317,7 +317,5 @@ export function crew(who: CrewWho, pose: CrewPose): ImageAsset {
 }
 export const crewSign = image("crew-sign-board");
 
-export const allImages: ImageAsset[] = Object.keys(imagesData).map(image);
-
 export const siteUrl = "https://sole.example";
 export const pageTitle = `${business.fullName} · St Clair`;

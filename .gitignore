@@ -7,6 +7,7 @@
 npm-debug.log*
 *.log
 .env*
+!.env.example
 .vercel
 *.tsbuildinfo
 next-env.d.ts
@@ -18,3 +19,7 @@ next-env.d.ts
 
 # QA captures (re-creatable: npm run shots)
 /qa
+
+# kept outside the repo
+/_reference
+../sole-archive

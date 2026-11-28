@@ -19,12 +19,15 @@
  * run `npm run images`, and set  "image": "<id>"  on the item in content/menu.json.
  */
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const ref = (...p) => path.join(root, "_reference", ...p);
+// the source images live outside the repo, in ../sole-archive/_reference (or ./_reference if copied back)
+const refRoot = existsSync(path.join(root, "_reference")) ? path.join(root, "_reference") : path.join(root, "..", "sole-archive", "_reference");
+const ref = (...p) => path.join(refRoot, ...p);
 const v2 = (name) => ref("v2-images", `${name}.png`);
 const outDir = path.join(root, "public", "img");
 const DEMO_NOTE = "AI-generated demo (Codex v2 set) — replace with a real photo when available";
@@ -187,10 +190,6 @@ async function bean(contour) {
   const meta = (side) => ({ alt: "", source: "ai-demo", note: DEMO_NOTE, from: "intro-bean.png", shows: `coffee bean, ${side} half` });
   for (const side of ["l", "r"]) {
     await emit(`bean-${side}`, fromRaw(halves[side], CW, CH), meta(side === "l" ? "left" : "right"), [240, 360, 485], { alpha: true, quality: 58 });
-    // the soft-focus copy for the hero, blurred once here rather than in the browser
-    const pad = 40;
-    const blurred = fromRaw(halves[side], CW, CH).extend({ top: pad, bottom: pad, left: pad, right: pad, background: { r: 0, g: 0, b: 0, alpha: 0 } }).blur(3.2);
-    await emit(`bean-${side}-soft`, blurred, meta(`${side === "l" ? "left" : "right"}, soft focus`), [280, 420, 565], { alpha: true, quality: 52 });
   }
   return { crop: BEAN_CROP, ratio: BEAN_H };
 }
@@ -283,7 +282,6 @@ const NICHES = [
 ];
 const ABOUT = [
   ["about-hero-land", "The fluted counter at ŚOLE, the burgundy wall and its lit arches behind", "Venue interior", [960, 1440, 1536]],
-  ["about-hero-port", "The fluted counter at ŚOLE, the burgundy wall and its lit arches behind", "Venue interior", [480, 768, 1024]],
   ["about-detail-pendant", "An amber ribbed-glass pendant glowing against the burgundy wall", "Venue fixture", [400, 640, 1024]],
   ["about-detail-cups", "A stack of patterned paper cups beside a brass tamper", "Venue equipment", [400, 640, 1024]],
   ["about-detail-hands", "Hands pouring latte art into a cappuccino", "Cappuccino", [480, 800, 1200, 1536]],

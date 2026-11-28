@@ -41,20 +41,6 @@
     "demo": true,
     "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
   },
-  "bean-l-soft": {
-    "file": "/img/bean-l-soft",
-    "widths": [
-      280,
-      420,
-      565
-    ],
-    "width": 565,
-    "height": 714,
-    "alt": "",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
-  },
   "bean-r": {
     "file": "/img/bean-r",
     "widths": [
@@ -64,20 +50,6 @@
     ],
     "width": 485,
     "height": 634,
-    "alt": "",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
-  },
-  "bean-r-soft": {
-    "file": "/img/bean-r-soft",
-    "widths": [
-      280,
-      420,
-      565
-    ],
-    "width": 565,
-    "height": 714,
     "alt": "",
     "source": "ai-demo",
     "demo": true,
@@ -550,20 +522,6 @@
     ],
     "width": 1536,
     "height": 1024,
-    "alt": "The fluted counter at ŚOLE, the burgundy wall and its lit arches behind",
-    "source": "ai-demo",
-    "demo": true,
-    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
-  },
-  "about-hero-port": {
-    "file": "/img/about-hero-port",
-    "widths": [
-      480,
-      768,
-      1024
-    ],
-    "width": 1024,
-    "height": 1536,
     "alt": "The fluted counter at ŚOLE, the burgundy wall and its lit arches behind",
     "source": "ai-demo",
     "demo": true,
