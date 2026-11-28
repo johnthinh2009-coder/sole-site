@@ -1,0 +1,88 @@
+"use client";
+
+import { useMemo, useRef } from "react";
+import qrcode from "qrcode-generator";
+import { RoundMark } from "@/components/graphic/RoundMark";
+
+/** A QR code as one SVG path (one square per dark module), crisp at any size. */
+function Qr({ value }: { value: string }) {
+  const { size, d } = useMemo(() => {
+    const qr = qrcode(0, "M");
+    qr.addData(value);
+    qr.make();
+    const n = qr.getModuleCount();
+    let path = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) path += `M${c + 2} ${r + 2}h1v1h-1z`;
+    return { size: n + 4, d: path };
+  }, [value]);
+  return (
+    <svg className="wpass-qr" viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Membership QR code" data-testid="pass-qr" shapeRendering="crispEdges">
+      <rect width={size} height={size} fill="#fff" />
+      <path d={d} fill="#1e1a18" />
+    </svg>
+  );
+}
+
+/**
+ * Add to Apple Wallet / Add to Google Wallet, as a preview: each opens a modal with the pass as
+ * it would look in the wallet (burgundy, the ŚOLE mark, the member's name, stamps x/8 and a QR
+ * code for the counter). No real pass is made: a .pkpass needs an Apple Developer certificate and
+ * a signing server, which this front-end demo does not have.
+ *
+ * The buttons are plain text buttons in the wallets' black. The official "Add to Apple Wallet" and
+ * "Add to Google Wallet" badge artwork must be used unaltered and comes from Apple and Google
+ * under their guidelines; drop it in here (public/wallet/) once it has been downloaded from them.
+ */
+export function WalletPass({ name, number, stamps, of }: { name: string; number: string; stamps: number; of: number }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const open = () => dialog.current?.showModal();
+  return (
+    <div className="wallet">
+      <div className="wallet-buttons">
+        <button type="button" className="wallet-btn" onClick={open} data-testid="wallet-apple">
+          <span className="wallet-btn-small">Add to</span> Apple Wallet
+        </button>
+        <button type="button" className="wallet-btn" onClick={open} data-testid="wallet-google">
+          <span className="wallet-btn-small">Add to</span> Google Wallet
+        </button>
+      </div>
+      <dialog ref={dialog} className="wpass-dialog" aria-labelledby="wpass-title" data-testid="pass-preview" onClick={(event) => event.target === dialog.current && dialog.current?.close()}>
+        <div className="wpass-wrap">
+          <div className="wpass" data-testid="pass">
+            <div className="wpass-top">
+              <RoundMark className="wpass-mark" size={40} compact />
+              <span className="wpass-brand">ŚOLE</span>
+              <span className="wpass-kind">Society</span>
+            </div>
+            <div className="wpass-row">
+              <div>
+                <p className="wpass-label">Member</p>
+                <p id="wpass-title" className="wpass-name" data-testid="pass-name">
+                  {name || "Your name"}
+                </p>
+              </div>
+              <div className="wpass-right">
+                <p className="wpass-label">Stamps</p>
+                <p className="wpass-stamps" data-testid="pass-stamps">
+                  {stamps}/{of}
+                </p>
+              </div>
+            </div>
+            <div className="wpass-code">
+              <Qr value={`SOLE-SOCIETY:${number}`} />
+              <p className="wpass-number">{number}</p>
+            </div>
+          </div>
+          <p className="wpass-note" data-testid="pass-note">
+            Demo preview: a real pass needs an Apple Developer certificate and a signing server.
+          </p>
+          <form method="dialog">
+            <button type="submit" className="btn btn-ghost wpass-close" data-testid="pass-close">
+              Close
+            </button>
+          </form>
+        </div>
+      </dialog>
+    </div>
+  );
+}

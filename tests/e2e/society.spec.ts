@@ -1,58 +1,94 @@
-import { expect, test } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
+
+/** the demo controls live in a small toggle in the corner, closed at first */
+const tools = async (page: Page) => {
+  const toggle = page.getByTestId("demo-tools");
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+};
 
 test.describe("/society: The ŚOLE Society", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/society/");
-    await page.getByTestId("add-stamp").waitFor();
+    await page.getByTestId("demo-tools").waitFor();
   });
 
-  test("the title with its pill, the line, an ivory punch card with eight cup icons in a row, and how it works in three numbered lines", async ({ page }) => {
+  test("the card lies on a marble counter under the spotlight, a cup and the moka pot dim in the shadows", async ({ page }) => {
     await expect(page.locator("h1")).toHaveText("The ŚOLE Society.");
     await expect(page.locator("h1 .ipill img")).toHaveCount(1);
-    await expect(page.locator(".soc-header .page-sub")).toHaveText("One stamp for every visit. Eight stamps, a coffee on us.");
-    const card = page.getByTestId("stamps");
-    await expect(card.locator(".soc-spot")).toHaveCount(8);
-    await expect(card.locator(".soc-spot svg.soc-cup")).toHaveCount(8);
-    await expect(card).toHaveAttribute("data-stamps", "0");
-    expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(251, 246, 238)");
-    const rows = await card.locator(".soc-spot").evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().top))).size);
-    // one row of eight on desktop
-    expect(rows).toBe(1);
-    expect(await card.locator(".soc-name").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/oswald/i);
-    await expect(page.getByTestId("society-steps").locator("li")).toHaveText(["1Order", "2Get sealed", "3Eighth one's on us."]);
-    await expect(page.getByTestId("society-status")).toHaveText("8 stamps to go.");
-    await expect(card.locator(".soc-hole")).toHaveCount(0);
+    expect(await page.locator("main.socpage").evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/rgb\(42, 10, 16\)/);
+    const scene = page.getByTestId("society-scene");
+    await expect(scene.locator(".soc-counter")).toHaveCount(1);
+    await expect(scene.locator(".soc-pool")).toHaveCount(1);
+    await expect(scene.locator(".soc-contact")).toHaveCount(1);
+    await expect(scene.locator(".soc-prop--cup img")).toHaveAttribute("src", /cup-sand/);
+    await expect(scene.locator(".soc-prop--moka img")).toHaveAttribute("src", /sticker-moka/);
+    for (const prop of await scene.locator(".soc-prop").all()) expect(Number(await prop.evaluate((el) => getComputedStyle(el).opacity))).toBeLessThan(0.6);
   });
 
-  test("one visit punches one hole and its chad drops out; nothing double-punches", async ({ page }) => {
+  test("the card: burgundy, the floral deboss, a gold double rule, gold foil that follows the pointer, eight wax-seal places, the name and number", async ({ page }) => {
+    const card = page.getByTestId("stamps");
+    expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(91, 18, 32)");
+    expect(await card.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/data:image\/svg\+xml/);
+    expect(await card.evaluate((el) => [getComputedStyle(el, "::before").borderTopColor, getComputedStyle(el, "::after").borderTopWidth])).toEqual(["rgb(176, 141, 87)", "1px"]);
+    await expect(card.locator(".soc-spot")).toHaveCount(8);
+    await expect(card.locator(".soc-spot-empty")).toHaveCount(8);
+    await expect(card.locator(".soc-spot[data-reward] .soc-spot-empty")).toHaveText("On us");
+    await expect(card).toHaveAttribute("data-stamps", "0");
+    expect(await page.locator(".soc-name").evaluate((el) => getComputedStyle(el).backgroundClip)).toBe("text");
+    await expect(page.getByTestId("society-holder")).toHaveText("Your name");
+    await expect(page.getByTestId("society-number")).toHaveText(/^SO-\d{4}-\d{4}$/);
+    // the foil and the tilt follow the pointer (6° at most)
+    const stage = page.locator(".soc-stage");
+    const box = (await stage.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.2);
+    await expect.poll(() => stage.evaluate((el) => parseFloat((el as HTMLElement).style.getPropertyValue("--sx")))).toBeGreaterThan(0.7);
+    const ry = await stage.evaluate((el) => parseFloat((el as HTMLElement).style.getPropertyValue("--ry")));
+    expect(Math.abs(ry)).toBeLessThanOrEqual(6);
+    await expect(page.getByTestId("society-steps").locator("li")).toHaveText(["1Order", "2Get sealed", "3Eighth one's on us."]);
+    await expect(page.getByTestId("society-status")).toHaveText("8 stamps to go.");
+  });
+
+  test("the demo tools are tucked into a toggle at the bottom right, closed at first", async ({ page }) => {
+    const toggle = page.getByTestId("demo-tools");
+    await expect(toggle).toHaveText("Demo tools");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByTestId("add-stamp")).toBeHidden();
+    const box = (await toggle.boundingBox())!;
+    const view = page.viewportSize()!;
+    expect(box.x + box.width).toBeGreaterThan(view.width - 40);
+    expect(box.y + box.height).toBeGreaterThan(view.height - 40);
+    await toggle.click();
+    await expect(page.getByTestId("add-stamp")).toBeVisible();
+    await expect(page.getByTestId("load-seven")).toBeVisible();
+  });
+
+  test("one visit presses one burgundy wax Ś seal: the card dips 3px and the wax spreads; nothing double-stamps", async ({ page }) => {
+    await tools(page);
     await page.getByTestId("add-stamp").click();
-    const hole = page.getByTestId("stamp-1");
-    await expect(hole).toBeVisible();
-    await expect(hole).toHaveCSS("animation-name", "soc-punch");
-    await expect(hole).toHaveCSS("animation-iteration-count", "1");
-    await expect(hole.locator(".soc-chad")).toHaveCSS("animation-name", "soc-chad");
-    await expect(hole.locator(".soc-chad svg.soc-cup")).toHaveCount(1);
-    // each chad spins its own way as it falls
-    expect(Math.abs(parseFloat(await hole.evaluate((el) => getComputedStyle(el).getPropertyValue("--spin"))))).toBeGreaterThan(0);
+    const seal = page.getByTestId("stamp-1");
+    await expect(seal).toHaveText("Ś");
+    await expect(seal).toHaveCSS("animation-name", "wax-press");
+    await expect(seal.locator("img")).toHaveAttribute("src", /wax-seal/);
+    await expect(page.locator(".soc-flip[data-press] .soc-front")).toHaveCSS("animation-name", "soc-dip");
+    const turn = parseFloat(await seal.evaluate((el) => getComputedStyle(el).getPropertyValue("--tilt")));
+    expect(Math.abs(turn)).toBeLessThanOrEqual(8);
     await expect(page.getByTestId("stamps")).toHaveAttribute("data-stamps", "1");
     await expect(page.getByTestId("society-status")).toHaveText("7 stamps to go.");
-    // a second click while it lands does not double-punch
+    await expect(seal).not.toHaveClass(/wax--press/, { timeout: 3000 });
     await page.getByTestId("add-stamp").dblclick();
     await expect(page.getByTestId("stamps")).toHaveAttribute("data-stamps", "2");
-    await expect(page.locator(".soc-hole")).toHaveCount(2);
     await page.getByTestId("undo-stamp").click();
     await expect(page.getByTestId("stamps")).toHaveAttribute("data-stamps", "1");
     await page.reload();
     await expect(page.getByTestId("stamps")).toHaveAttribute("data-stamps", "1");
-    // after a reload the hole is there, with no chad left falling
     await expect(page.getByTestId("stamp-1")).toBeVisible();
-    await expect(page.locator(".soc-chad")).toHaveCount(0);
   });
 
-  test("the eighth punch flips the card: Your eighth one's on us; redeeming starts a fresh card", async ({ page }) => {
+  test("the eighth seal turns the card over: Your eighth one's on us; redeeming starts a fresh card", async ({ page }) => {
+    await tools(page);
     await page.getByTestId("load-seven").click();
     await expect(page.getByTestId("society-status")).toHaveText("1 stamp to go.");
-    await expect(page.locator(".soc-spots .soc-hole")).toHaveCount(7);
+    await expect(page.locator(".soc-spots .wax")).toHaveCount(7);
     await expect(page.getByTestId("ticket")).toHaveCount(0);
     await page.getByTestId("add-stamp").click();
     await expect(page.getByTestId("stamp-8")).toBeVisible();
@@ -61,15 +97,34 @@ test.describe("/society: The ŚOLE Society", () => {
     await expect(ticket).toContainText("Your eighth one’s on us.");
     await expect(page.getByTestId("society-status")).toHaveText("Your coffee is on us.");
     await expect(page.locator(".soc-stage")).toHaveAttribute("data-turned", "true");
-    // a full card stays full
     await expect(page.getByTestId("add-stamp")).toBeDisabled();
     await page.getByTestId("redeem").click();
     await expect(page.getByTestId("redeem-message")).toHaveText("Enjoy. A fresh card is ready.");
     await expect(page.getByTestId("stamps")).toHaveAttribute("data-stamps", "0");
     await expect(page.getByTestId("redeemed-count")).toHaveText("Coffees redeemed: 1");
-    await expect(page.getByTestId("ticket")).toHaveCount(0);
     await page.getByTestId("reset-card").click();
     await expect(page.getByTestId("redeemed-count")).toHaveText("Coffees redeemed: 0");
+  });
+
+  test("Add to Apple Wallet / Google Wallet open a pass preview: burgundy, the mark, the name, stamps x/8, a QR code, and the note", async ({ page }) => {
+    await tools(page);
+    await page.getByTestId("load-seven").click();
+    await page.getByTestId("demo-tools").click();
+    for (const id of ["wallet-apple", "wallet-google"]) {
+      await page.getByTestId(id).click();
+      const preview = page.getByTestId("pass-preview");
+      await expect(preview).toBeVisible();
+      expect(await page.getByTestId("pass").evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/rgb\(91, 18, 32\)/);
+      await expect(preview.locator(".round-mark")).toHaveCount(1);
+      await expect(page.getByTestId("pass-name")).toHaveText("Your name");
+      await expect(page.getByTestId("pass-stamps")).toHaveText("7/8");
+      expect((await page.getByTestId("pass-qr").locator("path").getAttribute("d"))!.length).toBeGreaterThan(500);
+      await expect(page.getByTestId("pass-note")).toHaveText("Demo preview: a real pass needs an Apple Developer certificate and a signing server.");
+      await page.keyboard.press("Escape");
+      await expect(preview).toBeHidden();
+    }
+    // no real pass is offered
+    await expect(page.locator('a[href$=".pkpass"]')).toHaveCount(0);
   });
 
   test("how it works and the questions; the programme is flagged as a proposal", async ({ page }) => {
@@ -80,10 +135,11 @@ test.describe("/society: The ŚOLE Society", () => {
     await expect(page.locator(".soc-terms")).toContainText("Terms to be confirmed with ŚOLE");
   });
 
-  test("reduced motion: the hole is simply there", async ({ browser }) => {
+  test("reduced motion: the seal is simply there", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto("/society/");
+    await tools(page);
     await page.getByTestId("add-stamp").click();
     await expect(page.getByTestId("stamp-1")).toBeVisible();
     expect(await page.getByTestId("stamp-1").evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);

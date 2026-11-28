@@ -4,6 +4,7 @@ import Link from "next/link";
 import { clipImages, site, societyRules } from "@/lib/content";
 import { Pill } from "@/components/graphic/Pill";
 import { SocietyCard } from "@/components/SocietyCard";
+import { Spotlight } from "@/components/graphic/Spotlight";
 
 export const metadata: Metadata = {
   title: "The ŚOLE Society",
@@ -21,7 +22,7 @@ const faq = [
 
 export default function SocietyPage() {
   return (
-    <main>
+    <Spotlight as="main" className="socpage">
       <header className="split-head container soc-header">
         <div>
           <p className="label">Loyalty</p>
@@ -70,6 +71,6 @@ export default function SocietyPage() {
           adds a stamp too.
         </p>
       </section>
-    </main>
+    </Spotlight>
   );
 }

@@ -2,9 +2,12 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { STAMPS_FOR_REWARD, alignStampLog, canRedeem, memberNumber, stampDate, stampTilt, stampsRemaining } from "@/lib/society";
-import { site, societyRules } from "@/lib/content";
+import { clipImages, site, societyRules } from "@/lib/content";
 import { societyActions, stampFallback, useAccount, useSocietyCard, useStampLog } from "@/lib/store";
 import { RoundMark } from "@/components/graphic/RoundMark";
+import { WaxSeal } from "@/components/WaxSeal";
+import { WalletPass } from "@/components/WalletPass";
+import { Picture } from "@/components/Picture";
 import { useTilt } from "@/lib/useTilt";
 
 const noSubscription = () => () => {};
@@ -21,24 +24,14 @@ const todayIso = () => {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 };
 
-/** A small takeaway cup, printed on the card (the eighth one is filled: it's the reward). */
-function CupIcon({ reward = false }: { reward?: boolean }) {
-  return (
-    <svg className="soc-cup" viewBox="0 0 40 48" aria-hidden="true">
-      <path d="M8 13h24l-3 30H11z" fill={reward ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
-      <path d="M6 8h28v5H6z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
-      <path d="M12 8l2-4h12l2 4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
-      <path d="M10.5 22h19" stroke={reward ? "var(--ivory)" : "currentColor"} strokeWidth="1.6" />
-    </svg>
-  );
-}
-
 /**
- * The ŚOLE Society punch card, drawn in code: ivory card stock with a burgundy
- * border print, the round mark, eight cups. Each visit punches one cup out (the
- * paper chad falls away); the eighth turns the card over to the reward side,
- * and redeeming it starts a fresh card. The card leans towards the pointer.
- * The rules are lib/society's; everything is saved in this browser only.
+ * The ŚOLE Society card, lying on the marble counter under the spotlight: burgundy, the cup's
+ * floral pattern debossed faintly into it, a gold double rule, the title in gold foil that
+ * catches the light as the card tilts towards the pointer (6° at most), eight wax-seal places,
+ * the member's name and number. Each visit presses a burgundy wax Ś seal: the card dips 3px and
+ * the wax spreads. The eighth turns the card over to the reward; redeeming starts a fresh card.
+ * Under it, the wallet passes (a preview). The demo controls sit in a small "Demo tools" toggle
+ * at the bottom right. The rules are lib/society's; everything is saved in this browser only.
  */
 export function SocietyCard() {
   const card = useSocietyCard();
@@ -49,6 +42,7 @@ export function SocietyCard() {
   const [just, setJust] = useState(0);
   const [busy, setBusy] = useState(false);
   const [enjoy, setEnjoy] = useState(false);
+  const [tools, setTools] = useState(false);
   const busyRef = useRef(false);
   const stageRef = useRef<HTMLDivElement>(null);
   useTilt(stageRef, 6);
@@ -65,6 +59,7 @@ export function SocietyCard() {
   const turned = ready && just === 0;
   const holder = account?.name ?? "";
   const joined = hydrated ? todayIso() : "";
+  const number = joined ? memberNumber(holder, joined) : "SO-0000-0000";
 
   /** One visit = one stamp. A second click while the seal is landing does nothing. */
   const addVisit = () => {
@@ -104,70 +99,68 @@ export function SocietyCard() {
         {ready ? "Your coffee is on us." : remaining === 1 ? "1 stamp to go." : `${remaining} stamps to go.`}
       </p>
 
-      <div ref={stageRef} className="soc-stage" data-turned={turned || undefined}>
-        <div className="soc-flip">
-          {/* the card: ivory card stock, a burgundy border print, eight cups to punch */}
-          <div className="soc-face soc-front" inert={turned} aria-label={`${card.stamps} of ${STAMPS_FOR_REWARD} stamps collected`} role="group" data-testid="stamps" data-stamps={card.stamps}>
-            <div className="soc-head">
-              <RoundMark className="soc-mark" size={46} />
-              <div className="soc-titles">
-                <p className="soc-name cond">The ŚOLE Society</p>
-                <p className="soc-kicker">Coffee punch card</p>
-              </div>
-            </div>
-            <ol className="soc-spots">
-              {Array.from({ length: STAMPS_FOR_REWARD }, (_, i) => {
-                const n = i + 1;
-                const entry = entries[i];
-                return (
-                  <li key={n} className="soc-spot" data-slot={n} data-filled={Boolean(entry)} data-reward={n === STAMPS_FOR_REWARD || undefined}>
-                    <CupIcon reward={n === STAMPS_FOR_REWARD} />
-                    {entry && (
-                      <span
-                        role="img"
-                        aria-label={`Stamp ${n}: ${entry.item}, ${stampDate(entry.date)}`}
-                        className="soc-hole"
-                        data-just={n === just || undefined}
-                        style={{ ["--spin" as string]: `${stampTilt(i, card.redeemed) * 6}deg` }}
-                        data-testid={`stamp-${n}`}
-                      >
-                        {n === just && (
-                          <span className="soc-chad" aria-hidden="true">
-                            <CupIcon reward={n === STAMPS_FOR_REWARD} />
-                          </span>
-                        )}
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-            <dl className="soc-meta">
-              <div>
-                <dt>Member</dt>
-                <dd className="soc-holder" data-testid="society-holder">
-                  {holder || "Your name"}
-                </dd>
-              </div>
-              <div>
-                <dt>No.</dt>
-                <dd data-testid="society-number">{joined ? memberNumber(holder, joined) : "SO-0000-0000"}</dd>
-              </div>
-            </dl>
-          </div>
+      <div className="soc-scene" data-testid="society-scene">
+        <span className="soc-prop soc-prop--cup" aria-hidden="true">
+          <Picture image={clipImages.cups.sand} sizes="(max-width: 767px) 22vw, 160px" alt="" />
+        </span>
+        <span className="soc-prop soc-prop--moka" aria-hidden="true">
+          <Picture image={clipImages.stickers.moka} sizes="(max-width: 767px) 20vw, 130px" alt="" />
+        </span>
+        <span className="soc-counter" aria-hidden="true" />
+        <span className="soc-pool" aria-hidden="true" />
 
-          {/* the back: the reward ticket */}
-          <div className="soc-face soc-back" inert={!turned} data-testid={turned ? "ticket" : undefined}>
-            <div className="soc-ticket">
-              <p className="soc-kicker">The ŚOLE Society · Reward</p>
-              <p className="soc-ticket-title cond">Your eighth one&rsquo;s on us.</p>
-              <span className="diamond-rule" aria-hidden="true">
-                <i />
-              </span>
-              <p className="soc-ticket-line">Eight stamps, well earned. Show this at the counter.</p>
-              <button type="button" className="btn btn-primary" onClick={redeemTicket} data-testid="redeem">
-                Redeem
-              </button>
+        <div ref={stageRef} className="soc-stage" data-turned={turned || undefined}>
+          <span className="soc-contact" aria-hidden="true" />
+          <div className="soc-flip" data-press={just > 0 || undefined}>
+            {/* the card: burgundy, the floral deboss, a gold double rule, eight wax-seal places */}
+            <div className="soc-face soc-front" inert={turned} aria-label={`${card.stamps} of ${STAMPS_FOR_REWARD} stamps collected`} role="group" data-testid="stamps" data-stamps={card.stamps}>
+              <div className="soc-head">
+                <RoundMark className="soc-mark" size={46} />
+                <div className="soc-titles">
+                  <p className="soc-name cond soc-foil">The ŚOLE Society</p>
+                  <p className="soc-kicker">Membership card</p>
+                </div>
+              </div>
+              <ol className="soc-spots">
+                {Array.from({ length: STAMPS_FOR_REWARD }, (_, i) => {
+                  const n = i + 1;
+                  const entry = entries[i];
+                  return (
+                    <li key={n} className="soc-spot" data-slot={n} data-filled={Boolean(entry)} data-reward={n === STAMPS_FOR_REWARD || undefined}>
+                      {!entry && <span className="soc-spot-empty">{n === STAMPS_FOR_REWARD ? "On us" : ""}</span>}
+                      {entry && (
+                        <span role="img" aria-label={`Stamp ${n}: ${entry.item}, ${stampDate(entry.date)}`} className="soc-seal-wrap">
+                          <WaxSeal tilt={stampTilt(i, card.redeemed)} pressing={n === just} sizes="(max-width: 519px) 64px, 88px" className="soc-seal" testId={`stamp-${n}`} />
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+              <dl className="soc-meta">
+                <div>
+                  <dt>Member</dt>
+                  <dd className="soc-holder soc-foil" data-testid="society-holder">
+                    {holder || "Your name"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>No.</dt>
+                  <dd data-testid="society-number">{number}</dd>
+                </div>
+              </dl>
+            </div>
+
+            {/* the back: the reward */}
+            <div className="soc-face soc-back" inert={!turned} data-testid={turned ? "ticket" : undefined}>
+              <div className="soc-ticket">
+                <p className="soc-kicker">The ŚOLE Society · Reward</p>
+                <p className="soc-ticket-title cond soc-foil">Your eighth one&rsquo;s on us.</p>
+                <p className="soc-ticket-line">Eight stamps, well earned. Show this at the counter.</p>
+                <button type="button" className="btn btn-primary" onClick={redeemTicket} data-testid="redeem">
+                  Redeem
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -179,24 +172,33 @@ export function SocietyCard() {
         </p>
       )}
 
-      {/* demo tools */}
-      <div className="soc-tools">
-        <button type="button" className="btn btn-primary" onClick={addVisit} disabled={ready || busy} data-testid="add-stamp">
-          Add a visit
-        </button>
-        <button type="button" className="btn btn-ghost" onClick={() => demo(societyActions.undo)} disabled={card.stamps === 0 || busy} data-testid="undo-stamp">
-          Undo
-        </button>
-        <button type="button" className="btn btn-ghost" onClick={() => demo(societyActions.reset)} disabled={busy} data-testid="reset-card">
-          Reset
-        </button>
-        <button type="button" className="btn btn-ghost" onClick={() => demo(() => societyActions.load(7))} disabled={busy} data-testid="load-seven">
-          Load 7/8
+      <WalletPass name={holder} number={number} stamps={card.stamps} of={STAMPS_FOR_REWARD} />
+
+      {/* demo tools: tucked into the corner, closed until asked for */}
+      <div className="soc-demo" data-open={tools || undefined}>
+        <div id="soc-demo-panel" className="soc-demo-panel" hidden={!tools}>
+          <div className="soc-tools">
+            <button type="button" className="btn btn-primary" onClick={addVisit} disabled={ready || busy} data-testid="add-stamp">
+              Add a visit
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => demo(societyActions.undo)} disabled={card.stamps === 0 || busy} data-testid="undo-stamp">
+              Undo
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => demo(societyActions.reset)} disabled={busy} data-testid="reset-card">
+              Reset
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => demo(() => societyActions.load(7))} disabled={busy} data-testid="load-seven">
+              Load 7/8
+            </button>
+          </div>
+          <p className="note soc-tools-note">
+            Stamps are saved in this browser only. <span data-testid="redeemed-count">Coffees redeemed: {card.redeemed}</span>. {site.society.sub.split(". ")[0]}; {societyRules.stampsForReward} stamps, a {societyRules.reward}.
+          </p>
+        </div>
+        <button type="button" className="soc-demo-toggle" aria-expanded={tools} aria-controls="soc-demo-panel" onClick={() => setTools((open) => !open)} data-testid="demo-tools">
+          Demo tools
         </button>
       </div>
-      <p className="note soc-tools-note">
-        Demo tools: stamps are saved in this browser only. <span data-testid="redeemed-count">Coffees redeemed: {card.redeemed}</span>. {site.society.sub.split(". ")[0]}; {societyRules.stampsForReward} stamps, a {societyRules.reward}.
-      </p>
     </div>
   );
 }
