@@ -26,19 +26,180 @@
   background-image: var(--shafts);
 }
 
-/* ── the cups ── */
+/* ── the cups ──
+   Four slots (A top left, B centre left and biggest, C centre right, D the right edge), each with
+   its own place, height, tilt and stacking. The cups turn through them for ever (B→A, A→D, D→C,
+   C→B): a 1.2s glide, then a 1.6s rest. Each cup's slot is four registered numbers (--sx --sy
+   --sh --sr) animated by one keyframe cycle, offset per cup; the stacking swaps at the middle of
+   each glide. A cup is laid out once at 100svh tall and only ever moved by its transform.
+   Scrolling pauses the turn where it is; the charcoal cup then mixes from wherever it is to the
+   middle of Secret Sauce (--pc), and the others fly out. */
+@property --sx {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 50;
+}
+@property --sy {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 50;
+}
+@property --sh {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 60;
+}
+@property --sr {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.clip-pin {
+  --a-x: 20;
+  --a-y: 9;
+  --a-h: 70;
+  --a-r: -4;
+  --b-x: 44;
+  --b-y: 50;
+  --b-h: 82;
+  --b-r: -8;
+  --c-x: 71;
+  --c-y: 72;
+  --c-h: 70;
+  --c-r: 6;
+  --d-x: 97;
+  --d-y: 48;
+  --d-h: 64;
+  --d-r: 4;
+  /* where the charcoal cup ends: the middle of Secret Sauce, upright, large */
+  --cx: 50;
+  --cy: 70;
+  --ch: 104;
+}
 .clip-cups {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 .cup {
+  --pc: 0;
   position: absolute;
-  left: calc(var(--x) * 1vw);
-  top: calc(var(--y) * 1svh);
-  height: calc(var(--h) * 1svh);
+  left: 0;
+  top: 0;
+  height: 100svh;
   aspect-ratio: var(--ar);
-  translate: -50% -50%;
+  transform-origin: 0 0;
+  transform: translate3d(calc((var(--sx) + (var(--cx) - var(--sx)) * var(--pc)) * 1vw), calc((var(--sy) + (var(--cy) - var(--sy)) * var(--pc)) * 1svh), 0)
+    scale(calc((var(--sh) + (var(--ch) - var(--sh)) * var(--pc)) / 100)) rotate(calc(var(--sr) * (1 - var(--pc)) * 1deg)) translate(-50%, -50%);
+  animation:
+    cup-orbit 11.2s infinite,
+    cup-z 11.2s step-end infinite;
+  animation-delay: calc(var(--k) * -2.8s);
+  will-change: transform;
+}
+/* each cup starts resting in its own slot (and stays there without the animation) */
+.cup--sand {
+  --k: 0;
+  --sx: var(--b-x);
+  --sy: var(--b-y);
+  --sh: var(--b-h);
+  --sr: var(--b-r);
+  z-index: 4;
+}
+.cup--burgundy {
+  --k: 1;
+  --sx: var(--a-x);
+  --sy: var(--a-y);
+  --sh: var(--a-h);
+  --sr: var(--a-r);
+  z-index: 1;
+}
+.cup--terracotta {
+  --k: 2;
+  --sx: var(--d-x);
+  --sy: var(--d-y);
+  --sh: var(--d-h);
+  --sr: var(--d-r);
+  z-index: 2;
+}
+.cup--charcoal {
+  --k: 3;
+  --sx: var(--c-x);
+  --sy: var(--c-y);
+  --sh: var(--c-h);
+  --sr: var(--c-r);
+  --pc: var(--p);
+  z-index: 3;
+}
+@keyframes cup-orbit {
+  0%,
+  14.2857% {
+    --sx: var(--b-x);
+    --sy: var(--b-y);
+    --sh: var(--b-h);
+    --sr: var(--b-r);
+    animation-timing-function: cubic-bezier(0.62, 0, 0.32, 1);
+  }
+  25%,
+  39.2857% {
+    --sx: var(--a-x);
+    --sy: var(--a-y);
+    --sh: var(--a-h);
+    --sr: var(--a-r);
+    animation-timing-function: cubic-bezier(0.62, 0, 0.32, 1);
+  }
+  50%,
+  64.2857% {
+    --sx: var(--d-x);
+    --sy: var(--d-y);
+    --sh: var(--d-h);
+    --sr: var(--d-r);
+    animation-timing-function: cubic-bezier(0.62, 0, 0.32, 1);
+  }
+  75%,
+  89.2857% {
+    --sx: var(--c-x);
+    --sy: var(--c-y);
+    --sh: var(--c-h);
+    --sr: var(--c-r);
+    animation-timing-function: cubic-bezier(0.62, 0, 0.32, 1);
+  }
+  100% {
+    --sx: var(--b-x);
+    --sy: var(--b-y);
+    --sh: var(--b-h);
+    --sr: var(--b-r);
+  }
+}
+/* the stacking changes half-way through each glide: B on top, then C, D, A */
+@keyframes cup-z {
+  0% {
+    z-index: 4;
+  }
+  19.64% {
+    z-index: 1;
+  }
+  44.64% {
+    z-index: 2;
+  }
+  69.64% {
+    z-index: 3;
+  }
+  94.64% {
+    z-index: 4;
+  }
+}
+/* no turn during the intro (it starts from the resting composition once the intro is done) */
+html[data-intro="play"] .cup {
+  animation: none;
+}
+/* it waits off screen, and from the first scroll (it carries on back at the top) */
+.clip[data-offscreen] .cup,
+.clip-pin[data-scrolled] .cup {
+  animation-play-state: paused;
+}
+.clip[data-offscreen] .cup {
+  will-change: auto;
 }
 .cup-fly,
 .cup-in,
@@ -83,67 +244,44 @@
 html[data-intro="play"] .cup-float {
   animation-play-state: paused;
 }
-.cup-tilt {
-  transform: rotate(calc(var(--r) * 1deg));
-}
-
-.cup--burgundy {
-  --x: 20;
-  --y: 9;
-  --h: 70;
-  --r: -4;
+.cup--burgundy .cup-fly {
   --fx: -12;
   --fy: -75;
   --fr: -12;
+}
+.cup--burgundy .cup-float {
   --t: 5.6s;
   --delay: -1.2s;
-  z-index: 1;
 }
-.cup--sand {
-  --x: 44;
-  --y: 50;
-  --h: 82;
-  --r: -8;
+.cup--sand .cup-fly {
   --fx: -62;
   --fy: -8;
   --fr: -16;
+}
+.cup--sand .cup-float {
   --t: 4.8s;
   --delay: -2.4s;
-  z-index: 2;
 }
-.cup--terracotta {
-  --x: 97;
-  --y: 48;
-  --h: 64;
-  --r: 4;
-  --fx: 30;
+.cup--terracotta .cup-fly {
+  --fx: 40;
   --fy: -24;
   --fr: 14;
+}
+.cup--terracotta .cup-float {
   --t: 5.2s;
   --delay: -0.4s;
-  z-index: 3;
-}
-/* the charcoal cup is the shared element: it is placed where it ends (the middle of Secret
-   Sauce, upright and large) and drawn back to its hero place while --p is 0 */
-.cup--charcoal {
-  --x: 50;
-  --y: 70;
-  --h: 104;
-  --hx: 71;
-  --hy: 72;
-  --hh: 70;
-  --hr: 6;
-  --t: 6s;
-  --delay: -3.1s;
-  z-index: 4;
 }
 .cup--charcoal .cup-fly {
   opacity: 1;
-  transform: translate3d(calc((1 - var(--p)) * (var(--hx) - var(--x)) * 1vw), calc((1 - var(--p)) * (var(--hy) - var(--y)) * 1svh), 0)
-    scale(calc(var(--hh) / var(--h) + (1 - var(--hh) / var(--h)) * var(--p)));
+  transform: none;
 }
-.cup--charcoal .cup-tilt {
-  transform: rotate(calc((1 - var(--p)) * var(--hr) * 1deg));
+/* in Secret Sauce the charcoal cup is in front, whichever slot it left from */
+.clip-pin[data-sauce] .cup--charcoal {
+  z-index: 5;
+}
+.cup--charcoal .cup-float {
+  --t: 6s;
+  --delay: -3.1s;
 }
 /* the angled shot gives way to the straight-on one as it arrives */
 .cup--charcoal .cup-tilt > picture:first-child {
@@ -555,11 +693,11 @@ html[data-intro="play"] .cup--sand .cup-in {
 @keyframes intro-cup {
   0%,
   28% {
-    transform: translate3d(calc((50 - var(--x)) * 1vw), 110svh, 0) rotate(calc(var(--r) * -1deg));
+    transform: translate3d(calc((50 - var(--b-x)) * 100vw / var(--b-h)), calc(110svh * 100 / var(--b-h)), 0) rotate(calc(var(--b-r) * -1deg));
     animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
   72% {
-    transform: translate3d(calc((50 - var(--x)) * 1vw), 4svh, 0) rotate(calc(var(--r) * -1deg)) scale(0.9);
+    transform: translate3d(calc((50 - var(--b-x)) * 100vw / var(--b-h)), calc(4svh * 100 / var(--b-h)), 0) rotate(calc(var(--b-r) * -1deg)) scale(0.9);
     animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1);
   }
   100% {
@@ -578,28 +716,22 @@ html[data-intro="play"] .cup--sand .cup-in {
   .clip-stats {
     display: none;
   }
-  .cup--burgundy {
-    --x: 15;
-    --y: 9;
-    --h: 34;
-  }
-  .cup--sand {
-    --x: 41;
-    --y: 32;
-    --h: 44;
-  }
-  .cup--terracotta {
-    --x: 101;
-    --y: 26;
-    --h: 31;
-  }
-  .cup--charcoal {
-    --x: 50;
-    --y: 70;
-    --h: 60;
-    --hx: 73;
-    --hy: 42;
-    --hh: 34;
+  .clip-pin {
+    --a-x: 15;
+    --a-y: 9;
+    --a-h: 34;
+    --b-x: 41;
+    --b-y: 32;
+    --b-h: 44;
+    --c-x: 73;
+    --c-y: 42;
+    --c-h: 34;
+    --d-x: 101;
+    --d-y: 26;
+    --d-h: 31;
+    --cx: 50;
+    --cy: 70;
+    --ch: 60;
   }
   .sticker--croissant {
     --x: 15;
@@ -660,6 +792,7 @@ html[data-intro="play"] .cup--sand .cup-in {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .cup,
   .cup-float,
   .sticker-pop {
     animation: none;

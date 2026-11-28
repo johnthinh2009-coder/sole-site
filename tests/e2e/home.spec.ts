@@ -123,6 +123,44 @@ test.describe("home: the hero, as in the clip", () => {
   });
 });
 
+test.describe("home: the cups turn", () => {
+  test.beforeEach(async ({ page }) => skipIntro(page));
+
+  test("the cups glide through the four slots (B→A, A→D, D→C, C→B) and come back round seamlessly", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    // drive the turn by hand: each cup's slot animation at a given time
+    const at = async (t: number) => {
+      await page.evaluate((t) => document.querySelectorAll(".cup").forEach((c) => c.getAnimations().forEach((a) => { a.pause(); a.currentTime = t; })), t);
+      return page.evaluate(() => Object.fromEntries([...document.querySelectorAll<HTMLElement>(".cup")].map((c) => {
+        const r = c.getBoundingClientRect();
+        const m = new DOMMatrix(getComputedStyle(c).transform);
+        // where it sits, how big (the scale of its transform: the photos differ in shape) and how it stacks
+        return [c.dataset.testid, { x: Math.round(r.x + r.width / 2), s: Math.round(Math.hypot(m.a, m.b) * 100), z: getComputedStyle(c).zIndex }];
+      })));
+    };
+    const start = await at(0);
+    const half = await at(2800);
+    // after one glide the sand cup has the burgundy cup's place, the burgundy the terracotta's, and so on
+    for (const [from, to] of [["cup-sand", "cup-burgundy"], ["cup-burgundy", "cup-terracotta"], ["cup-terracotta", "cup-charcoal"], ["cup-charcoal", "cup-sand"]]) {
+      expect(Math.abs(half[from].x - start[to].x), from).toBeLessThan(3);
+      expect(half[from].s, from).toBe(start[to].s);
+      expect(half[from].z, from).toBe(start[to].z);
+    }
+    // the biggest slot is on top
+    expect(start["cup-sand"].z).toBe("4");
+    // a full turn ends where it began
+    expect(await at(11200)).toEqual(start);
+  });
+
+  test("reduced motion: the cups stay where they are", async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto("/");
+    expect(await page.getByTestId("cup-sand").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    await context.close();
+  });
+});
+
 test.describe("home: below the hero", () => {
   test.beforeEach(async ({ page }) => skipIntro(page));
 

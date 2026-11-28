@@ -41,6 +41,8 @@ export function ClipMotion() {
       lastP = p;
       pin.style.setProperty("--p", p.toFixed(4));
       pin.toggleAttribute("data-sauce", p > 0.55);
+      // the cups stop turning from the first scroll, so the charcoal cup leaves from where it is
+      pin.toggleAttribute("data-scrolled", p > 0.0005);
     };
     const setMoving = (on: boolean) => {
       if (on === moving) return;

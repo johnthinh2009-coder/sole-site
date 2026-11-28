@@ -15,11 +15,10 @@ export const INTRO_MS = 1800;
  */
 const DECIDE = `(function(){var d=document.documentElement,e=["pointerdown","keydown","wheel","touchmove"];try{if(sessionStorage.getItem("sole.intro")||matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.intro="done";return}sessionStorage.setItem("sole.intro","1")}catch(x){d.dataset.intro="done";return}d.dataset.intro="play";function f(){if(d.dataset.intro!=="play")return;d.dataset.intro="done";e.forEach(function(n){removeEventListener(n,f)});dispatchEvent(new Event("sole:intro"))}e.forEach(function(n){addEventListener(n,f,{passive:true})});setTimeout(f,${INTRO_MS})})()`;
 
+/** every cup can turn into the biggest slot, so all are sized for it; the front shot for Secret Sauce */
 export const CUP_SIZES = {
   sand: "(max-width: 767px) 52vw, 36vw",
-  charcoal: "(max-width: 767px) 40vw, 28vw",
   front: "(max-width: 767px) 62vw, 44vw",
-  side: "(max-width: 767px) 36vw, 26vw",
 } as const;
 
 function Img({ img, sizes, eager = false, high = false, alt = "", className }: { img: ImageAsset; sizes: string; eager?: boolean; high?: boolean; alt?: string; className?: string }) {
@@ -74,8 +73,9 @@ function Pill({ img }: { img: ImageAsset }) {
  *  1. the intro: a warm dark brown screen, the glowing bean; a jagged tear opens down its middle
  *     into a cream gap, the halves part (each with half the bean) and the sand cup rises through
  *     the gap; then the halves leave (≤ 1.8s, once per session, any input skips it);
- *  2. the hero: cream with soft window light, four ŚOLE cups placed as in the clip, stickers
- *     popping in, three small stats top right, the compact title and "Shop now" bottom left;
+ *  2. the hero: cream with soft window light, four ŚOLE cups placed as in the clip and slowly
+ *     turning through their four places, stickers popping in, three small stats top right, the
+ *     compact title and "Shop now" bottom left;
  *  3. scrolling: the charcoal cup is the shared element: it moves to the middle, straightens and
  *     grows while the other cups fly out and the stickers fade, and "Secret Sauce" builds round it.
  * Everything is 2D images moved by transform/opacity from one scroll value (ClipMotion).
@@ -125,9 +125,9 @@ export function Clip() {
 
         {/* the cups */}
         <div className="clip-cups" aria-hidden="true">
-          <Cup name="burgundy" img={cups.burgundy} sizes={CUP_SIZES.side} depth={0.35} />
+          <Cup name="burgundy" img={cups.burgundy} sizes={CUP_SIZES.sand} depth={0.35} />
           <Cup name="sand" img={cups.sand} sizes={CUP_SIZES.sand} depth={0.7} high />
-          <Cup name="terracotta" img={cups.terracotta} sizes={CUP_SIZES.side} depth={0.45} />
+          <Cup name="terracotta" img={cups.terracotta} sizes={CUP_SIZES.sand} depth={0.45} />
           <Cup name="charcoal" img={cups.charcoal} sizes={CUP_SIZES.front} depth={0.9}>
             <Img img={cups.charcoalFront} sizes={CUP_SIZES.front} className="cup-front" />
           </Cup>
