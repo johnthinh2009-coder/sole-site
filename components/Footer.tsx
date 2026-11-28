@@ -2,27 +2,42 @@ import Link from "next/link";
 import { business, hasDemoContent, site } from "@/lib/content";
 import { NAV } from "@/lib/nav";
 import { DEMO_NOTE_ID, Demo } from "@/components/Demo";
-import { DoubleRule, Diamond, Pendant } from "@/components/graphic/Kit";
 
 /**
- * The footer: the burgundy plaster wall with one pendant hanging from its top
- * edge, the giant gold ŚOLE wordmark and the tagline, the address and hours in
- * a double gold frame, the pages, the family of cafés and the demo note.
+ * The footer: a burgundy band with a huge condensed ŚOLE in sand, then the
+ * address and hours (flagged while they are samples), the pages, Instagram,
+ * the family line and the demo note.
  */
 export function Footer() {
   return (
-    <footer className="footer plaster on-dark" data-testid="footer">
-      <Pendant rod={78} width={64} className="footer-pendant" />
+    <footer className="footer on-dark" data-testid="footer">
       <div className="container footer-inner">
-        <div className="footer-brand">
-          <span className="mark mark-wordmark footer-wordmark" role="img" aria-label={business.name} data-testid="footer-wordmark" />
-          <p className="caps footer-tagline">{site.footer.tagline}</p>
-          <Diamond width={220} />
-        </div>
-
+        <p className="footer-giant cond" role="img" aria-label={business.name} data-testid="footer-wordmark">
+          {business.name}
+        </p>
         <div className="footer-grid">
-          <nav className="footer-nav" aria-label="Explore">
-            <h2 className="caps caps--gold">Explore</h2>
+          <div data-testid="footer-visit" className="footer-col">
+            <h2 className="footer-h">Visit</h2>
+            <p>{site.visit.title}</p>
+            <p>
+              <Demo demo={business.address.demo}>{business.address.value}</Demo>
+            </p>
+          </div>
+          <div className="footer-col">
+            <h2 className="footer-h">Hours</h2>
+            <ul className="footer-hours">
+              {business.hours.value.map((row) => (
+                <li key={row.days}>
+                  <span>{row.days}</span>{" "}
+                  <Demo demo={business.hours.demo}>
+                    {row.open} – {row.close}
+                  </Demo>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <nav className="footer-col footer-nav" aria-label="Explore">
+            <h2 className="footer-h">Explore</h2>
             <ul>
               {NAV.map((link) => (
                 <li key={link.href}>
@@ -36,42 +51,22 @@ export function Footer() {
               </li>
             </ul>
           </nav>
-
-          <DoubleRule tone="wall" className="footer-card" data-testid="footer-visit">
-            <h2 className="caps caps--gold">Visit</h2>
-            <p className="footer-place">{site.visit.title}</p>
-            <p>
-              <Demo demo={business.address.demo}>{business.address.value}</Demo>
-            </p>
-            <Diamond width={120} />
-            <h2 className="caps caps--gold">Hours</h2>
-            <ul className="footer-hours">
-              {business.hours.value.map((row) => (
-                <li key={row.days}>
-                  <span>{row.days}</span>
-                  <Demo demo={business.hours.demo}>
-                    {row.open} – {row.close}
-                  </Demo>
-                </li>
-              ))}
-            </ul>
-          </DoubleRule>
-
-          <div className="footer-follow">
-            <h2 className="caps caps--gold">Follow</h2>
-            <a href={business.instagramUrl} target="_blank" rel="noreferrer" className="text-link">
+          <div className="footer-col">
+            <h2 className="footer-h">Follow</h2>
+            <a href={business.instagramUrl} target="_blank" rel="noreferrer">
               {business.instagramHandle}
               <span className="sr-only"> on Instagram (opens in a new tab)</span>
             </a>
           </div>
         </div>
-
-        <p className="footer-family">{site.footer.family}</p>
-        {hasDemoContent && (
-          <p className="note footer-demo" data-testid="footer-demo-note">
-            {site.footer.demoNote}
-          </p>
-        )}
+        <div className="footer-base">
+          <p className="footer-family">{site.footer.family}</p>
+          {hasDemoContent && (
+            <p className="footer-demo" data-testid="footer-demo-note">
+              {site.footer.demoNote}
+            </p>
+          )}
+        </div>
         <p id={DEMO_NOTE_ID} className="sr-only">
           Sample information
         </p>

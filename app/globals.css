@@ -68,8 +68,11 @@ html {
 body {
   min-height: 100vh;
   padding-top: var(--nav-h);
-  background-color: var(--ivory);
-  background-image: var(--grain);
+  /* the clip's cream, with soft window light across the first screen */
+  background-color: var(--cream);
+  background-image: var(--shafts);
+  background-size: 100% 100vh;
+  background-repeat: no-repeat;
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 1.0625rem;
@@ -632,6 +635,100 @@ hr {
 .mark-lockup {
   --mark: url("/brand/logo-sole-lockup.svg");
   aspect-ratio: 514 / 310;
+}
+
+/* ───────── the clip's type: huge condensed display with inline image pills ───────── */
+.cond {
+  font-family: var(--font-cond);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.cond-xl {
+  font-size: clamp(3rem, 8.4vw, 8.6rem);
+}
+.cond-l {
+  font-size: clamp(2.4rem, 5.6vw, 5.4rem);
+  /* room for the accent on a Ś that starts the second line */
+  line-height: 1.12;
+}
+.cond .tone-sand {
+  color: #c99a52;
+}
+.cond .tone-terra {
+  color: var(--terracotta);
+}
+.label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(31 26 26 / 0.62);
+}
+.ipill {
+  display: inline-block;
+  height: 0.72em;
+  aspect-ratio: 3;
+  margin: 0 0.08em;
+  overflow: hidden;
+  border-radius: 999px;
+  vertical-align: 0.05em;
+}
+.ipill picture,
+.ipill img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* the clip's split head: the big title left, a small intro right */
+.split-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+  padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(2rem, 4vw, 3rem);
+}
+.split-head .label {
+  margin-bottom: 1rem;
+}
+.split-intro {
+  max-width: 38ch;
+  padding-bottom: 0.6rem;
+  font-size: 1.02rem;
+  color: var(--ink-soft);
+}
+/* a title too long for the left column: full width, the intro under it on the right */
+.split-head--stack {
+  grid-template-columns: 1fr;
+}
+.split-head--stack .split-intro {
+  justify-self: end;
+}
+@media (max-width: 767px) {
+  .split-head {
+    grid-template-columns: 1fr;
+  }
+  .split-head--stack .split-intro {
+    justify-self: start;
+  }
+}
+/* a die-cut sticker that pops in */
+.pop-in {
+  animation: pop-in 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+@keyframes pop-in {
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* page heads on ivory */

@@ -120,12 +120,12 @@
         "label": "Deli"
       },
       {
-        "id": "bar",
-        "label": "Bar"
-      },
-      {
         "id": "acai",
         "label": "Açaí"
+      },
+      {
+        "id": "bar",
+        "label": "Bar"
       }
     ]
   },
@@ -187,7 +187,7 @@
     "functions": "Functions & Catering"
   },
   "clip": {
-    "_note": "Home intro, hero and section 2, verbatim from SOLE-CLIP-REBUILD.md.",
+    "_note": "Home intro, hero and section 2, verbatim from the clip rebuild brief.",
     "shop": "Shop now",
     "stats": [
       {

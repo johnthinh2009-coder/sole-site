@@ -38,7 +38,7 @@ for (const route of routes) {
   });
 }
 
-test("phones: the wordmark on the left, the cart and a Menu button on the right; the sheet puts each page in its own arch", async ({ page }) => {
+test("phones: the mark on the left, the cart and a Menu button on the right; the sheet is burgundy, full screen, with big condensed links", async ({ page }) => {
   await skipIntro(page);
   await page.setViewportSize({ width: 375, height: 812 });
   for (const route of routes) {
@@ -59,11 +59,14 @@ test("phones: the wordmark on the left, the cart and a Menu button on the right;
   const sheet = page.getByTestId("nav-sheet");
   await expect(sheet).toBeVisible();
   expect(await sheet.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(91, 18, 32)");
-  await expect(sheet.locator(".sheet-label")).toHaveText(["Menu", "Book", "Society", "About", "Visit", "Sign in"]);
-  await expect(sheet.locator(".arch")).toHaveCount(6);
-  // a tap lights the arch, then goes
-  await sheet.getByRole("link", { name: "Book" }).click();
-  await expect(sheet.locator(".sheet-link", { hasText: "Book" }).locator(".arch")).toHaveAttribute("data-running", "true");
+  const box = (await sheet.boundingBox())!;
+  expect([Math.round(box.width), Math.round(box.height)]).toEqual([375, 812]);
+  const links = sheet.locator(".sheet-link");
+  await expect(links).toHaveText(["Home", "Menu", "Book", "Society", "About", "Visit"]);
+  expect(await links.first().evaluate((el) => [getComputedStyle(el).fontFamily, parseFloat(getComputedStyle(el).fontSize) >= 40])).toEqual([expect.stringMatching(/oswald/i), true]);
+  await expect(sheet.locator(".sheet-link[aria-current=page]")).toHaveText("Visit");
+  await expect(sheet.locator(".sheet-small").first()).toHaveText("Sign in");
+  await sheet.getByRole("link", { name: "Book", exact: true }).click();
   await expect(page).toHaveURL(/\/book\/$/);
   await expect(sheet).toHaveCount(0);
 });
@@ -84,45 +87,52 @@ test("phones: every button and link that can be tapped is at least 44px tall or 
   }
 });
 
-test("desktop: a slim ivory bar, the wordmark centred, three pages left and two right; it hides on the way down and returns on the way up", async ({ page }) => {
+test("desktop: a thin nav with no bar at the top, cream once scrolled; it hides on the way down and returns on the way up", async ({ page }) => {
   await page.goto("/menu/");
   const nav = page.getByTestId("site-nav");
   expect(await nav.evaluate((el) => getComputedStyle(el).position)).toBe("fixed");
-  await expect(page.locator(".nav-links--left .nav-link")).toHaveText(["Menu", "Book", "Society"]);
-  await expect(page.locator(".nav-end .nav-link")).toHaveText(["About", "Visit"]);
-  const logo = (await page.getByTestId("nav-logo").boundingBox())!;
-  expect(Math.abs(logo.x + logo.width / 2 - 720)).toBeLessThan(2);
+  await expect(page.locator(".nav-links .nav-link")).toHaveText(["Home", "Menu", "Book", "Society", "About", "Visit"]);
+  await expect(page.locator(".nav-link[aria-current=page]")).toHaveText("Menu");
+  const bar = (await nav.boundingBox())!;
+  expect(bar.height).toBeLessThanOrEqual(72);
+  expect(await nav.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+  expect((await page.getByTestId("nav-logo").boundingBox())!.x).toBeLessThan(100);
   // the page starts below the bar: nothing under it
-  expect((await page.locator("h1").boundingBox())!.y).toBeGreaterThan((await nav.boundingBox())!.height);
+  expect((await page.locator("h1").boundingBox())!.y).toBeGreaterThan(bar.height);
   await page.mouse.wheel(0, 1600);
   await expect(nav).toHaveAttribute("data-hidden", "true");
   await page.mouse.wheel(0, -300);
   await expect(nav).not.toHaveAttribute("data-hidden");
+  await expect(nav).toHaveAttribute("data-solid", "true");
+  await expect.poll(() => nav.evaluate((el) => getComputedStyle(el).backgroundColor)).toMatch(/^rgba?\(243, 233, 221/);
 });
 
-test("the footer: the burgundy wall, a pendant, the giant gold wordmark, the address and hours in a double frame, the family line", async ({ page }) => {
+test("the footer: a burgundy band, a huge condensed sand ŚOLE, address and hours flagged as samples, the links, the family line", async ({ page }) => {
   await skipIntro(page);
   await page.goto("/about/");
   const footer = page.getByTestId("footer");
   expect(await footer.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(91, 18, 32)");
-  await expect(footer.locator(".footer-pendant")).toHaveCount(1);
+  await expect(footer.locator(".footer-pendant, .pendant")).toHaveCount(0);
+  const mark = page.getByTestId("footer-wordmark");
+  await expect(mark).toHaveText("ŚOLE");
+  expect(await mark.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).fontFamily])).toEqual(["rgb(217, 181, 122)", expect.stringMatching(/oswald/i)]);
+  // the wordmark is the focal point
+  expect((await mark.boundingBox())!.width).toBeGreaterThan(700);
   await expect(footer).toContainText("Our family of cafés: Lumi Lane · Lightsview — Le Bon · Dernancourt");
-  await expect(footer).toContainText("COFFEE HOUSE & BAR");
-  await expect(page.getByTestId("footer-visit")).toContainText("Monday – Friday");
-  expect(await page.getByTestId("footer-visit").evaluate((el) => getComputedStyle(el, "::before").borderTopColor)).toBe("rgb(176, 141, 87)");
+  await expect(page.getByTestId("footer-visit")).toContainText("Shop 0, St Clair, SA 5011");
+  await expect(page.getByTestId("footer-visit").locator("[data-demo]")).toHaveCount(1);
+  await expect(footer.locator(".footer-hours")).toContainText("Monday – Friday");
+  await expect(footer.locator(".footer-hours [data-demo]").first()).toBeVisible();
   await expect(page.getByTestId("footer-functions")).toHaveAttribute("href", "/book/?type=function");
   await expect(page.getByTestId("footer-functions")).toHaveText("Functions & Catering");
   await expect(footer.getByRole("link", { name: /sole\.coffee\.house\.bar/ })).toHaveAttribute("href", "https://www.instagram.com/sole.coffee.house.bar/");
   // the family line is text only: no links to the sister venues
   await expect(footer.locator(".footer-family a")).toHaveCount(0);
-  // the wordmark is the focal point
-  expect((await page.getByTestId("footer-wordmark").boundingBox())!.width).toBeGreaterThan(500);
   // every footer link goes somewhere real
   for (const href of await footer.locator("nav a").evaluateAll((els) => els.map((el) => el.getAttribute("href")))) {
     expect(href).toMatch(/^\/(menu|book|society|about|visit)\//);
   }
 });
-
 
 test("a demo with placeholders: noindex, no structured data, a robots.txt that disallows everything", async ({ page, request }) => {
   await skipIntro(page);

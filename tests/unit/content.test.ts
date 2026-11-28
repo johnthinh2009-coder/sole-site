@@ -68,8 +68,8 @@ describe("the content layer", () => {
   });
 
   it("groups the menu under its tabs, with Little Treats under Deli", () => {
-    expect(menuTabs.map((tab) => tab.label)).toEqual(["Coffee", "Brunch", "Deli", "Bar", "Açaí"]);
-    expect(menu.map((group) => group.items.length)).toEqual([7, 6, 10, 4, 3]);
+    expect(menuTabs.map((tab) => tab.label)).toEqual(["Coffee", "Brunch", "Deli", "Açaí", "Bar"]);
+    expect(menu.map((group) => group.items.length)).toEqual([7, 6, 10, 3, 4]);
     expect(menuItems).toHaveLength(30);
     expect(menuItems.find((item) => item.name === "Cannoli")).toMatchObject({ tab: "deli", section: "Little Treats", id: "deli--cannoli" });
     expect(signatures.map((item) => item.name)).toEqual(["Cappuccino", "Iced Latte", "Aperol Spritz"]);
