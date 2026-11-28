@@ -3,9 +3,9 @@ import { THURSDAY_1015, signUp } from "./helpers";
 
 const ready = (page: Page, kind: string) => page.locator(`[data-testid=${kind}-form][data-ready]`).waitFor();
 const next = (page: Page) => page.getByTestId("book-next").click();
-const label = (page: Page, line: "count" | "when" | "name") => page.getByTestId("order-line").getByTestId(`label-${line}`);
+const members = (page: Page) => page.getByTestId("crew").getByTestId("crew-member");
 
-test.describe("/book: one question at a time, one object under the light", () => {
+test.describe("/book: one question at a time, the cup crew under the light", () => {
   test("tabs grouped At ŚOLE (Table · Function) and At your place (Catering); deep-linkable with ?type=", async ({ page }) => {
     await page.goto("/book/", { waitUntil: "networkidle" });
     const tabs = page.getByTestId("book-tabs");
@@ -59,27 +59,66 @@ test.describe("/book: one question at a time, one object under the light", () =>
     await expect(page.getByTestId("book-step-1")).toHaveCSS("animation-name", "bks-back");
   });
 
-  test("the sand cup under the spotlight: each answer is written on its label in marker (×3, then Sat 12:30pm, then the name)", async ({ page }) => {
+  test("the cup crew under the spotlight: one mascot per guest round a café table; +1 walks one in, −1 waves one off; the lead holds a sign with the name", async ({ page }) => {
     await page.clock.setFixedTime(THURSDAY_1015);
     await page.goto("/book/");
     await ready(page, "booking");
-    const object = page.getByTestId("order-line");
-    await expect(object.locator(".lcup .spot-cone")).toHaveCount(1);
-    await expect(object.getByTestId("order-label").locator(".olabel-field")).toHaveText(["Party", "When", "Name"]);
-    await expect(label(page, "count")).toHaveText("");
+    const crew = page.getByTestId("crew");
+    await expect(crew.locator(".spot-cone")).toHaveCount(1);
+    await expect(crew.locator(".crew-table")).toHaveCount(1);
+    await expect(members(page)).toHaveCount(2);
+    // the four cup colours in turn, as images at display size
+    await expect(members(page).nth(0)).toHaveAttribute("data-who", "burgundy");
+    await expect(members(page).nth(1)).toHaveAttribute("data-who", "sand");
+    await expect(members(page).nth(0).locator("img").first()).toHaveAttribute("src", /crew-burgundy-stand-\d+\.webp/);
+    // +1: the next one walks in (two walk frames swapping), then stands
     await page.getByTestId("guests-plus").click();
+    await expect(members(page)).toHaveCount(3);
+    const third = members(page).nth(2);
+    await expect(third).toHaveAttribute("data-who", "charcoal");
+    // walking in from its side: both walk frames, stepping
+    await expect(third).toHaveAttribute("data-phase", "in");
+    await expect(third.locator(".crew-wa img")).toHaveAttribute("src", /crew-charcoal-walk-a/);
+    await expect(third.locator(".crew-wb img")).toHaveAttribute("src", /crew-charcoal-walk-b/);
+    await expect(third).toHaveAttribute("data-phase", "stand", { timeout: 3000 });
+    // −1: the last one waves and walks off
+    await page.getByTestId("guests-minus").click();
+    await expect(members(page)).toHaveCount(2);
+    const leaving = page.getByTestId("crew-leaving");
+    await expect(leaving.locator("img")).toHaveAttribute("src", /crew-charcoal-wave/);
+    await expect(leaving).toHaveCount(0, { timeout: 3000 });
+    // the name on the lead's sign, in marker, from the third question
     await next(page);
-    await expect(label(page, "count")).toHaveText("×3");
-    expect(await label(page, "count").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/marker/i);
     await page.locator('[data-day="2026-11-28"]').click();
     await page.locator('[data-slot="12:30"]').click();
     await next(page);
-    await expect(label(page, "when")).toHaveText("Sat 12:30pm");
     await page.getByTestId("token-name").fill("Ada Lovell");
+    await expect(page.getByTestId("crew-sign-name")).toHaveText("Ada");
+    expect(await page.getByTestId("crew-sign-name").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/marker/i);
     await page.getByLabel("Phone").fill("0412 345 678");
     await next(page);
-    await expect(label(page, "name")).toHaveText("Ada");
-    await expect(page.getByTestId("book-summary")).toHaveText("A table for 3 guests on Sat 28 Nov at 12:30pm, under the name Ada Lovell.");
+    await expect(page.getByTestId("book-summary")).toHaveText("A table for 2 guests on Sat 28 Nov at 12:30pm, under the name Ada Lovell.");
+  });
+
+  test("past twelve a +N tag; a function mixes in spritzes and a birthday brings the cake; reduced motion just stands", async ({ page }) => {
+    await page.goto("/book/?type=function");
+    await ready(page, "function");
+    await expect(members(page)).toHaveCount(9);
+    await expect(members(page).nth(2)).toHaveAttribute("data-who", "spritz");
+    await expect(page.getByTestId("crew-cake")).toHaveCount(1);
+    for (let i = 0; i < 6; i++) await page.getByTestId("people-plus").click();
+    await expect(members(page)).toHaveCount(12);
+    await expect(page.getByTestId("crew-more")).toHaveText("+3");
+    // nobody is cut off by the frame
+    const stage = (await page.getByTestId("crew").boundingBox())!;
+    for (const m of await members(page).all()) {
+      await expect(m).toHaveAttribute("data-phase", "stand", { timeout: 3000 });
+      const box = (await m.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(stage.x - 1);
+      expect(box.x + box.width).toBeLessThanOrEqual(stage.x + stage.width + 1);
+    }
+    await page.getByTestId("token-occasion").selectOption("work event");
+    await expect(page.getByTestId("crew-cake")).toHaveCount(0);
   });
 
   test("limits: a table is 1–8; at 9 a calm line and Switch to Function, carrying the nine over", async ({ page }) => {
@@ -104,7 +143,7 @@ test.describe("/book: one question at a time, one object under the light", () =>
   test("function: 9–40 guests, past 40 talk to us; the spritz glass under the light; packages priced from the menu", async ({ page }) => {
     await page.goto("/book/?type=function");
     await ready(page, "function");
-    await expect(page.getByTestId("order-line").locator(".bko-glass img")).toHaveAttribute("src", /sticker-spritz/);
+    await expect(page.getByTestId("crew").locator('[data-who="spritz"]').first()).toBeVisible();
     await expect(page.getByTestId("people-value").locator(".bks-digits")).toHaveText("9");
     await expect(page.getByTestId("people-minus")).toBeDisabled();
     for (let i = 0; i < 31; i++) await page.getByTestId("people-plus").click();
@@ -130,7 +169,7 @@ test.describe("/book: one question at a time, one object under the light", () =>
     await page.getByTestId("book-tab-catering").click();
     await ready(page, "catering");
     await expect(page.getByTestId("people-value").locator(".bks-digits")).toHaveText("12");
-    await expect(page.getByTestId("order-line").getByTestId("ol-box")).toHaveCount(2);
+    await expect(members(page)).toHaveCount(12);
     await next(page);
     await expect(page.locator('[data-day="2026-11-29"]')).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator('[data-slot="11:00"]')).toHaveAttribute("aria-pressed", "true");
@@ -169,8 +208,9 @@ test.describe("/book: one question at a time, one object under the light", () =>
     await expect(done).toContainText("was not sent to the café");
     await expect(page.getByTestId("booking-ics")).toHaveAttribute("download", "sole-table.ics");
     // the cup: the lid presses on, then the half turn, and the line
-    await expect(page.locator(".bko .lcup-lid")).toHaveCSS("animation-name", "lid-press");
-    await expect(page.locator(".bko .lcup")).toHaveAttribute("data-turn", "true");
+    // everyone jumps together once
+    await expect(page.getByTestId("crew")).toHaveAttribute("data-jump", "true");
+    await expect(members(page).first().locator(".crew-fig img")).toHaveAttribute("src", /crew-burgundy-jump/);
     await expect(page.getByTestId("see-you")).toHaveText("See you Saturday, Ada.");
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("sole.bookings.v1") ?? "[]"));
     expect(saved).toHaveLength(1);
@@ -215,16 +255,20 @@ test.describe("/book: one question at a time, one object under the light", () =>
     await expect(page.getByTestId("my-booking")).toContainText("Baby shower for 20 guests");
   });
 
-  test("catering: 10 and up, pick-up or delivery, kraft boxes stacked under the light, platters on the last question", async ({ page }) => {
+  test("catering: 10 and up, pick-up or delivery, a line of pastry boxes marching to the door, platters on the last question", async ({ page }) => {
     await page.clock.setFixedTime(THURSDAY_1015);
     await page.goto("/book/?type=catering");
     await ready(page, "catering");
     await expect(page.getByTestId("people-value").locator(".bks-digits")).toHaveText("10");
     await expect(page.getByTestId("people-minus")).toBeDisabled();
-    await expect(page.getByTestId("ol-box")).toHaveCount(1);
+    // catering: a pastry box per person, in a line, walking towards the door
+    await expect(members(page)).toHaveCount(10);
+    await expect(members(page).first()).toHaveAttribute("data-who", "box");
+    await expect(page.getByTestId("crew")).toHaveClass(/crew--line/);
+    await expect(page.getByTestId("crew").locator(".crew-door")).toHaveCount(1);
     for (let i = 0; i < 20; i++) await page.getByTestId("people-plus").click();
-    await expect(page.getByTestId("ol-box")).toHaveCount(3);
-    await expect(page.getByTestId("order-line").locator(".bko-croissant img")).toHaveCount(1);
+    await expect(members(page)).toHaveCount(12);
+    await expect(page.getByTestId("crew-more")).toHaveText("+18");
     await page.getByTestId("token-method").getByRole("radio", { name: "Delivery" }).click();
     await expect(page.getByTestId("order-line")).toContainText("Delivered to you");
     await next(page);
@@ -244,7 +288,7 @@ test.describe("/book: one question at a time, one object under the light", () =>
     await expect(page.getByTestId("sealed-message")).toHaveText("Quote requested");
   });
 
-  test("phones: the object small on top, the question below; 44px controls; nothing wider than the screen", async ({ page }) => {
+  test("phones: the crew small on top (six at most), the question below; 44px controls; nothing wider than the screen", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.clock.setFixedTime(THURSDAY_1015);
     await page.goto("/book/");
@@ -252,7 +296,13 @@ test.describe("/book: one question at a time, one object under the light", () =>
     const object = (await page.getByTestId("order-line").boundingBox())!;
     const question = (await page.getByTestId("booking-form").boundingBox())!;
     expect(object.y + object.height).toBeLessThanOrEqual(question.y + 1);
-    expect((await page.locator(".bko .lcup-cup").boundingBox())!.width).toBeLessThan(160);
+    // small, at most six
+    expect((await members(page).first().boundingBox())!.width).toBeLessThan(80);
+    for (let i = 0; i < 6; i++) await page.getByTestId("guests-plus").click();
+    await page.getByTestId("guests-minus").click();
+    await expect(members(page)).toHaveCount(6);
+    await expect(page.getByTestId("crew-more")).toHaveText("+1");
+    for (let i = 0; i < 5; i++) await page.getByTestId("guests-minus").click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
     for (const id of ["guests-plus", "guests-minus"]) {
       const box = (await page.getByTestId(id).boundingBox())!;

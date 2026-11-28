@@ -330,10 +330,37 @@ async function clip() {
   }
 }
 
+/* ───────────── the cup crew: sticker mascots for /book and the footer (_reference/cupcrew) ─────────────
+   Every full figure is cut from the same box of its 1024px canvas, so all poses keep one scale and
+   one baseline (the feet at the bottom edge): a pose can be swapped for another without a jump.
+   The peeking heads and the sign are trimmed to themselves. */
+const CREW_BOX = { left: 180, top: 0, width: 720, height: 940 };
+const CREW = [
+  ...["burgundy", "sand", "charcoal", "terracotta"].flatMap((c) => ["walk-a", "walk-b", "stand", "wave", "cheers", "jump", "peek"].map((p) => [c, p])),
+  ...["spritz", "cake", "box"].flatMap((c) => ["walk-a", "walk-b", "stand", "cheers"].map((p) => [c, p])),
+];
+async function cupcrew() {
+  for (const [who, pose] of CREW) {
+    const file = ref("cupcrew", `${who}-${pose}.png`);
+    const id = `crew-${who}-${pose}`;
+    const shows = `${who} cup-crew mascot, ${pose}`;
+    if (pose === "peek") await emit(id, sharp(file).extract({ left: 270, top: 530, width: 560, height: 410 }), { alt: "", source: "ai-demo", note: DEMO_NOTE, from: `cupcrew/${who}-${pose}.png`, shows }, [90, 160, 240], { alpha: true, quality: 60 });
+    else await emit(id, sharp(file).extract(CREW_BOX), { alt: "", source: "ai-demo", note: DEMO_NOTE, from: `cupcrew/${who}-${pose}.png`, shows }, [90, 150, 230], { alpha: true, quality: 60 });
+  }
+  await emit("crew-sign-board", sharp(ref("cupcrew", "sign-board.png")).extract({ left: 323, top: 473, width: 386, height: 455 }), { alt: "", source: "ai-demo", note: DEMO_NOTE, from: "cupcrew/sign-board.png", shows: "a blank ivory sign on a stick (the name is written in code)" }, [80, 140, 210], { alpha: true, quality: 62 });
+}
+
 /* ───────────── main ───────────── */
 
 async function main() {
   // `--only=clip`: emit just the clip set, keeping everything else as built
+  // `--only=cupcrew`: emit just the cup crew, keeping everything else as built
+  if (process.argv.includes("--only=cupcrew")) {
+    Object.assign(manifest, JSON.parse(await readFile(path.join(root, "content", "images.json"), "utf8")));
+    await cupcrew();
+    await writeFile(path.join(root, "content", "images.json"), JSON.stringify(manifest, null, 2) + "\n");
+    return;
+  }
   if (process.argv.includes("--only=clip")) {
     Object.assign(manifest, JSON.parse(await readFile(path.join(root, "content", "images.json"), "utf8")));
     for (const id of Object.keys(manifest)) if (id.startsWith("hero-cluster")) delete manifest[id];
@@ -356,6 +383,8 @@ async function main() {
 
   console.log("clip set");
   await clip();
+  console.log("cup crew");
+  await cupcrew();
 
   // the wax seal: blank burgundy wax, the Ś is embossed on it in code
   {

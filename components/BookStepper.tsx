@@ -38,8 +38,6 @@ const weekday = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(
 const weekdayLong = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-AU", { weekday: "long" });
 const dayOfMonth = (iso: string) => Number(iso.slice(8, 10));
 const monthShort = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-AU", { month: "short" });
-/** "Sat 7pm": how a barista would write it */
-export const labelWhen = (date: string, time: string) => `${weekday(date)} ${formatTime(time).replace(":00", "")}`;
 
 /** A plain underlined field. */
 function Line({ id, field, label, hint, value, onChange, error, ...rest }: { id: string; field: string; label: string; hint?: string; value: string; onChange: (value: string) => void; error?: string } & Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "value" | "onChange">) {
@@ -69,7 +67,7 @@ function Line({ id, field, label, hint, value, onChange, error, ...rest }: { id:
  * (one line, and for a function the package, for catering the platters). Four thin bars show
  * where you are; Back, and Enter to go on. The limits (Table 1–8, Function 9–40, Catering 10+),
  * the carry-over between the tabs, the validation and the saving are as before; each answer is
- * also written on the spotlight object's label (lib/bookCarry → BookObject).
+ * also reflected by the cup crew beside it (lib/bookCarry → CupCrew).
  */
 export function BookStepper({ kind }: { kind: BookKind }) {
   const uid = useId();
@@ -497,15 +495,6 @@ export function BookStepper({ kind }: { kind: BookKind }) {
       <p className="note bks-demo">Demo form: nothing is sent.</p>
     </form>
   );
-}
-
-/** what the marker writes on the object's label, from what has been answered so far */
-export function labelRows(kind: BookKind, c: { guests: number; date: string; time: string; name: string; answered: number }) {
-  return [
-    { field: kind === "catering" ? "For" : "Party", text: c.answered >= 1 ? `×${c.guests}` : "", testId: "label-count" },
-    { field: "When", text: c.answered >= 2 && c.date && c.time ? labelWhen(c.date, c.time) : "", testId: "label-when" },
-    { field: "Name", text: c.answered >= 3 ? firstName(c.name.trim()) : "", testId: "label-name" },
-  ];
 }
 
 /** "See you Saturday, Ada." */

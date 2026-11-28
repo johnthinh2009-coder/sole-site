@@ -285,6 +285,26 @@ export const clipImages = {
   pills: { beans: image("pill-beans"), latte: image("pill-latte"), focaccia: image("pill-focaccia") },
 };
 
+/** The cup crew (/book and the footer): one sticker mascot per cup colour, plus spritz, cake and box; poses share one scale and baseline. */
+export type CrewWho = "burgundy" | "sand" | "charcoal" | "terracotta" | "spritz" | "cake" | "box";
+export type CrewPose = "walk-a" | "walk-b" | "stand" | "wave" | "cheers" | "jump" | "peek";
+const CREW_POSES: Record<CrewWho, CrewPose[]> = {
+  burgundy: ["walk-a", "walk-b", "stand", "wave", "cheers", "jump", "peek"],
+  sand: ["walk-a", "walk-b", "stand", "wave", "cheers", "jump", "peek"],
+  charcoal: ["walk-a", "walk-b", "stand", "wave", "cheers", "jump", "peek"],
+  terracotta: ["walk-a", "walk-b", "stand", "wave", "cheers", "jump", "peek"],
+  spritz: ["walk-a", "walk-b", "stand", "cheers"],
+  cake: ["walk-a", "walk-b", "stand", "cheers"],
+  box: ["walk-a", "walk-b", "stand", "cheers"],
+};
+/** a mascot in a pose; a pose a character doesn't have falls back (wave/jump → cheers, peek → stand) */
+export function crew(who: CrewWho, pose: CrewPose): ImageAsset {
+  const has = CREW_POSES[who];
+  const fallback: CrewPose = pose === "peek" ? "stand" : "cheers";
+  return image(`crew-${who}-${has.includes(pose) ? pose : fallback}`);
+}
+export const crewSign = image("crew-sign-board");
+
 export const allImages: ImageAsset[] = Object.keys(imagesData).map(image);
 
 export const siteUrl = "https://sole.example";

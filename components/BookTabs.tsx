@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { type BookKind, carry } from "@/lib/bookCarry";
-import { BookObject } from "@/components/BookObject";
+import { CupCrew } from "@/components/CupCrew";
 
 export type BookType = BookKind;
 
@@ -40,9 +40,8 @@ const GROUPS: Array<{ label: string; tabs: Array<[BookType, string]> }> = [
 /**
  * Book: the tabs grouped "At ŚOLE" (Table · Function) and "At your place"
  * (Catering), the questions one at a time on the left, and on the right the
- * one object under the spotlight (the cup, the glass, the boxes) with each
- * answer written on its label. Guests, day, time and name carry over between
- * the tabs.
+ * cup crew under the spotlight, one mascot per guest. Guests, day, time and
+ * name carry over between the tabs.
  */
 export function BookTabs({ table, fn, catering }: { table: ReactNode; fn: ReactNode; catering: ReactNode }) {
   const type = useSyncExternalStore(subscribe, read, () => "table" as BookType);
@@ -88,7 +87,7 @@ export function BookTabs({ table, fn, catering }: { table: ReactNode; fn: ReactN
           {type === "table" ? table : type === "function" ? fn : catering}
         </div>
       </div>
-      <BookObject />
+      <CupCrew />
     </div>
   );
 }

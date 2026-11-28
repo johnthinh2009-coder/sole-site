@@ -521,141 +521,271 @@
   color: var(--ivory);
 }
 
-/* ── the object under the light ── */
+/* ── the cup crew under the light ── */
 .bko {
   position: sticky;
   top: calc(var(--nav-h) + 2rem);
   display: grid;
   justify-items: center;
   gap: 1rem;
-  padding-top: 2rem;
+  padding-top: 1rem;
 }
-.bko-cup {
-  --cup-w: clamp(180px, 22vw, 280px);
-  --cone-a: 15deg;
-}
-/* three short lines on the book label: a little smaller, so it stays on the cup's body */
-.bko-cup .lcup-label {
-  top: 50%;
-  --label-fs: calc(var(--cup-w) * 0.03);
-}
-.bko .olabel-line {
-  min-height: 2.3em;
-}
-.bko-thing {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  width: 100%;
-  min-height: clamp(300px, 34vw, 440px);
-  align-content: end;
-  --cone-a: 15deg;
+/* the stage: everyone stands on one floor line; rows further back sit higher and smaller */
+.crew {
+  --fig: clamp(92px, 9.4vw, 128px);
+  --floor: 12%;
+  --cone-a: 22deg;
   --cone-o: 0.9;
-  --pool-y: 0%;
-  --pool-w: 52%;
-}
-.bko-thing > :not(.spot-cone, .spot-pool) {
+  --pool-y: 16%;
+  --pool-w: 86%;
   position: relative;
-  z-index: 2;
-}
-.bko[data-done] .bko-thing > :not(.spot-cone, .spot-pool) {
-  animation: bko-rise 1.2s cubic-bezier(0.3, 0.7, 0.3, 1) both;
-}
-@keyframes bko-rise {
-  50% {
-    transform: translate3d(0, -10px, 0);
-  }
-}
-/* function: the spritz glass, large, a tag hanging from its stem */
-.bko-glass {
-  display: block;
-  width: clamp(150px, 16vw, 220px);
-  filter: drop-shadow(0 18px 14px rgb(0 0 0 / 0.4));
-}
-.bko-glass img {
   width: 100%;
-  height: auto;
+  max-width: 560px;
+  aspect-ratio: 1.18;
+  overflow: hidden;
+  /* no box: the light and the floor fade into the dark on every side */
+  -webkit-mask-image: radial-gradient(60% 52% at 50% 50%, #000 72%, transparent 100%);
+  mask-image: radial-gradient(60% 52% at 50% 50%, #000 72%, transparent 100%);
 }
-.bko-tag {
-  position: absolute;
-  left: 58%;
-  top: 58%;
-  width: 72%;
-  --label-fs: clamp(7px, 0.66vw, 9px);
-  --hand-fs: 2.3em;
-}
-.bko-tag .olabel {
-  transform: rotate(6deg);
-}
-/* catering: kraft pastry boxes stacked on the counter, the croissant on top, the label on the front one */
-.bko-boxes {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.bko-croissant {
-  display: block;
-  width: clamp(90px, 9vw, 130px);
-  margin-bottom: -10px;
-  rotate: -6deg;
-  z-index: 1;
-  filter: drop-shadow(2px 6px 4px rgb(0 0 0 / 0.35));
-}
-.bko-croissant img {
-  width: 100%;
-  height: auto;
-}
-/* kraft pastry boxes: a lid edge along the top, a burgundy ŚOLE band round each, shading from the left light */
-.bko-box {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: clamp(150px, 14vw, 196px);
-  height: clamp(40px, 3.6vw, 50px);
-  margin-top: 3px;
-  border-radius: 3px;
-  background:
-    linear-gradient(90deg, rgb(255 255 255 / 0.1), rgb(0 0 0 / 0) 40%, rgb(40 20 10 / 0.18)),
-    linear-gradient(180deg, #d8bb92 0 18%, #c7a477 18% 100%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.3),
-    inset 0 -2px 0 rgb(60 35 20 / 0.22),
-    0 3px 5px rgb(0 0 0 / 0.35);
-  rotate: calc((var(--i, 0) - 1) * 0.9deg);
-}
-.bko-box::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 50%;
-  width: 14px;
-  margin-left: -7px;
-  background: rgb(91 18 32 / 0.85);
-}
-.bko-box--front {
-  width: clamp(170px, 16vw, 222px);
-  height: clamp(110px, 10vw, 138px);
-  rotate: 0deg;
-}
-.bko-box--front::before {
-  display: none;
-}
-.bko-box-label {
+/* a small round café table, drawn: a marble top, a brass pedestal */
+.crew-table {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: 64%;
-  transform: translate(-50%, -50%);
-  --label-fs: clamp(6px, 0.5vw, 7.5px);
-  --hand-fs: 2.3em;
+  bottom: calc(var(--floor) - 1%);
+  width: 34%;
+  transform: translateX(-50%);
+  z-index: 3;
+  overflow: visible;
 }
-.bko-method {
-  margin-top: 0.9rem;
+.crew-table-shadow {
+  fill: rgb(0 0 0 / 0.45);
+}
+.crew-table-leg {
+  fill: #9a7a4a;
+}
+.crew-table-foot {
+  fill: #84643a;
+}
+.crew-table-top {
+  fill: #c9c1b6;
+}
+.crew-table-rim {
+  fill: #ece6dd;
+}
+/* catering: the door they march towards */
+.crew-door {
+  position: absolute;
+  z-index: 2;
+  right: 3%;
+  bottom: var(--floor);
+  width: 11%;
+  overflow: visible;
+}
+.crew-door path {
+  fill: #12040a;
+  stroke: rgb(232 185 135 / 0.8);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+/* one mascot: placed by x (%) and row (0 front, 1 middle, 2 back) */
+.crew-m {
+  --s: calc(1 - var(--row) * 0.14);
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  bottom: calc(var(--floor) + var(--row) * 11%);
+  width: calc(var(--fig) * var(--s));
+  aspect-ratio: 720 / 940;
+  translate: -50% 0;
+  z-index: 6;
+}
+/* the middle and back rows stand behind the table, the front pair in front of it */
+.crew-m[data-row="1"],
+.crew-m[data-row="2"] {
+  z-index: 2;
+}
+/* each stands on the floor: a soft contact shadow under the feet */
+.crew-m::before {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -3%;
+  height: 7%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0));
+}
+.crew-fig {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  animation: crew-bob 2.6s ease-in-out var(--d, 0s) infinite alternate;
+}
+.crew-img,
+.crew-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.crew-m[data-side="r"] .crew-img {
+  transform: scaleX(-1);
+}
+@keyframes crew-bob {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+/* walking: the two frames take turns every 140ms, a 2px bob with each step */
+.crew-wb {
+  opacity: 0;
+}
+.crew-m[data-phase="in"] .crew-wa,
+.crew--line .crew-m .crew-wa {
+  animation: crew-step-a 0.28s steps(1) infinite;
+}
+.crew-m[data-phase="in"] .crew-wb,
+.crew--line .crew-m .crew-wb {
+  animation: crew-step-b 0.28s steps(1) infinite;
+}
+@keyframes crew-step-a {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  50% {
+    opacity: 0;
+    translate: 0 -2px;
+  }
+}
+@keyframes crew-step-b {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  50% {
+    opacity: 1;
+    translate: 0 -2px;
+  }
+}
+/* walking in from the nearer side, then a small squash as they settle */
+.crew-m[data-phase="in"] {
+  animation: crew-in 0.9s cubic-bezier(0.3, 0.6, 0.4, 1) both;
+}
+.crew-m[data-phase="in"][data-side="r"] {
+  animation-name: crew-in-r;
+}
+@keyframes crew-in {
+  from {
+    transform: translate3d(-360px, 0, 0);
+  }
+}
+@keyframes crew-in-r {
+  from {
+    transform: translate3d(360px, 0, 0);
+  }
+}
+.crew-m[data-phase="stand"] {
+  animation: crew-settle 0.32s ease-out both;
+}
+@keyframes crew-settle {
+  0% {
+    transform: scale(1.04, 0.95);
+  }
+  100% {
+    transform: none;
+  }
+}
+/* walking off with a wave */
+.crew-m[data-phase="out"] {
+  animation: crew-out 0.9s cubic-bezier(0.5, 0, 0.7, 0.4) both;
+  z-index: 1;
+}
+.crew-m[data-phase="out"][data-side="r"] {
+  animation-name: crew-out-r;
+}
+@keyframes crew-out {
+  to {
+    transform: translate3d(-360px, 0, 0);
+    opacity: 0;
+  }
+}
+@keyframes crew-out-r {
+  to {
+    transform: translate3d(360px, 0, 0);
+    opacity: 0;
+  }
+}
+/* everyone jumps once on a request */
+.crew[data-jump] .crew-fig {
+  animation: crew-jump 0.9s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+@keyframes crew-jump {
+  45% {
+    transform: translate3d(0, -16%, 0);
+  }
+  80% {
+    transform: translate3d(0, 0, 0) scale(1.04, 0.96);
+  }
+}
+/* catering: the boxes in a line, walking on the spot towards the door */
+.crew--line .crew-m {
+  --s: 0.86;
+  translate: -50% 0;
+}
+.crew--line .crew-fig {
+  animation: crew-march 1.4s ease-in-out var(--d, 0s) infinite alternate;
+}
+@keyframes crew-march {
+  to {
+    transform: translate3d(10px, 0, 0);
+  }
+}
+.crew--line .crew-m[data-side] .crew-img {
+  transform: none;
+}
+/* the first one holds a sign with the name on it */
+.crew-sign {
+  position: absolute;
+  left: 62%;
+  bottom: 30%;
+  width: 72%;
+  aspect-ratio: 386 / 455;
+  z-index: 3;
+  rotate: 6deg;
+}
+.crew-sign picture,
+.crew-sign img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.crew-sign-name {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 9%;
+  overflow: hidden;
+  text-align: center;
+  --hand-fs: clamp(0.7rem, 1.2vw, 1rem);
+}
+.crew-more {
+  position: absolute;
+  z-index: 7;
+  right: 16%;
+  top: 22%;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: var(--sand);
   font-family: var(--font-cond);
-  font-weight: 500;
-  font-size: 0.95rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgb(246 240 230 / 0.7);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--burgundy-deep);
 }
 .bko-line {
   min-height: 1.6em;
@@ -666,7 +796,11 @@
   color: var(--sand);
 }
 .bko[data-done] .bko-line {
-  animation: bks-in 0.6s var(--ease-out) 1.2s both;
+  animation: bks-in 0.6s var(--ease-out) 0.9s both;
+}
+.crew[data-reduced] *,
+.crew[data-reduced] .crew-m {
+  animation: none !important;
 }
 
 /* ── the ticket that prints when a request is made ── */
@@ -798,7 +932,7 @@
   color: var(--error);
 }
 
-/* ── phones: the tabs, the object small on top, then the question ── */
+/* ── phones: the tabs, the crew small on top, then the question ── */
 @media (max-width: 899px) {
   .bk {
     grid-template-columns: 1fr;
@@ -821,31 +955,10 @@
   .bk-panel {
     order: 2;
   }
-  .bko-cup {
-    --cup-w: clamp(110px, 30vw, 150px);
-  }
-  .bko-thing {
-    min-height: 190px;
-  }
-  .bko-glass {
-    width: 110px;
-  }
-  .bko-tag {
-    --label-fs: 7px;
-  }
-  .bko-croissant {
-    width: 70px;
-  }
-  .bko-box {
-    width: 108px;
-    height: 26px;
-  }
-  .bko-box--front {
-    width: 124px;
-    height: 76px;
-  }
-  .bko-box-label {
-    --label-fs: 4.6px;
+  .crew {
+    --fig: clamp(52px, 15vw, 76px);
+    max-width: 420px;
+    aspect-ratio: 1.7;
   }
   .bko-line {
     font-size: 1.15rem;
@@ -890,8 +1003,9 @@
 @media (prefers-reduced-motion: reduce) {
   .bks-step,
   .bks-digits,
-  .bko[data-done] .bko-thing > :not(.spot-cone, .spot-pool),
-  .bko[data-done] .bko-line {
+  .bko[data-done] .bko-line,
+  .crew *,
+  .crew-m {
     animation: none;
   }
 }

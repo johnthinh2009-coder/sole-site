@@ -827,6 +827,580 @@
     "demo": true,
     "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
   },
+  "crew-burgundy-walk-a": {
+    "file": "/img/crew-burgundy-walk-a",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-burgundy-walk-b": {
+    "file": "/img/crew-burgundy-walk-b",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-burgundy-stand": {
+    "file": "/img/crew-burgundy-stand",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-burgundy-wave": {
+    "file": "/img/crew-burgundy-wave",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-burgundy-cheers": {
+    "file": "/img/crew-burgundy-cheers",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-burgundy-jump": {
+    "file": "/img/crew-burgundy-jump",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-burgundy-peek": {
+    "file": "/img/crew-burgundy-peek",
+    "widths": [
+      90,
+      160,
+      240
+    ],
+    "width": 240,
+    "height": 176,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-sand-walk-a": {
+    "file": "/img/crew-sand-walk-a",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-sand-walk-b": {
+    "file": "/img/crew-sand-walk-b",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-sand-stand": {
+    "file": "/img/crew-sand-stand",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-sand-wave": {
+    "file": "/img/crew-sand-wave",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-sand-cheers": {
+    "file": "/img/crew-sand-cheers",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-sand-jump": {
+    "file": "/img/crew-sand-jump",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-sand-peek": {
+    "file": "/img/crew-sand-peek",
+    "widths": [
+      90,
+      160,
+      240
+    ],
+    "width": 240,
+    "height": 176,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-charcoal-walk-a": {
+    "file": "/img/crew-charcoal-walk-a",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-charcoal-walk-b": {
+    "file": "/img/crew-charcoal-walk-b",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-charcoal-stand": {
+    "file": "/img/crew-charcoal-stand",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-charcoal-wave": {
+    "file": "/img/crew-charcoal-wave",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-charcoal-cheers": {
+    "file": "/img/crew-charcoal-cheers",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-charcoal-jump": {
+    "file": "/img/crew-charcoal-jump",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-charcoal-peek": {
+    "file": "/img/crew-charcoal-peek",
+    "widths": [
+      90,
+      160,
+      240
+    ],
+    "width": 240,
+    "height": 176,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-terracotta-walk-a": {
+    "file": "/img/crew-terracotta-walk-a",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-terracotta-walk-b": {
+    "file": "/img/crew-terracotta-walk-b",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-terracotta-stand": {
+    "file": "/img/crew-terracotta-stand",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-terracotta-wave": {
+    "file": "/img/crew-terracotta-wave",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-terracotta-cheers": {
+    "file": "/img/crew-terracotta-cheers",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-terracotta-jump": {
+    "file": "/img/crew-terracotta-jump",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-terracotta-peek": {
+    "file": "/img/crew-terracotta-peek",
+    "widths": [
+      90,
+      160,
+      240
+    ],
+    "width": 240,
+    "height": 176,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-spritz-walk-a": {
+    "file": "/img/crew-spritz-walk-a",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-spritz-walk-b": {
+    "file": "/img/crew-spritz-walk-b",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-spritz-stand": {
+    "file": "/img/crew-spritz-stand",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-spritz-cheers": {
+    "file": "/img/crew-spritz-cheers",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-cake-walk-a": {
+    "file": "/img/crew-cake-walk-a",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-cake-walk-b": {
+    "file": "/img/crew-cake-walk-b",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-cake-stand": {
+    "file": "/img/crew-cake-stand",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-cake-cheers": {
+    "file": "/img/crew-cake-cheers",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-box-walk-a": {
+    "file": "/img/crew-box-walk-a",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-box-walk-b": {
+    "file": "/img/crew-box-walk-b",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-box-stand": {
+    "file": "/img/crew-box-stand",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-box-cheers": {
+    "file": "/img/crew-box-cheers",
+    "widths": [
+      90,
+      150,
+      230
+    ],
+    "width": 230,
+    "height": 300,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
+  "crew-sign-board": {
+    "file": "/img/crew-sign-board",
+    "widths": [
+      80,
+      140,
+      210
+    ],
+    "width": 210,
+    "height": 248,
+    "alt": "",
+    "source": "ai-demo",
+    "demo": true,
+    "note": "AI-generated demo (Codex v2 set) — replace with a real photo when available"
+  },
   "wax-seal": {
     "file": "/img/wax-seal",
     "widths": [
