@@ -127,6 +127,51 @@ test.describe("/society: The ŚOLE Society", () => {
     await expect(page.locator('a[href$=".pkpass"]')).toHaveCount(0);
   });
 
+  test("tiers from lifetime visits: a progress line and the perks; Load Gold plays the tier-up (a full turn, the material sweeps across, the light lifts) and Welcome to Gold.", async ({ page }) => {
+    const front = page.getByTestId("stamps");
+    await expect(front).toHaveAttribute("data-tier", "member");
+    await expect(page.getByTestId("tier-name")).toHaveText("Member card");
+    await expect(page.getByTestId("tier-line")).toHaveText("0 visits · 16 to Gold");
+    await expect(page.getByTestId("tier-perk")).toContainText("8 stamps = 1 free");
+    await tools(page);
+    await page.getByTestId("add-stamp").click();
+    await expect(page.getByTestId("tier-line")).toHaveText("1 visit · 15 to Gold");
+    await page.getByTestId("load-gold").click();
+    await expect(page.locator(".soc-flip")).toHaveAttribute("data-upgrade", "gold");
+    await expect(page.locator(".soc-flip")).toHaveCSS("animation-name", "soc-spin");
+    await expect(page.getByTestId("tier-sweep")).toHaveCSS("animation-name", "soc-sweep");
+    await expect(page.getByTestId("society-scene")).toHaveAttribute("data-flash", "gold");
+    await expect(front).toHaveAttribute("data-tier", "gold", { timeout: 4000 });
+    await expect(page.getByTestId("tier-welcome")).toHaveText("Welcome to Gold.");
+    await expect(page.getByTestId("tier-name")).toHaveText("Gold card");
+    await expect(page.getByTestId("tier-line")).toHaveText("16 visits · 24 to Noir");
+    await expect(page.getByTestId("tier-perk")).toContainText("free size upgrade");
+    // brushed metal, the lettering in burgundy
+    expect(await front.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/repeating-linear-gradient/);
+    expect(await page.locator(".soc-name").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(91, 18, 32)");
+    // the stamps keep their own count
+    await expect(front).toHaveAttribute("data-stamps", "1");
+    // no confetti, no glow
+    await expect(page.locator("canvas, [class*=confetti], [class*=particle]")).toHaveCount(0);
+  });
+
+  test("Noir: black with gold foil and a pressed floral pattern; the wallet pass takes the tier's colours", async ({ page }) => {
+    await tools(page);
+    await page.getByTestId("load-noir").click();
+    const front = page.getByTestId("stamps");
+    await expect(front).toHaveAttribute("data-tier", "noir", { timeout: 4000 });
+    await expect(page.getByTestId("tier-welcome")).toHaveText("Welcome to Noir.");
+    expect(await front.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(20, 16, 18)");
+    expect(await front.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/data:image\/svg\+xml/);
+    expect(await page.locator(".soc-name").evaluate((el) => getComputedStyle(el).backgroundClip)).toBe("text");
+    await expect(page.getByTestId("tier-line")).toHaveText("40 visits · Noir");
+    await expect(page.getByTestId("tier-perk")).toContainText("priority booking");
+    await page.getByTestId("demo-tools").click();
+    await page.getByTestId("wallet-apple").click();
+    await expect(page.getByTestId("pass")).toHaveAttribute("data-tier", "noir");
+    await expect(page.getByTestId("pass")).toContainText("Noir");
+  });
+
   test("how it works and the questions; the programme is flagged as a proposal", async ({ page }) => {
     await expect(page.locator(".soc-steps li")).toHaveCount(3);
     await expect(page.getByTestId("faq-item")).toHaveCount(5);

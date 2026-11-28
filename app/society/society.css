@@ -5,7 +5,8 @@
   --cone-h: 120svh;
   --cone-o: 0.55;
   margin-top: calc(-1 * var(--nav-h));
-  padding-top: var(--nav-h);
+  /* the giant title (with the accent on the Ś) clear of the nav */
+  padding-top: calc(var(--nav-h) + clamp(1rem, 3vw, 2.4rem));
 }
 .socpage > .spot-pool {
   display: none;
@@ -49,8 +50,8 @@
     linear-gradient(160deg, rgb(120 110 104 / 0) 0 48%, rgb(120 110 104 / 0.12) 49%, rgb(120 110 104 / 0) 51%),
     linear-gradient(180deg, #8e8780 0%, #c9c2b9 22%, #ddd7cf 100%);
   /* fading out at the sides and into the dark at its far edge */
-  -webkit-mask-image: radial-gradient(70% 100% at 50% 100%, #000 55%, transparent 100%);
-  mask-image: radial-gradient(70% 100% at 50% 100%, #000 55%, transparent 100%);
+  -webkit-mask-image: radial-gradient(50% 100% at 50% 100%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(50% 100% at 50% 100%, #000 35%, transparent 100%);
   opacity: 0.32;
 }
 /* where the spotlight lands on the marble */
@@ -508,6 +509,191 @@
   }
   .soc-prop {
     bottom: 4%;
+  }
+}
+
+/* ── tiers: the card's material follows lifetime visits ── */
+/* Gold: brushed metal, the lettering pressed in in burgundy; the sheen follows the tilt, strongly */
+.soc-front[data-tier="gold"],
+.soc-sweep[data-tier="gold"] {
+  background-color: #b6915a;
+  background-image:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.07) 0 1px, rgb(0 0 0 / 0.05) 1px 2px, rgb(255 255 255 / 0) 2px 3px),
+    linear-gradient(105deg, #a17c47 0%, #c9a56b calc(var(--sx, 0.5) * 100% - 26%), #f3dfae calc(var(--sx, 0.5) * 100%), #c9a56b calc(var(--sx, 0.5) * 100% + 26%), #9c7744 100%);
+  color: var(--burgundy);
+}
+.soc-front[data-tier="gold"]::before {
+  border-color: rgb(91 18 32 / 0.55);
+}
+.soc-front[data-tier="gold"]::after {
+  border-color: rgb(91 18 32 / 0.3);
+}
+.soc-front[data-tier="gold"] .soc-foil,
+.soc-front[data-tier="gold"] .soc-name.cond {
+  background: none;
+  color: var(--burgundy);
+  text-shadow:
+    0 1px 0 rgb(255 240 210 / 0.55),
+    0 -1px 0 rgb(60 30 10 / 0.35);
+}
+.soc-front[data-tier="gold"] :is(.soc-kicker, .soc-meta dt, .soc-spot-empty) {
+  color: rgb(91 18 32 / 0.8);
+}
+.soc-front[data-tier="gold"] .soc-meta dd {
+  color: var(--burgundy);
+}
+.soc-front[data-tier="gold"] .soc-mark {
+  color: var(--burgundy);
+}
+.soc-front[data-tier="gold"] .soc-meta {
+  border-top-color: rgb(91 18 32 / 0.3);
+}
+.soc-front[data-tier="gold"] .soc-spot-empty {
+  box-shadow:
+    inset 1.5px 2px 3px rgb(70 40 10 / 0.45),
+    inset -1px -1px 0 rgb(255 245 220 / 0.5);
+}
+/* Noir: black, gold foil lettering and border, the floral pattern pressed in */
+.soc-front[data-tier="noir"],
+.soc-sweep[data-tier="noir"] {
+  background-color: #141012;
+  background-image:
+    radial-gradient(120% 90% at 30% 0%, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23c9a56b' stroke-width='1.1' opacity='.09'%3E%3Cpath d='M28 14c3 4 3 8 0 12-3-4-3-8 0-12zM28 42c-3-4-3-8 0-12 3 4 3 8 0 12zM14 28c4-3 8-3 12 0-4 3-8 3-12 0zM42 28c-4 3-8 3-12 0 4-3 8-3 12 0z'/%3E%3Ccircle cx='28' cy='28' r='2.2'/%3E%3Cpath d='M0 0c3 3 3 6 0 9M56 56c-3-3-3-6 0-9M56 0c-3 3-6 3-9 0M0 56c3-3 6-3 9 0'/%3E%3C/g%3E%3C/svg%3E");
+}
+.soc-front[data-tier="noir"]::before {
+  border-color: var(--gold);
+}
+/* the new material sweeping across the face, left to right, under the lettering */
+.soc-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  -webkit-mask-image: linear-gradient(90deg, #000 0 45%, transparent 55%);
+  mask-image: linear-gradient(90deg, #000 0 45%, transparent 55%);
+  -webkit-mask-size: 260% 100%;
+  mask-size: 260% 100%;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+  animation: soc-sweep 0.9s cubic-bezier(0.45, 0, 0.3, 1) 0.95s forwards;
+}
+.soc-sweep[data-tier="member"] {
+  background-color: var(--burgundy);
+}
+@keyframes soc-sweep {
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+.soc-front > :not(.soc-sweep) {
+  position: relative;
+  z-index: 1;
+}
+/* the tier-up: one full turn of the card */
+.soc-flip[data-upgrade] {
+  animation: soc-spin 0.95s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+@keyframes soc-spin {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+/* the light lifts once */
+.soc-scene[data-flash] .soc-pool {
+  animation: soc-flash 1.8s ease-in-out both;
+}
+@keyframes soc-flash {
+  45% {
+    opacity: 1.6;
+    transform: translateX(-50%) scale(1.12);
+    filter: brightness(1.6);
+  }
+}
+.soc-welcome {
+  min-height: 1.5em;
+  margin-bottom: -0.4rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+  color: var(--sand);
+}
+.soc-welcome:not(:empty) {
+  animation: bks-in 0.6s var(--ease-out) both;
+}
+/* under the card: a thin progress bar to the next tier, and the perks */
+.soc-tier {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  width: min(100%, 460px);
+  margin-top: 1.4rem;
+  text-align: center;
+}
+.soc-tier-bar {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(246 240 230 / 0.14);
+}
+.soc-tier-bar i {
+  position: absolute;
+  inset: 0;
+  background: var(--sand);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+  transition: transform 0.6s var(--ease);
+}
+.soc-tier-line {
+  font-family: var(--font-cond);
+  font-weight: 500;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ivory);
+}
+.soc-tier-perk {
+  font-size: 0.86rem;
+  color: rgb(246 240 230 / 0.7);
+}
+.soc-tier-perk span {
+  color: var(--sand);
+}
+.soc-tier-perk i {
+  font-style: normal;
+  opacity: 0.6;
+}
+/* the wallet pass in the tier's colours */
+.wpass[data-tier="gold"] {
+  background: linear-gradient(105deg, #a17c47, #e8cf98 45%, #b08d57);
+  color: var(--burgundy);
+}
+.wpass[data-tier="gold"] :is(.wpass-brand, .wpass-name, .wpass-stamps) {
+  color: var(--burgundy);
+}
+.wpass[data-tier="gold"] :is(.wpass-kind, .wpass-label, .wpass-top) {
+  color: rgb(91 18 32 / 0.8);
+}
+.wpass[data-tier="noir"] {
+  background: linear-gradient(180deg, #221b1e, #121012);
+  box-shadow:
+    inset 0 0 0 1px rgb(176 141 87 / 0.6),
+    0 30px 60px -20px rgb(0 0 0 / 0.8);
+}
+.wpass[data-tier="noir"] :is(.wpass-brand, .wpass-stamps) {
+  color: #e3c68f;
+}
+@media (prefers-reduced-motion: reduce) {
+  .soc-flip[data-upgrade],
+  .soc-sweep,
+  .soc-scene[data-flash] .soc-pool {
+    animation: none;
   }
 }
 

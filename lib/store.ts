@@ -157,8 +157,15 @@ export const societyActions = {
     stampLogStore.set(stampLogStore.get().slice(0, after.stamps));
   },
   load: (stamps: number) => {
-    cardStore.set((card) => ({ ...card, stamps: Math.max(0, Math.min(target, Math.floor(stamps))) }));
+    cardStore.set((card) => {
+      const next = Math.max(0, Math.min(target, Math.floor(stamps)));
+      return { ...card, stamps: next, visits: Math.max(card.visits, next) };
+    });
     stampLogStore.set(EMPTY_LOG);
+  },
+  /** demo: jump the lifetime visits to a tier's threshold (the card's stamps stay) */
+  loadVisits: (visits: number) => {
+    cardStore.set((card) => ({ ...card, visits: Math.max(card.stamps, Math.floor(visits)) }));
   },
   reset: () => {
     cardStore.set(emptyCard);

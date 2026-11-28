@@ -25,15 +25,15 @@ function Qr({ value }: { value: string }) {
 
 /**
  * Add to Apple Wallet / Add to Google Wallet, as a preview: each opens a modal with the pass as
- * it would look in the wallet (burgundy, the ŚOLE mark, the member's name, stamps x/8 and a QR
- * code for the counter). No real pass is made: a .pkpass needs an Apple Developer certificate and
+ * it would look in the wallet, in the tier's colours (burgundy, gold or noir): the ŚOLE mark,
+ * the member's name, stamps x/8 and a QR code for the counter. No real pass is made: a .pkpass needs an Apple Developer certificate and
  * a signing server, which this front-end demo does not have.
  *
  * The buttons are plain text buttons in the wallets' black. The official "Add to Apple Wallet" and
  * "Add to Google Wallet" badge artwork must be used unaltered and comes from Apple and Google
  * under their guidelines; drop it in here (public/wallet/) once it has been downloaded from them.
  */
-export function WalletPass({ name, number, stamps, of }: { name: string; number: string; stamps: number; of: number }) {
+export function WalletPass({ name, number, stamps, of, tier = "member" }: { name: string; number: string; stamps: number; of: number; tier?: "member" | "gold" | "noir" }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const open = () => dialog.current?.showModal();
   return (
@@ -48,11 +48,11 @@ export function WalletPass({ name, number, stamps, of }: { name: string; number:
       </div>
       <dialog ref={dialog} className="wpass-dialog" aria-labelledby="wpass-title" data-testid="pass-preview" onClick={(event) => event.target === dialog.current && dialog.current?.close()}>
         <div className="wpass-wrap">
-          <div className="wpass" data-testid="pass">
+          <div className="wpass" data-tier={tier} data-testid="pass">
             <div className="wpass-top">
               <RoundMark className="wpass-mark" size={40} compact />
               <span className="wpass-brand">ŚOLE</span>
-              <span className="wpass-kind">Society</span>
+              <span className="wpass-kind">{tier === "member" ? "Society" : tier === "gold" ? "Gold" : "Noir"}</span>
             </div>
             <div className="wpass-row">
               <div>

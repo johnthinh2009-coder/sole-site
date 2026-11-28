@@ -8,6 +8,9 @@ import {
   sanitizeCard,
   stampsRemaining,
   type SocietyCard,
+  removeStamp,
+  tierFor,
+  tierProgress,
 } from "@/lib/society";
 import { societyRules } from "@/lib/content";
 
@@ -50,17 +53,30 @@ describe("ŚOLE Society rules", () => {
   it("redeeming resets the card and counts the reward", () => {
     const eight = stampTimes(emptyCard, 8);
     const after = redeem(eight);
-    expect(after).toEqual({ stamps: 0, redeemed: 1 });
+    expect(after).toEqual({ stamps: 0, redeemed: 1, visits: 8 });
     expect(canRedeem(after)).toBe(false);
     const second = redeem(stampTimes(after, 8));
-    expect(second).toEqual({ stamps: 0, redeemed: 2 });
+    expect(second).toEqual({ stamps: 0, redeemed: 2, visits: 16 });
   });
 
   it("cleans up whatever is found in storage", () => {
     expect(sanitizeCard(null)).toEqual(emptyCard);
     expect(sanitizeCard("x")).toEqual(emptyCard);
-    expect(sanitizeCard({ stamps: 99, redeemed: 2 })).toEqual({ stamps: 8, redeemed: 2 });
-    expect(sanitizeCard({ stamps: -4, redeemed: "many" })).toEqual({ stamps: 0, redeemed: 0 });
-    expect(sanitizeCard({ stamps: 3.9 })).toEqual({ stamps: 3, redeemed: 0 });
+    // a card saved before visits were counted gets at least its stamps plus eight per coffee redeemed
+    expect(sanitizeCard({ stamps: 99, redeemed: 2 })).toEqual({ stamps: 8, redeemed: 2, visits: 24 });
+    expect(sanitizeCard({ stamps: -4, redeemed: "many" })).toEqual({ stamps: 0, redeemed: 0, visits: 0 });
+    expect(sanitizeCard({ stamps: 3.9 })).toEqual({ stamps: 3, redeemed: 0, visits: 3 });
+    expect(sanitizeCard({ stamps: 2, redeemed: 0, visits: 41 })).toEqual({ stamps: 2, redeemed: 0, visits: 41 });
+  });
+
+  it("lifetime visits set the tier: Member 0–15, Gold 16–39, Noir 40+", () => {
+    expect([0, 15, 16, 39, 40, 120].map(tierFor)).toEqual(["member", "member", "gold", "gold", "noir", "noir"]);
+    expect(tierProgress(12)).toEqual({ line: "12 visits · 4 to Gold", progress: 0.75 });
+    expect(tierProgress(1).line).toBe("1 visit · 15 to Gold");
+    expect(tierProgress(28)).toEqual({ line: "28 visits · 12 to Noir", progress: 0.5 });
+    expect(tierProgress(41)).toEqual({ line: "41 visits · Noir", progress: 1 });
+    // a stamp is a visit; redeeming never takes visits away; undo does
+    expect(addStamp(emptyCard).visits).toBe(1);
+    expect(removeStamp(addStamp(emptyCard)).visits).toBe(0);
   });
 });
