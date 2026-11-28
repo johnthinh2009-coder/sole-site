@@ -1,9 +1,10 @@
+import "../label.css";
 import "../book.css";
 import type { Metadata } from "next";
 import { business, opening } from "@/lib/content";
-import { BookingTable } from "@/components/BookingTable";
+import { BookStepper } from "@/components/BookStepper";
 import { BookTabs } from "@/components/BookTabs";
-import { EnquiryForm } from "@/components/EnquiryForm";
+import { Spotlight } from "@/components/graphic/Spotlight";
 import { OpeningList } from "@/components/OpeningList";
 
 export const metadata: Metadata = {
@@ -12,10 +13,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/book/" },
 };
 
-/** Book: the grouped tabs, a conversational form, and the order line on the counter (or, before the doors open, the opening list). */
+/** Book, on the dark stage: the grouped tabs, one question at a time, and one object under the spotlight (or, before the doors open, the opening list). */
 export default function BookPage() {
   return (
-    <main className="bkpage">
+    <Spotlight as="main" className="bkpage" pool={false}>
       <section aria-label={opening.book === "list" ? "The opening list" : "Book a table, a function or catering"}>
         {opening.book === "list" ? (
           <div className="bk container">
@@ -26,9 +27,9 @@ export default function BookPage() {
             </div>
           </div>
         ) : (
-          <BookTabs table={<BookingTable />} fn={<EnquiryForm kind="function" />} catering={<EnquiryForm kind="catering" />} />
+          <BookTabs table={<BookStepper kind="table" />} fn={<BookStepper kind="function" />} catering={<BookStepper kind="catering" />} />
         )}
       </section>
-    </main>
+    </Spotlight>
   );
 }

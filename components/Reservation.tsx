@@ -1,7 +1,6 @@
 "use client";
 
 import { type InputHTMLAttributes, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { IconClose, IconMinus, IconPlus } from "@/components/Icons";
 
 /*
  * The pieces of the reservation card (/book): lines written on an ivory card
@@ -74,98 +73,6 @@ export function InkField({ id, field, label, hint, value, onChange, error, wide,
   );
 }
 
-/** A line that opens the day or time picker; what is chosen is written in ink. */
-export function PickLine({
-  id,
-  field,
-  label,
-  value,
-  empty,
-  open,
-  onToggle,
-  error,
-  testId,
-}: {
-  id: string;
-  field: "date" | "time";
-  label: string;
-  value: string;
-  empty: string;
-  open: boolean;
-  onToggle: () => void;
-  error?: string;
-  testId: string;
-}) {
-  const errorId = `${id}-error`;
-  return (
-    <div className="rv-line" data-invalid={error ? true : undefined}>
-      <span className="rv-label" id={`${id}-label`}>
-        {label}
-      </span>
-      <button
-        type="button"
-        className="rv-pick"
-        data-field={field}
-        data-empty={!value || undefined}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-labelledby={`${id}-label ${id}-value`}
-        aria-describedby={error ? errorId : undefined}
-        onClick={onToggle}
-        data-testid={testId}
-      >
-        <span id={`${id}-value`} key={value} className="rv-ink" data-reveal={value ? true : undefined}>
-          {value || empty}
-        </span>
-      </button>
-      <FieldError id={errorId} message={error} field={field} />
-    </div>
-  );
-}
-
-/** A count on the card: − 12 guests + */
-export function StepLine({
-  label,
-  value,
-  onStep,
-  min,
-  max,
-  error,
-  field,
-  ids,
-}: {
-  label: string;
-  value: string;
-  onStep: (delta: number) => void;
-  min: boolean;
-  max: boolean;
-  error?: string;
-  field: string;
-  ids: { minus: string; plus: string; value: string };
-}) {
-  return (
-    <div className="rv-line" data-invalid={error ? true : undefined}>
-      <span className="rv-label">{label}</span>
-      <span className="rv-step" role="group" aria-label={label}>
-        <button type="button" onClick={() => onStep(-1)} disabled={min} aria-label="One fewer" data-testid={ids.minus}>
-          <IconMinus size={14} />
-        </button>
-        <output className="rv-ink" aria-live="polite" data-testid={ids.value}>
-          {value}
-        </output>
-        <button type="button" onClick={() => onStep(1)} disabled={max} aria-label="One more" data-field={field} data-testid={ids.plus}>
-          <IconPlus size={14} />
-        </button>
-      </span>
-      {error && (
-        <p className="rv-error" data-testid={`error-${field}`}>
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
 /** A choice on the card, as a plain select written in ink. */
 export function SelectLine({
   id,
@@ -200,33 +107,6 @@ export function SelectLine({
           ))}
         </select>
       </span>
-    </div>
-  );
-}
-
-/** The day or time chips, under the lines; a bottom sheet on phones. Escape closes it. */
-export function PickerTray({ title, onClose, testId, children }: { title: string; onClose: () => void; testId: string; children: ReactNode }) {
-  const panelRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    panelRef.current?.querySelector<HTMLElement>("button.bk-chip:not([disabled])")?.focus({ preventScroll: true });
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
-  return (
-    <div className="bk-tray" role="dialog" aria-label={title} data-testid={testId}>
-      <button type="button" className="bk-tray-scrim" onClick={onClose} aria-label="Close" tabIndex={-1} />
-      <div ref={panelRef} className="bk-tray-panel">
-        <div className="bk-tray-head">
-          <p className="bk-tray-title">{title}</p>
-          <button type="button" className="bk-tray-close" onClick={onClose} aria-label="Close">
-            <IconClose size={16} />
-          </button>
-        </div>
-        {children}
-      </div>
     </div>
   );
 }

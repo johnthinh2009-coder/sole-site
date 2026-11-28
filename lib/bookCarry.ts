@@ -4,9 +4,9 @@ import { useSyncExternalStore } from "react";
 
 /**
  * What carries over between the Table, Function and Catering tabs on /book
- * (guests, day, time, name), plus what the order-line visual shows (the tab,
- * the occasion, pick-up or delivery, and a "lift" each time a request is made).
- * In memory only, for this visit.
+ * (guests, day, time, name), plus what the spotlight object shows (the tab, the
+ * occasion, pick-up or delivery, how many questions have been answered so far,
+ * and whether the request has been made). In memory only, for this visit.
  */
 export type BookKind = "table" | "function" | "catering";
 export type Carry = {
@@ -17,10 +17,14 @@ export type Carry = {
   name: string;
   occasion: string;
   method: "pick-up" | "delivery";
+  /** questions answered on this tab (0–3): the marker writes one more line on the label for each */
+  answered: number;
+  /** the request has been made */
+  done: boolean;
   lifted: number;
 };
 
-let state: Carry = { kind: "table", guests: 2, date: "", time: "", name: "", occasion: "", method: "pick-up", lifted: 0 };
+let state: Carry = { kind: "table", guests: 2, date: "", time: "", name: "", occasion: "", method: "pick-up", answered: 0, done: false, lifted: 0 };
 const listeners = new Set<() => void>();
 
 export const carry = {
