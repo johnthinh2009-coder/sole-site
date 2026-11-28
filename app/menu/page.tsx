@@ -1,9 +1,9 @@
 import "./menu.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { business, menu, menuIsDemo, opening, site } from "@/lib/content";
+import { business, clipImages, menu, menuIsDemo, opening, site } from "@/lib/content";
 import { MenuApp } from "@/components/MenuApp";
-import { DoubleRule, Diamond } from "@/components/graphic/Kit";
+import { Pill } from "@/components/graphic/Pill";
 import { IconArrowUpRight } from "@/components/Icons";
 
 export const metadata: Metadata = {
@@ -12,42 +12,52 @@ export const metadata: Metadata = {
   alternates: { canonical: "/menu/" },
 };
 
-/** The menu: a wall of lit niches on the burgundy plaster, one dish in each. */
+/** The menu: the condensed title with two image pills, sticky category tabs, and a card per dish. */
 export default function MenuPage() {
+  const [first, second] = site.menu.title.toUpperCase().replace(".", "").split(" TO ");
   return (
     <main className="mpage">
-      <header className="page-head container">
-        <p className="caps caps--gold">{site.menu.kicker}</p>
-        <h1 className="page-title">{site.menu.title}</h1>
-        <Diamond width={220} />
-        {opening.menuPreview && (
-          <p className="mhead-preview" data-testid="menu-preview">
-            {opening.menuPreview}
-          </p>
-        )}
-        {menuIsDemo && (
-          <p className="note mhead-note" data-testid="menu-demo-note">
-            {site.menu.demoNote}
-          </p>
-        )}
-        {business.orderUrl && (
-          <a href={business.orderUrl} target="_blank" rel="noreferrer" className="btn btn-primary mhead-order" data-testid="order-link">
-            Order online <IconArrowUpRight size={15} />
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        )}
+      <header className="split-head container">
+        <div>
+          <p className="label">{site.menu.kicker}</p>
+          <h1 className="cond mpage-title">
+            <span className="mpage-line">
+              {first} <Pill image={clipImages.pills.beans} eager /> <span className="tone-terra">to</span>
+            </span>{" "}
+            <span className="mpage-line">
+              <Pill image={clipImages.pills.focaccia} eager /> <span className="tone-sand">{second}</span>
+            </span>
+          </h1>
+        </div>
+        <div className="split-intro">
+          <p className="mpage-sub">{site.menu.sub}</p>
+          {opening.menuPreview && (
+            <p className="mhead-preview" data-testid="menu-preview">
+              {opening.menuPreview}
+            </p>
+          )}
+          {menuIsDemo && (
+            <p className="note mhead-note" data-testid="menu-demo-note">
+              {site.menu.demoNote}
+            </p>
+          )}
+          {business.orderUrl && (
+            <a href={business.orderUrl} target="_blank" rel="noreferrer" className="btn btn-primary mhead-order" data-testid="order-link">
+              Order online <IconArrowUpRight size={15} />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          )}
+        </div>
       </header>
 
       <MenuApp groups={menu} />
 
-      <aside className="mhost plaster on-dark" aria-label="Functions and catering">
-        <Link href="/book/?type=function" className="mhost-link paper" data-testid="menu-functions">
-          <DoubleRule className="mhost-card" inset={8}>
-            <span className="mhost-q">{site.menu.hostQuestion}</span>
-            <span className="mhost-a">
-              {site.menu.hostAnswer} <span aria-hidden="true">&rarr;</span>
-            </span>
-          </DoubleRule>
+      <aside className="mhost container" aria-label="Functions and catering">
+        <Link href="/book/?type=function" className="mhost-link" data-testid="menu-functions">
+          <span className="mhost-q">{site.menu.hostQuestion}</span>
+          <span className="mhost-a cond">
+            {site.menu.hostAnswer} <span aria-hidden="true">&rarr;</span>
+          </span>
         </Link>
         {menuIsDemo && (
           <p className="note mnote">

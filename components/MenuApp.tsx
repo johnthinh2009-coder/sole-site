@@ -1,8 +1,8 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { type MenuGroup, type MenuItem, formatPrice } from "@/lib/content";
-import { Diamond } from "@/components/graphic/Kit";
+import { type MenuGroup, type MenuItem, clipImages, formatPrice } from "@/lib/content";
+import { Picture } from "@/components/Picture";
 import { NicheArch } from "@/components/NicheArch";
 import { type MenuView, type Sort, SORTS, defaultView, highlightParts, isGrouped, matches, parseView, sortItems, viewToSearch } from "@/lib/menu-view";
 import { AddButton } from "@/components/AddButton";
@@ -73,29 +73,38 @@ const Mark = ({ text, query }: { text: string; query: string }) => (
 
 /* ───────────── one niche: the arch (photo, or the name in an empty lit arch), name, price, Add ───────────── */
 
+/** the die-cut sticker that pops at a card's corner on hover, by category */
+const STICKERS: Record<string, keyof typeof clipImages.stickers> = { coffee: "moka", brunch: "croissant", deli: "arch", acai: "bean", bar: "spritz" };
+
 function Tile({ item, query, showCategory, onOpen }: { item: MenuItem; query: string; showCategory: boolean; onOpen: (id: string, from?: DOMRect) => void }) {
   const open = (event: React.MouseEvent<HTMLElement>) => onOpen(item.id, event.currentTarget.closest(".tile")?.querySelector(".nt-arch")?.getBoundingClientRect());
+  const sticker = clipImages.stickers[STICKERS[item.tab] ?? "bean"];
   return (
     <article className="tile arch-host" data-item={item.id} data-section={item.tab} data-price={item.price} data-photo={Boolean(item.tile)}>
-      <button type="button" className="tile-arch-btn" onClick={open} tabIndex={-1} aria-hidden="true">
-        <NicheArch item={item} sizes="(max-width: 599px) 44vw, (max-width: 1023px) 29vw, 280px" />
-      </button>
+      <div className="tile-visual">
+        <button type="button" className="tile-arch-btn" onClick={open} tabIndex={-1} aria-hidden="true">
+          <NicheArch item={item} sizes="(max-width: 599px) 44vw, (max-width: 1023px) 29vw, 280px" />
+        </button>
+        <span className="tile-sticker" aria-hidden="true">
+          <Picture image={sticker} sizes="72px" alt="" />
+        </span>
+      </div>
       <div className="tile-body">
-        {showCategory && <p className="tile-cat caps">{item.tabLabel}</p>}
+        {showCategory && <p className="tile-cat label">{item.tabLabel}</p>}
         <h3 className="tile-name">
           <button type="button" className="tile-open" onClick={open} aria-haspopup="dialog" data-testid={`open-${item.id}`}>
             <Mark text={item.name} query={query} />
           </button>
         </h3>
-        <p className="tile-meta">
-          <span className="tile-price price">{formatPrice(item.price)}</span>
-          <AddButton id={item.id} name={item.name} variant="text" className="tile-add" />
-        </p>
-        {query && item.description && (
+        {item.description && (
           <p className="tile-desc">
             <Mark text={item.description} query={query} />
           </p>
         )}
+        <p className="tile-meta">
+          <span className="tile-price price">{formatPrice(item.price)}</span>
+          <AddButton id={item.id} name={item.name} variant="text" className="tile-add" />
+        </p>
       </div>
     </article>
   );
@@ -284,7 +293,6 @@ export function MenuApp({ groups }: { groups: MenuGroup[] }) {
                 <h2 id={`${group.id}-title`} className="mgroup-title">
                   {group.label}
                 </h2>
-                <Diamond width={180} />
               </div>
               {group.note && <p className="note mgroup-note">{group.note}</p>}
               <div className="tiles">
