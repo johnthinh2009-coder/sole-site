@@ -52,9 +52,10 @@ describe("quote requests", () => {
     expect(validateEnquiry(cat)).toEqual({});
   });
 
-  it("keeps functions to 10–40 guests and catering to at least 10 people", () => {
-    expect(validateEnquiry({ ...fn, people: 9 }).people).toMatch(/start at 10 guests/);
-    expect(validateEnquiry({ ...fn, people: 41 }).people).toMatch(/please call/);
+  it("keeps functions to 9–40 guests (over 40, talk to us) and catering to at least 10 people", () => {
+    expect(validateEnquiry({ ...fn, people: 8 }).people).toMatch(/start at 9 guests/);
+    expect(validateEnquiry({ ...fn, people: 9 }).people).toBeUndefined();
+    expect(validateEnquiry({ ...fn, people: 41 }).people).toMatch(/talk to us/i);
     expect(validateEnquiry({ ...cat, people: 8 }).people).toMatch(/start at 10 people/);
   });
 

@@ -99,12 +99,12 @@ describe("booking validation", () => {
     expect(errorsFor({ date: "2026-11-26", time: "10:30" }).time).toBeUndefined();
   });
 
-  it("limits party size", () => {
+  it("limits a table to 8 (9 or more is a function)", () => {
     expect(errorsFor({ guests: "0" }).guests).toBeDefined();
     expect(errorsFor({ guests: "2.5" }).guests).toBeDefined();
     expect(errorsFor({ guests: "abc" }).guests).toBeDefined();
-    expect(errorsFor({ guests: "13" }).guests).toMatch(/call/);
-    expect(errorsFor({ guests: "12" }).guests).toBeUndefined();
+    expect(errorsFor({ guests: "9" }).guests).toMatch(/function/);
+    expect(errorsFor({ guests: "8" }).guests).toBeUndefined();
     expect(errorsFor({ guests: "1" }).guests).toBeUndefined();
   });
 

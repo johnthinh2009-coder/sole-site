@@ -5,7 +5,6 @@ import {
   type BookingErrors,
   type BookingField,
   type BookingInput,
-  MAX_GUESTS,
   MAX_NOTES,
   bookingDays,
   bookingIcs,
@@ -15,10 +14,17 @@ import {
   validateBooking,
 } from "@/lib/booking";
 import { business, site } from "@/lib/content";
+import { LIMITS, carry, switchKind } from "@/lib/bookCarry";
+import { IconMinus, IconPlus } from "@/components/Icons";
 import { type SavedBooking, bookings } from "@/lib/store";
-import { CardHead, InkField, PickLine, PickerTray, SealedLetter, StepLine, noSubscription } from "@/components/Reservation";
+import { CardHead, InkField, PickerTray, SealedLetter, noSubscription } from "@/components/Reservation";
 
 const empty: BookingInput = { name: "", phone: "", email: "", date: "", time: "", guests: "2", notes: "" };
+/** start from what was chosen on another tab (guests, day, time, name) */
+const fromCarry = (): BookingInput => {
+  const c = carry.get();
+  return { ...empty, guests: String(Math.max(LIMITS.table.min, Math.min(LIMITS.table.max, c.guests))), date: c.date, time: c.time, name: c.name };
+};
 /** the order of the lines on the card: the first problem in this order takes the focus */
 const order: BookingField[] = ["guests", "date", "time", "name", "phone", "email", "notes"];
 type Picker = "date" | "time" | null;
@@ -31,7 +37,7 @@ type Picker = "date" | "time" | null;
 export function BookingTable() {
   const uid = useId();
   const formRef = useRef<HTMLFormElement>(null);
-  const [values, setValues] = useState<BookingInput>(empty);
+  const [values, setValues] = useState<BookingInput>(fromCarry);
   const [errors, setErrors] = useState<BookingErrors>({});
   const [submitted, setSubmitted] = useState(false);
   const [confirmed, setConfirmed] = useState<SavedBooking | null>(null);
@@ -39,7 +45,7 @@ export function BookingTable() {
   // "today" is only known in the browser (the page is pre-built)
   const hydrated = useSyncExternalStore(noSubscription, () => true, () => false);
 
-  const guests = Math.max(1, Math.min(MAX_GUESTS, Number(values.guests) || 1));
+  const guests = Math.max(1, Math.min(LIMITS.table.max, Number(values.guests) || 1));
   const dayLabel = values.date ? shortDate(values.date) : "";
   const timeLabel = values.time ? formatTime(values.time) : "";
 
@@ -53,12 +59,23 @@ export function BookingTable() {
 
   const apply = (next: BookingInput) => {
     setValues(next);
+    carry.set({ guests: Number(next.guests) || 1, date: next.date, time: next.time, name: next.name });
     if (submitted) {
       const result = validateBooking(next);
       setErrors(result.ok ? {} : result.errors);
     }
   };
   const update = (field: BookingField, value: string) => apply({ ...values, [field]: value });
+  const stepGuests = (delta: number) => {
+    const next = guests + delta;
+    // a 9th guest makes it a function: the guests (and day, time, name) go with you
+    if (next > LIMITS.table.max) {
+      carry.set({ guests: next });
+      switchKind("function");
+      return;
+    }
+    update("guests", String(Math.max(LIMITS.table.min, next)));
+  };
 
   const chooseDate = (iso: string) => {
     // a time that has already gone on the new day is cleared
@@ -89,6 +106,7 @@ export function BookingTable() {
     }
     setErrors({});
     setConfirmed(bookings.saveBooking(result.booking));
+    carry.lift();
   };
 
   if (confirmed) {
@@ -125,21 +143,65 @@ export function BookingTable() {
   return (
     <form ref={formRef} className="rv-form" onSubmit={submit} noValidate data-testid="booking-form" data-ready={hydrated || undefined}>
       <CardHead label="Book a table" title={site.book.table} sub="Brunch, a long lunch or a spritz. We’ll call you to confirm." />
+      <p className="bk-sentence" data-testid="table-sentence">
+        A table for{" "}
+        <span className="bk-token bk-step" role="group" aria-label="Guests">
+          <button type="button" onClick={() => stepGuests(-1)} disabled={guests <= LIMITS.table.min} aria-label="One fewer" data-testid="guests-minus">
+            <IconMinus size={14} />
+          </button>
+          <output aria-live="polite" data-testid="guests-value" data-field="guests">
+            {guests === 1 ? "1 guest" : `${guests} guests`}
+          </output>
+          <button type="button" onClick={() => stepGuests(1)} aria-label={guests >= LIMITS.table.max ? "One more (that makes it a function)" : "One more"} data-testid="guests-plus">
+            <IconPlus size={14} />
+          </button>
+        </span>{" "}
+        on{" "}
+        <button type="button" className="bk-token bk-pick" data-field="date" data-empty={!dayLabel || undefined} aria-haspopup="dialog" aria-expanded={picker === "date"} onClick={() => setPicker(picker === "date" ? null : "date")} data-testid="token-date">
+          {dayLabel || "a day"}
+        </button>{" "}
+        at{" "}
+        <button type="button" className="bk-token bk-pick" data-field="time" data-empty={!timeLabel || undefined} aria-haspopup="dialog" aria-expanded={picker === "time"} onClick={() => setPicker(picker === "time" ? null : "time")} data-testid="token-time">
+          {timeLabel || "a time"}
+        </button>
+        , under the name{" "}
+        <label className="bk-token bk-name">
+          <span className="sr-only">Name</span>
+          <input
+            id={`${uid}-name`}
+            data-field="name"
+            value={values.name}
+            placeholder="your name"
+            onChange={(event) => update("name", event.target.value)}
+            autoComplete="name"
+            maxLength={70}
+            size={Math.max(9, values.name.length + 1)}
+            aria-invalid={errors.name ? true : undefined}
+            data-testid="token-name"
+          />
+        </label>
+        .
+      </p>
+      {(errors.guests || errors.date || errors.time || errors.name) && (
+        <ul className="bk-errors">
+          {(["guests", "date", "time", "name"] as const).map((field) =>
+            errors[field] ? (
+              <li key={field} className="rv-error" data-testid={`error-${field}`}>
+                {errors[field]}
+              </li>
+            ) : null,
+          )}
+        </ul>
+      )}
+      {guests >= LIMITS.table.suggest && (
+        <p className="bk-suggest" data-testid="table-suggest">
+          {guests} is a long table, and we can do it. From 9, it&rsquo;s a function, with a package and the space to yourselves.{" "}
+          <button type="button" className="text-link" onClick={() => switchKind("function")}>
+            Plan a function instead
+          </button>
+        </p>
+      )}
       <div className="rv-lines">
-        <StepLine
-          label="Guests"
-          value={guests === 1 ? "1 guest" : `${guests} guests`}
-          onStep={(delta) => update("guests", String(guests + delta))}
-          min={guests <= 1}
-          max={guests >= MAX_GUESTS}
-          error={errors.guests}
-          field="guests"
-          ids={{ minus: "guests-minus", plus: "guests-plus", value: "guests-value" }}
-        />
-        <InkField id={`${uid}-name`} field="name" label="Name" value={values.name} onChange={(v) => update("name", v)} error={errors.name} autoComplete="name" maxLength={70} data-testid="token-name" />
-        <PickLine id={`${uid}-date`} field="date" label="Day" value={dayLabel} empty="Choose a day" open={picker === "date"} onToggle={() => setPicker(picker === "date" ? null : "date")} error={errors.date} testId="token-date" />
-        <PickLine id={`${uid}-time`} field="time" label="Time" value={timeLabel} empty="Choose a time" open={picker === "time"} onToggle={() => setPicker(picker === "time" ? null : "time")} error={errors.time} testId="token-time" />
-
         {picker && (
           <PickerTray title={picker === "date" ? "Choose a day" : values.date ? `Choose a time for ${dayLabel}` : "Choose a time"} onClose={closePicker} testId={`picker-${picker}`}>
             {picker === "date" ? (

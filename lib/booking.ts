@@ -27,7 +27,7 @@ export type Booking = {
   notes: string;
 };
 
-export const MAX_GUESTS = 12;
+export const MAX_GUESTS = 8;
 export const MAX_DAYS_AHEAD = 60;
 export const MAX_NOTES = 300;
 /** First and last table times, inside the (demo) 7:00am – 5:00pm trading hours. */
@@ -119,7 +119,7 @@ export function validateBooking(
   const guests = Number(input.guests);
   if (!input.guests.trim()) errors.guests = "How many guests?";
   else if (!Number.isInteger(guests) || guests < 1) errors.guests = "Enter a whole number of guests.";
-  else if (guests > MAX_GUESTS) errors.guests = `For more than ${MAX_GUESTS} guests, please call us.`;
+  else if (guests > MAX_GUESTS) errors.guests = `For more than ${MAX_GUESTS} guests, book a function.`;
 
   const notes = input.notes.trim();
   if (notes.length > MAX_NOTES) errors.notes = `Keep notes under ${MAX_NOTES} characters.`;

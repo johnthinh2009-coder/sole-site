@@ -1,152 +1,462 @@
-/* ───────────────────────── /book: the reservation card ─────────────────────────
-   A large ivory poster card on the burgundy wall: Table · Function · Catering
-   in small caps at its top, lines written in gold ink, and on a good request
-   the card folds in half and is sealed with wax. */
+/* ───────────────────────── /book: the tabs, the sentence, the order line ───────────────────────── */
 
-.rv {
-  position: relative;
-  padding-block: 0 clamp(4rem, 8vw, 6.5rem);
-  background-color: var(--burgundy);
-  background-image: var(--plaster);
+.bkpage {
+  padding-block: clamp(2rem, 5vw, 3.5rem) clamp(4rem, 8vw, 6rem);
 }
-/* three pendants hang over the card, as over the counter */
-.rv-pendants {
-  display: flex;
-  justify-content: center;
-  gap: clamp(4rem, 16vw, 13rem);
-  height: clamp(118px, 14vw, 150px);
-  color: var(--gold);
-  pointer-events: none;
-}
-.rv-pendants .pendant:nth-child(2) {
-  margin-top: -26px;
-}
-@media (max-width: 767px) {
-  .rv-pendants {
-    gap: 4.5rem;
-    height: 96px;
-  }
-  .rv-pendants .pendant:not(:nth-child(2)) {
-    display: none;
-  }
-}
-.rv-stage {
+.bk {
   display: grid;
-  justify-items: center;
-  padding-inline: var(--pad);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: start;
+  gap: clamp(2rem, 5vw, 5rem);
 }
-
-/* the card: ivory poster paper, a double gold frame, a soft shadow down and to the right */
-.rv-card {
-  position: relative;
-  width: min(100%, 860px);
-  padding: clamp(1.6rem, 4vw, 2.6rem) clamp(1.4rem, 6vw, 4.5rem) clamp(2.2rem, 5vw, 3.4rem);
-  background-color: var(--ivory);
-  background-image: var(--grain);
-  color: var(--ink);
-  box-shadow:
-    18px 32px 56px -24px rgb(16 2 6 / 0.7),
-    3px 6px 12px rgb(16 2 6 / 0.28);
-  transition: transform 0.25s var(--ease);
-}
-/* a slight tilt towards the pointer (3° at most), only while it is over the card */
-.rv-card[data-tilting]:not([data-turn]):not(:has(.bk-tray)) {
-  transform: perspective(1600px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: none;
-}
-.rv-card::before,
-.rv-card::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  border: 1px solid var(--gold-deep);
-}
-.rv-card::after {
-  opacity: 0.75;
-}
-.rv-card::before {
-  inset: 10px;
-}
-.rv-card::after {
-  inset: 16px;
-}
-/* the turn to another card: edge-on, then the other face comes round (250ms + 250ms) */
-/* (the perspective lives in the transform: on the stage it would trap the phone bottom sheets) */
-.rv-card[data-turn="out"] {
-  transform: perspective(1800px) rotateY(90deg);
-  transition: transform 0.25s cubic-bezier(0.55, 0, 1, 0.45);
-}
-.rv-card[data-turn="in"] {
-  transform: perspective(1800px) rotateY(-90deg);
-  transition: none;
-}
-.rv-face {
-  position: relative;
-}
-
-/* Table · Function · Catering: small caps at the top of the card */
-.rv-tabs {
-  position: relative;
-  z-index: 1;
+.bk-tabs {
   display: flex;
-  justify-content: center;
-  gap: clamp(0.5rem, 3vw, 2.4rem);
-  margin-bottom: clamp(1rem, 2.4vw, 1.6rem);
+  flex-wrap: wrap;
+  gap: 1rem 2.4rem;
+  margin-bottom: clamp(1.6rem, 3vw, 2.4rem);
 }
-.rv-tabs button {
-  position: relative;
-  min-height: 44px;
-  padding: 0 0.6rem;
+.bk-group {
+  display: grid;
+  gap: 0.35rem;
+}
+.bk-group-label {
+  font-size: 0.62rem;
   font-weight: 500;
-  font-size: 0.72rem;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: rgb(30 26 24 / 0.6);
-  transition: color 0.2s;
+  color: rgb(31 26 26 / 0.55);
 }
-.rv-tabs button::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 4px;
-  width: 6px;
-  height: 6px;
-  margin-left: -3px;
-  background: var(--gold-deep);
-  transform: rotate(45deg) scale(0);
-  transition: transform 0.25s var(--ease);
+.bk-group-tabs {
+  display: flex;
+  gap: 0.4rem;
 }
-.rv-tabs button:hover,
-.rv-tabs button[aria-selected="true"] {
-  color: var(--burgundy);
+.bk-tabs [role="tab"] {
+  min-height: 46px;
+  padding: 0 1.2rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgb(31 26 26 / 0.18);
+  font-family: var(--font-cond);
+  font-weight: 500;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--charcoal);
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
-.rv-tabs button[aria-selected="true"]::after {
-  transform: rotate(45deg) scale(1);
+.bk-tabs [role="tab"]:hover {
+  box-shadow: inset 0 0 0 1px var(--charcoal);
 }
-
-/* the heading: centred serif, a line under it, a ◆ divider */
+.bk-tabs [role="tab"][aria-selected="true"] {
+  background: var(--burgundy);
+  color: var(--ivory);
+  box-shadow: none;
+}
+.bk-panel {
+  animation: bk-in 0.4s var(--ease-out) backwards;
+}
+@keyframes bk-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+}
+.rv-form {
+  position: relative;
+}
 .rv-head {
   display: grid;
-  justify-items: center;
-  gap: 0.7rem;
-  text-align: center;
+  gap: 0.5rem;
+}
+.rv-head .caps {
+  color: var(--terracotta);
 }
 .rv-title {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(2.3rem, 5vw, 3.5rem);
-  line-height: 1.02;
-  letter-spacing: -0.012em;
-  color: var(--burgundy);
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: clamp(2.6rem, 5vw, 4.4rem);
+  line-height: 1;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--charcoal);
 }
 .rv-sub {
-  max-width: 46ch;
-  font-size: 1rem;
+  max-width: 44ch;
   color: var(--ink-soft);
 }
 .rv-head .diamond-rule {
-  width: min(100%, 220px);
-  margin-top: 0.5rem;
+  display: none;
+}
+
+/* the sentence: "A table for [2 guests] on [a day] at [a time], under the name [your name]." */
+.bk-sentence {
+  margin-top: clamp(1.4rem, 3vw, 2rem);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  line-height: 1.55;
+  color: var(--charcoal);
+}
+.bk-token {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: baseline;
+  min-height: 1.4em;
+  padding: 0 0.15em;
+  border-bottom: 2px solid var(--sand);
+  font-family: var(--font-cond);
+  font-weight: 500;
+  font-size: 0.86em;
+  letter-spacing: 0.01em;
+  color: var(--burgundy);
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.bk-token:hover,
+.bk-token:focus-within,
+.bk-pick:focus-visible {
+  border-color: var(--burgundy);
+}
+.bk-pick[data-empty] {
+  color: rgb(31 26 26 / 0.45);
+}
+.bk-pick:focus-visible {
+  outline: none;
+  background: rgb(217 181 122 / 0.22);
+}
+.bk-step {
+  gap: 0.2em;
+}
+.bk-step button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--burgundy);
+}
+.bk-step button:hover:not(:disabled) {
+  background: rgb(217 181 122 / 0.3);
+}
+.bk-step button:disabled {
+  opacity: 0.3;
+}
+.bk-name input {
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+}
+.bk-name input::placeholder {
+  color: rgb(31 26 26 / 0.42);
+}
+.bk-name input:focus {
+  outline: none;
+}
+.bk-errors {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.6rem;
+}
+.bk-suggest {
+  margin-top: 1rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 10px;
+  background: rgb(217 181 122 / 0.22);
+  font-size: 0.95rem;
+  color: var(--charcoal);
+}
+.bk-suggest .text-link {
+  font-weight: 500;
+  color: var(--burgundy);
+}
+
+/* ── the order line: what is being asked for, lined up on the counter ── */
+.ol {
+  position: sticky;
+  top: calc(var(--nav-h) + 1.5rem);
+  display: grid;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--ivory);
+  box-shadow: 0 24px 50px -30px rgb(31 26 26 / 0.45);
+}
+.ol-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: clamp(260px, 30vw, 360px);
+  padding: 2rem 1.2rem 0;
+  background-color: var(--cream);
+  background-image: var(--shafts);
+}
+.ol-counter {
+  height: 54px;
+  --slab: 12px;
+}
+.ol-caption {
+  padding: 0.9rem 1.2rem 1.1rem;
+  font-family: var(--font-cond);
+  font-weight: 500;
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--charcoal);
+}
+.ol-item {
+  display: block;
+  animation:
+    ol-in 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) both,
+    ol-float calc(3.6s + var(--i) * 0.31s) ease-in-out calc(var(--i) * -0.47s) infinite alternate;
+}
+.ol-item[data-leaving] {
+  animation: ol-out 0.3s var(--ease) forwards;
+}
+.ol-stage > div {
+  transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.ol[data-lift] .ol-stage > div {
+  transform: translate3d(0, -8px, 0);
+}
+@keyframes ol-in {
+  from {
+    opacity: 0;
+    transform: translate3d(40px, 0, 0) scale(0.8);
+  }
+}
+@keyframes ol-out {
+  to {
+    opacity: 0;
+    transform: translate3d(40px, 0, 0) scale(0.8);
+  }
+}
+@keyframes ol-float {
+  from {
+    translate: 0 -2px;
+  }
+  to {
+    translate: 0 3px;
+  }
+}
+.ol-cups {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: -6px;
+}
+.ol-cup {
+  width: clamp(56px, 6.6vw, 92px);
+  margin-inline: -4px;
+}
+.ol-cup:nth-child(even) {
+  rotate: 3deg;
+}
+.ol-cup:nth-child(3n) {
+  rotate: -3deg;
+}
+.ol-cup img,
+.ol-glass img,
+.ol-croissant img {
+  width: 100%;
+  height: auto;
+}
+.ol-glasses {
+  display: grid;
+  grid-template-columns: repeat(10, auto);
+  gap: 2px 4px;
+  align-items: end;
+  margin-bottom: 2px;
+}
+.ol-glass {
+  width: clamp(18px, 2vw, 26px);
+}
+/* catering: pastry boxes stacked on the counter, three to a row, the croissant resting on top */
+.ol-boxes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: -4px;
+}
+.ol-stack {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: center;
+  gap: 2px 3px;
+  max-width: calc(3 * var(--box-w) + 6px);
+  --box-w: clamp(64px, 6.6vw, 88px);
+}
+.ol-box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--box-w);
+  height: calc(var(--box-w) * 0.46);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #d4b68c, #bf9b6e);
+  /* the lid's edge, the base, and a soft shadow onto what is under it */
+  box-shadow:
+    inset 0 5px 0 -2px rgb(255 255 255 / 0.22),
+    inset 0 -2px 0 rgb(60 35 20 / 0.2),
+    0 2px 3px rgb(31 26 26 / 0.16);
+}
+.ol-box-band {
+  width: 100%;
+  padding-block: 1px;
+  background: var(--burgundy);
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-align: center;
+  color: var(--sand);
+}
+.ol-croissant {
+  position: relative;
+  z-index: 1;
+  width: clamp(64px, 7vw, 92px);
+  margin-bottom: -6px;
+  rotate: -6deg;
+  filter: drop-shadow(2px 4px 3px rgb(31 26 26 / 0.2));
+}
+
+/* ── the ticket that prints when a request is made ── */
+.tk {
+  display: grid;
+  gap: 1.2rem;
+  margin-top: 1.4rem;
+}
+.tk-ticket {
+  position: relative;
+  max-width: 460px;
+  padding: 1.6rem 1.5rem 1.8rem;
+  background: var(--ivory);
+  border-radius: 4px;
+  box-shadow: 0 18px 30px -20px rgb(31 26 26 / 0.5);
+  font-family: var(--font-cond);
+  text-transform: uppercase;
+  animation: tk-print 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+/* a perforated edge, top and bottom */
+.tk-ticket::before,
+.tk-ticket::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: radial-gradient(circle at 7px 50%, var(--cream) 3.5px, transparent 4px) 0 0 / 14px 8px repeat-x;
+}
+.tk-ticket::before {
+  top: -4px;
+}
+.tk-ticket::after {
+  bottom: -4px;
+}
+@keyframes tk-print {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translate3d(0, -18px, 0);
+  }
+  to {
+    clip-path: inset(-10px -10px -10px -10px);
+    transform: none;
+  }
+}
+.tk-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.7rem;
+  margin-bottom: 0.8rem;
+  border-bottom: 1px dashed rgb(31 26 26 / 0.3);
+}
+.tk-brand {
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: var(--burgundy);
+}
+.tk-label {
+  align-self: end;
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: rgb(31 26 26 / 0.6);
+}
+.tk-line {
+  font-weight: 500;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  color: var(--charcoal);
+}
+.tk-line--small {
+  font-size: 0.95rem;
+  color: rgb(31 26 26 / 0.65);
+}
+.tk-message {
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px dashed rgb(31 26 26 / 0.3);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  text-transform: none;
+  color: var(--burgundy);
+}
+.tk-after {
+  display: grid;
+  gap: 0.8rem;
+  max-width: 560px;
+}
+.rv-received {
+  color: var(--ink-soft);
+}
+.rv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.rv-actions .btn-gold {
+  box-shadow: inset 0 0 0 1px var(--charcoal);
+  color: var(--charcoal);
+}
+.rv-actions .btn-ivory {
+  background: var(--charcoal);
+  color: var(--ivory);
+}
+@media (max-width: 899px) {
+  .bk {
+    grid-template-columns: 1fr;
+  }
+  /* the tabs first, then the order line as a short strip, then the form */
+  .bk-main {
+    display: contents;
+  }
+  .bk-tabs {
+    order: 0;
+    margin-bottom: 0;
+  }
+  .ol {
+    position: relative;
+    top: auto;
+    order: 1;
+  }
+  .bk-panel {
+    order: 2;
+  }
+  .ol-stage {
+    min-height: 120px;
+    padding-top: 1rem;
+  }
+  .ol-cup {
+    width: 46px;
+  }
+  .ol-counter {
+    height: 30px;
+  }
+  .ol-caption {
+    padding-block: 0.6rem 0.7rem;
+    font-size: 0.95rem;
+  }
 }
 
 /* ── the lines: underline only, the words in gold ink ── */
@@ -527,201 +837,6 @@
 .rv-submit .btn {
   min-height: 54px;
   padding-inline: 2.4rem;
-}
-
-/* ── sealed: the card folds in half and takes the wax ── */
-.rv-card:has(.rv-sealed) {
-  padding: 0;
-  background: none;
-  box-shadow: none;
-}
-.rv-card:has(.rv-sealed)::before,
-.rv-card:has(.rv-sealed)::after,
-.rv-card:has(.rv-sealed) .rv-tabs {
-  display: none;
-}
-.rv-sealed {
-  --half: clamp(150px, 21vw, 205px);
-  display: grid;
-  justify-items: center;
-}
-.rv-letter {
-  position: relative;
-  width: min(100%, 600px);
-  height: calc(var(--half) * 2);
-  perspective: 1400px;
-}
-.rv-letter-top,
-.rv-flap-front,
-.rv-flap-back {
-  position: absolute;
-  background: var(--ivory);
-}
-.rv-letter-top {
-  inset: 0 0 50% 0;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 0.35rem;
-  padding: 1.8rem 2rem 1.2rem;
-  text-align: center;
-  box-shadow: 16px 22px 40px -22px rgb(16 2 6 / 0.65);
-}
-/* each half carries its part of the double gold frame */
-.rv-letter-top::before,
-.rv-letter-top::after,
-.rv-flap-front::before,
-.rv-flap-front::after,
-.rv-flap-back::before,
-.rv-flap-back::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  border: 1px solid var(--gold-deep);
-}
-.rv-letter-top::before {
-  inset: 10px 10px 0;
-  border-bottom: 0;
-}
-.rv-letter-top::after {
-  inset: 16px 16px 0;
-  border-bottom: 0;
-}
-.rv-letter-top .diamond-rule {
-  width: 140px;
-  margin-block: 0.1rem 0.3rem;
-}
-.rv-letter-line {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: clamp(1.25rem, 2.6vw, 1.6rem);
-  line-height: 1.25;
-}
-.rv-letter-line--small {
-  font-size: 1.15rem;
-}
-.rv-letter-flap {
-  position: absolute;
-  inset: 50% 0 0 0;
-  transform-origin: 50% 0;
-  transform-style: preserve-3d;
-  /* folded: up and over the top half */
-  transform: rotateX(180deg);
-}
-.rv-flap-front,
-.rv-flap-back {
-  inset: 0;
-  backface-visibility: hidden;
-}
-.rv-flap-front {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 0.2rem;
-  padding: 1.2rem 2rem;
-  text-align: center;
-}
-.rv-flap-front::before {
-  inset: 0 10px 10px;
-  border-top: 0;
-}
-.rv-flap-front::after {
-  inset: 0 16px 16px;
-  border-top: 0;
-}
-/* the back of the paper: a touch darker, the frame printed through faintly */
-.rv-flap-back {
-  background: linear-gradient(180deg, #efe6d7, #f4ede2);
-  transform: rotateX(180deg);
-  box-shadow: 16px 22px 40px -22px rgb(16 2 6 / 0.65);
-}
-.rv-flap-back {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  padding-top: clamp(1.6rem, 4vw, 2.4rem);
-}
-.rv-flap-mark {
-  width: clamp(70px, 11vw, 96px);
-  color: var(--gold-deep);
-}
-.rv-flap-back::before {
-  inset: 10px;
-  opacity: 0.45;
-}
-.rv-flap-back::after {
-  inset: 16px;
-  opacity: 0.45;
-}
-/* the fold, once, in 3D: up to edge-on and down flat (600ms) */
-.rv-sealed[data-phase="fold"] .rv-letter-flap {
-  animation: letter-fold 0.6s both;
-}
-@keyframes letter-fold {
-  0% {
-    transform: rotateX(0deg);
-    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.55);
-  }
-  50% {
-    transform: rotateX(90deg);
-    animation-timing-function: cubic-bezier(0.1, 0.45, 0.35, 1);
-  }
-  100% {
-    transform: rotateX(180deg);
-  }
-}
-/* the seal sits on the fold */
-.rv-letter-seal {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 2;
-  width: clamp(76px, 11vw, 112px);
-  transform: translate(-50%, -50%);
-}
-.rv-message {
-  display: grid;
-  justify-items: center;
-  gap: 0.9rem;
-  max-width: 560px;
-  margin-top: 2.4rem;
-  text-align: center;
-  visibility: hidden;
-}
-.rv-sealed[data-phase="done"] .rv-message {
-  /* the empty space the folded half left behind */
-  margin-top: calc(var(--half) * -1 + 4.2rem);
-  visibility: visible;
-  animation: fade-in-up 0.5s var(--ease) both;
-}
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-.rv-message-title {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(1.9rem, 3.6vw, 2.6rem);
-  line-height: 1.1;
-  color: var(--ivory);
-}
-.rv-received {
-  font-size: 1.02rem;
-  color: rgb(246 240 230 / 0.82);
-}
-.rv-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.6rem;
-  margin-top: 0.4rem;
-}
-.rv-demo {
-  max-width: 52ch;
 }
 
 @media (max-width: 639px) {

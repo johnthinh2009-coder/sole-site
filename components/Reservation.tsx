@@ -2,7 +2,6 @@
 
 import { type InputHTMLAttributes, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { IconClose, IconMinus, IconPlus } from "@/components/Icons";
-import { WaxSeal } from "@/components/WaxSeal";
 
 /*
  * The pieces of the reservation card (/book): lines written on an ivory card
@@ -247,8 +246,8 @@ export function CardHead({ label, title, sub }: { label: string; title: string; 
 }
 
 /**
- * Once a request is made, the card folds once (in 3D, 600ms), a wax seal with
- * an Ś is pressed onto the fold, and the message appears on the wall below it.
+ * Once a request is made, a ticket prints out (it unrolls from the top, 900ms):
+ * what was asked for, in the order-docket style, then the message below it.
  */
 export function SealedLetter({
   label,
@@ -259,67 +258,42 @@ export function SealedLetter({
   children,
 }: {
   label: string;
-  /** what was asked for, written in ink on the top half */
+  /** what was asked for */
   lines: string[];
-  /** a line or two on the bottom half, which folds up over the top */
+  /** the details under it */
   flap: string[];
   message: string;
   testId: string;
   children: ReactNode;
 }) {
-  // only ever shown after a click, so the browser is there to ask
-  const [phase, setPhase] = useState<"fold" | "seal" | "done">(() => (reducedMotion.get() ? "done" : "fold"));
   const ref = useRef<HTMLDivElement>(null);
-  // the card is shorter now: bring the letter into view if it has gone above the screen
+  // the form is shorter now: bring the ticket into view if it has gone above the screen
   useEffect(() => {
     const top = ref.current?.getBoundingClientRect().top ?? 0;
-    if (top < 0) window.scrollTo({ top: Math.max(0, top + window.scrollY - 96), behavior: reducedMotion.get() ? "auto" : "smooth" });
-  }, []);
-  useEffect(() => {
-    if (phase !== "fold") return;
-    const seal = window.setTimeout(() => setPhase("seal"), 620);
-    const done = window.setTimeout(() => setPhase("done"), 1120);
-    return () => {
-      window.clearTimeout(seal);
-      window.clearTimeout(done);
-    };
-    // the timers are set once, when the letter first folds
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (top < 80) window.scrollTo({ top: Math.max(0, top + window.scrollY - 96), behavior: reducedMotion.get() ? "auto" : "smooth" });
   }, []);
   return (
-    <div ref={ref} className="rv-sealed" data-phase={phase} role="status" data-testid={testId}>
-      <div className="rv-letter" data-testid="letter">
-        <div className="rv-letter-top">
-          <p className="caps caps--gold">{label}</p>
-          <span className="diamond-rule" aria-hidden="true">
-            <i />
-          </span>
-          {lines.map((line) => (
-            <p key={line} className="rv-ink rv-letter-line">
-              {line}
-            </p>
-          ))}
+    <div ref={ref} className="tk" role="status" data-testid={testId}>
+      <div className="tk-ticket" data-testid="ticket-card">
+        <div className="tk-top">
+          <span className="tk-brand">ŚOLE</span>
+          <span className="tk-label">{label}</span>
         </div>
-        <div className="rv-letter-flap" aria-hidden="true">
-          <div className="rv-flap-front">
-            {flap.map((line) => (
-              <p key={line} className="rv-ink rv-letter-line rv-letter-line--small">
-                {line}
-              </p>
-            ))}
-          </div>
-          <div className="rv-flap-back">
-            <span className="mark mark-wordmark rv-flap-mark" />
-          </div>
-        </div>
-        <div className="rv-letter-seal">{phase !== "fold" && <WaxSeal pressing tilt={-6} sizes="(max-width: 767px) 72px, 112px" testId="book-seal" />}</div>
-      </div>
-      <div className="rv-message on-dark">
-        <p className="rv-message-title" data-testid="sealed-message">
+        {lines.map((line) => (
+          <p key={line} className="tk-line">
+            {line}
+          </p>
+        ))}
+        {flap.map((line) => (
+          <p key={line} className="tk-line tk-line--small">
+            {line}
+          </p>
+        ))}
+        <p className="tk-message" data-testid="sealed-message">
           {message}
         </p>
-        {children}
       </div>
+      <div className="tk-after">{children}</div>
     </div>
   );
 }

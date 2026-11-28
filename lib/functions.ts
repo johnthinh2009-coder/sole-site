@@ -116,7 +116,7 @@ export function validateEnquiry(input: EnquiryInput, isPastDate: (iso: string) =
   const range = input.kind === "function" ? FUNCTION_GUESTS : CATERING_PEOPLE;
   const noun = input.kind === "function" ? "guests" : "people";
   if (!Number.isInteger(input.people) || input.people < range.min) errors.people = `${input.kind === "function" ? "Functions" : "Catering"} start at ${range.min} ${noun}.`;
-  else if (input.people > range.max) errors.people = `For more than ${range.max} ${noun}, please call us.`;
+  else if (input.people > range.max) errors.people = `For more than ${range.max} ${noun}, talk to us.`;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) errors.date = "Pick a day.";
   else if (isPastDate(input.date)) errors.date = "That day has already passed.";
   if (!/^\d{2}:\d{2}$/.test(input.time)) errors.time = "Pick a time.";

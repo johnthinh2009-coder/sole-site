@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useCallback, useId, useRef, useState, useSyncExternalStore } from "react";
+import { type FormEvent, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { bookingDays, formatTime, shortDate, slotGroups, toIsoDate } from "@/lib/booking";
 import {
   CATERING_PEOPLE,
@@ -17,7 +17,8 @@ import {
   plattersFor,
   validateEnquiry,
 } from "@/lib/functions";
-import { site } from "@/lib/content";
+import { business, site } from "@/lib/content";
+import { carry } from "@/lib/bookCarry";
 import { type SavedEnquiry, bookings } from "@/lib/store";
 import { IconMinus, IconPlus } from "@/components/Icons";
 import { CardHead, InkField, PickLine, PickerTray, SealedLetter, SelectLine, StepLine, noSubscription } from "@/components/Reservation";
@@ -41,13 +42,42 @@ export function EnquiryForm({ kind }: { kind: EnquiryKind }) {
   const formRef = useRef<HTMLFormElement>(null);
   const hydrated = useSyncExternalStore(noSubscription, () => true, () => false);
   const range = kind === "function" ? FUNCTION_GUESTS : CATERING_PEOPLE;
-  const [people, setPeople] = useState(20);
-  const [occasion, setOccasion] = useState(occasions[0]);
+  // guests, day and time carry over from the other tabs
+  const [people, setPeopleState] = useState(() => Math.max(range.min, Math.min(range.max, carry.get().guests)));
+  const [occasion, setOccasionState] = useState(occasions[0]);
   const [packageId, setPackageId] = useState(packages.some((p) => p.id === "brunch-table") ? "brunch-table" : packages[0].id);
-  const [method, setMethod] = useState<"pick-up" | "delivery">("pick-up");
+  const [method, setMethodState] = useState<"pick-up" | "delivery">("pick-up");
+  const [talk, setTalk] = useState(false);
   const [counts, setCounts] = useState<Record<string, number>>({ [platters[0].id]: 2 });
-  const [date, setDate] = useState("");
-  const [time, setTime] = useState("");
+  const [date, setDateState] = useState(() => carry.get().date);
+  const [time, setTimeState] = useState(() => carry.get().time);
+  const setPeople = (update: (n: number) => number) =>
+    setPeopleState((n) => {
+      const next = update(n);
+      carry.set({ guests: next });
+      return next;
+    });
+  const setDate = (value: string) => {
+    setDateState(value);
+    carry.set({ date: value });
+  };
+  const setTime = (value: string) => {
+    setTimeState(value);
+    carry.set({ time: value });
+  };
+  const setOccasion = (value: string) => {
+    setOccasionState(value);
+    carry.set({ occasion: value });
+  };
+  const setMethod = (value: "pick-up" | "delivery") => {
+    setMethodState(value);
+    carry.set({ method: value });
+  };
+  useEffect(() => {
+    carry.set(kind === "function" ? { guests: people, occasion } : { guests: people, method, occasion: "" });
+    // the visual follows this tab from the moment it opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [notes, setNotes] = useState("");
@@ -70,7 +100,11 @@ export function EnquiryForm({ kind }: { kind: EnquiryKind }) {
       return null;
     });
   }, []);
-  const step = (delta: number) => setPeople((n) => Math.max(range.min, Math.min(range.max, n + delta)));
+  const step = (delta: number) => {
+    // past the top: a bigger party is a conversation, not a form
+    setTalk(delta > 0 && people >= range.max);
+    setPeople((n) => Math.max(range.min, Math.min(range.max, n + delta)));
+  };
   const setCount = (id: string, n: number) => setCounts((c) => ({ ...c, [id]: Math.max(0, Math.min(20, n)) }));
 
   const chooseDate = (iso: string) => {
@@ -96,6 +130,7 @@ export function EnquiryForm({ kind }: { kind: EnquiryKind }) {
         ? { occasion, package: packages.find((p) => p.id === packageId)?.name ?? packageId }
         : { method, ...Object.fromEntries(Object.entries(counts).filter(([, n]) => n > 0).map(([id, n]) => [platters.find((p) => p.id === id)?.name ?? id, n])) };
     setSent(bookings.saveEnquiry({ kind, summary: enquirySummary(data), people, date, time, phone: phone.trim(), email: email.trim(), notes: notes.trim(), details }));
+    carry.lift();
   };
 
   const pkg = packages.find((p) => p.id === packageId) ?? packages[0];
@@ -157,11 +192,20 @@ export function EnquiryForm({ kind }: { kind: EnquiryKind }) {
           value={peopleLabel}
           onStep={step}
           min={people <= range.min}
-          max={people >= range.max}
+          max={kind === "catering" && people >= range.max}
           error={errors.people}
           field="people"
           ids={{ minus: "people-minus", plus: "people-plus", value: "people-value" }}
         />
+        {talk && kind === "function" && (
+          <p className="bk-suggest rv-line--wide" data-testid="talk-to-us">
+            More than {range.max}? Let&rsquo;s talk it through:{" "}
+            <a href={business.instagramUrl} target="_blank" rel="noreferrer" className="text-link">
+              message us on Instagram<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            .
+          </p>
+        )}
         <PickLine id={`${uid}-date`} field="date" label="Day" value={dayLabel} empty="Choose a day" open={picker === "date"} onToggle={() => setPicker(picker === "date" ? null : "date")} error={errors.date} testId="token-date" />
         <PickLine id={`${uid}-time`} field="time" label="Time" value={timeLabel} empty="Choose a time" open={picker === "time"} onToggle={() => setPicker(picker === "time" ? null : "time")} error={errors.time} testId="token-time" />
 

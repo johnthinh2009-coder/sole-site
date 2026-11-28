@@ -1,15 +1,10 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useReducedMotion } from "@/components/Reservation";
-import { useTilt } from "@/lib/useTilt";
+import { type ReactNode, useEffect, useSyncExternalStore } from "react";
+import { type BookKind, carry } from "@/lib/bookCarry";
+import { OrderLine } from "@/components/OrderLine";
 
-export type BookType = "table" | "function" | "catering";
-const TYPES: Array<[BookType, string]> = [
-  ["table", "Table"],
-  ["function", "Function"],
-  ["catering", "Catering"],
-];
+export type BookType = BookKind;
 
 // the tab lives in the URL (?type=table|function|catering) so it can be linked to
 const listeners = new Set<() => void>();
@@ -26,55 +21,66 @@ const read = (): BookType => {
   return type === "function" || type === "catering" ? type : "table";
 };
 
-const HALF = 250;
+const show = (next: BookType) => {
+  window.history.replaceState(null, "", next === "table" ? "/book/" : `/book/?type=${next}`);
+  listeners.forEach((l) => l());
+};
+
+const GROUPS: Array<{ label: string; tabs: Array<[BookType, string]> }> = [
+  {
+    label: "At ŚOLE",
+    tabs: [
+      ["table", "Table"],
+      ["function", "Function"],
+    ],
+  },
+  { label: "At your place", tabs: [["catering", "Catering"]] },
+];
 
 /**
- * The reservation card: a large ivory poster card on the burgundy wall, with
- * Table · Function · Catering as three small-caps labels at its top. Choosing
- * another one turns the card over (a 3D turn about its upright axis, 500ms)
- * to that card's lines.
+ * Book: the tabs grouped "At ŚOLE" (Table · Function) and "At your place"
+ * (Catering), the conversational form on the left, and the order line on the
+ * right (cups, glasses or boxes lined up on the counter for what you're
+ * asking for). Guests, day, time and name carry over between the tabs.
  */
 export function BookTabs({ table, fn, catering }: { table: ReactNode; fn: ReactNode; catering: ReactNode }) {
   const type = useSyncExternalStore(subscribe, read, () => "table" as BookType);
-  const reduced = useReducedMotion();
-  const [turn, setTurn] = useState<"out" | "in" | null>(null);
-  const timers = useRef<number[]>([]);
-  const cardRef = useRef<HTMLDivElement>(null);
-  useTilt(cardRef, 3);
-  useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
 
-  const show = (next: BookType) => {
-    window.history.replaceState(null, "", next === "table" ? "/book/" : `/book/?type=${next}`);
-    listeners.forEach((l) => l());
-  };
-  const choose = (next: BookType) => {
-    if (next === type || turn) return;
-    if (reduced) return show(next);
-    // first half: the card turns edge-on; then the other face comes round
-    setTurn("out");
-    timers.current.push(
-      window.setTimeout(() => {
-        show(next);
-        setTurn("in");
-        timers.current.push(window.setTimeout(() => setTurn(null), HALF));
-      }, HALF),
-    );
-  };
+  useEffect(() => {
+    carry.set({ kind: type });
+  }, [type]);
+
+  // another tab asks to take over (a 9th guest at a table makes it a function)
+  useEffect(() => {
+    const onKind = (event: Event) => show((event as CustomEvent<BookType>).detail);
+    window.addEventListener("sole:book-kind", onKind);
+    return () => window.removeEventListener("sole:book-kind", onKind);
+  }, []);
 
   return (
-    <div className="rv-stage">
-      <div ref={cardRef} className="rv-card" data-turn={turn ?? undefined} data-type={type} data-testid="book-card">
-        <div className="rv-tabs" role="tablist" aria-label="What would you like to book?" data-testid="book-tabs">
-          {TYPES.map(([key, label]) => (
-            <button key={key} type="button" role="tab" id={`book-tab-${key}`} aria-selected={type === key} aria-controls="book-panel" onClick={() => choose(key)} data-testid={`book-tab-${key}`}>
-              {label}
-            </button>
+    <div className="bk container">
+      <div className="bk-main">
+        <div className="bk-tabs" role="tablist" aria-label="What would you like to book?" data-testid="book-tabs">
+          {GROUPS.map((group) => (
+            <div key={group.label} className="bk-group">
+              <span className="bk-group-label" aria-hidden="true">
+                {group.label}
+              </span>
+              <div className="bk-group-tabs">
+                {group.tabs.map(([key, label]) => (
+                  <button key={key} type="button" role="tab" id={`book-tab-${key}`} aria-selected={type === key} aria-controls="book-panel" onClick={() => key !== type && show(key)} data-testid={`book-tab-${key}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
-        <div id="book-panel" role="tabpanel" aria-labelledby={`book-tab-${type}`} data-type={type} data-testid="book-panel" className="rv-face">
+        <div id="book-panel" key={type} role="tabpanel" aria-labelledby={`book-tab-${type}`} data-type={type} data-testid="book-card" className="bk-panel">
           {type === "table" ? table : type === "function" ? fn : catering}
         </div>
       </div>
+      <OrderLine />
     </div>
   );
 }

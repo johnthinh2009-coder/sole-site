@@ -5,7 +5,6 @@ import { BookingTable } from "@/components/BookingTable";
 import { BookTabs } from "@/components/BookTabs";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { OpeningList } from "@/components/OpeningList";
-import { Pendant } from "@/components/graphic/Kit";
 
 export const metadata: Metadata = {
   title: "Book",
@@ -13,20 +12,15 @@ export const metadata: Metadata = {
   alternates: { canonical: "/book/" },
 };
 
-/** The reservation poster on the burgundy plaster, under the pendants (or, before the doors open, the opening list). */
+/** Book: the grouped tabs, a conversational form, and the order line on the counter (or, before the doors open, the opening list). */
 export default function BookPage() {
   return (
-    <main>
-      <section className="rv" aria-label={opening.book === "list" ? "The opening list" : "Book a table, a function or catering"}>
-        <div className="rv-pendants" aria-hidden="true">
-          <Pendant rod={70} width={58} />
-          <Pendant rod={92} width={66} />
-          <Pendant rod={70} width={58} />
-        </div>
+    <main className="bkpage">
+      <section aria-label={opening.book === "list" ? "The opening list" : "Book a table, a function or catering"}>
         {opening.book === "list" ? (
-          <div className="rv-stage">
-            <div className="rv-card" data-testid="book-card">
-              <div className="rv-face">
+          <div className="bk container">
+            <div className="bk-main">
+              <div className="bk-panel" data-testid="book-card">
                 <OpeningList />
               </div>
             </div>
