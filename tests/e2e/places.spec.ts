@@ -62,7 +62,6 @@ test.describe("/about", () => {
 
 test.describe("/visit", () => {
   test("the condensed FIND US IN ST CLAIR with a pill; the demo address, hours and contact on an ivory ticket; no tel: or mailto: while they are placeholders", async ({ page }) => {
-    await page.route(/google\.com\/maps/, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<p>map</p>" }));
     await page.goto("/visit/");
     const h1 = page.locator("h1");
     await expect(h1).toHaveText("Find us in St Clair");
@@ -124,7 +123,6 @@ test.describe("/visit", () => {
   test("the ticket: a perforated top, a live open/closed line with a lamp, today's row picked out, plain demo contacts, and the stub is Get directions", async ({ page }) => {
     // Thursday 26 November 2026, 10:15am: open
     await page.clock.setFixedTime(new Date(2026, 10, 26, 10, 15));
-    await page.route(/google\.com\/maps/, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<p>map</p>" }));
     await page.goto("/visit/");
     const ticket = page.getByTestId("visit-card");
     expect(await ticket.evaluate((el) => getComputedStyle(el, "::before").backgroundImage)).toMatch(/radial-gradient/);
@@ -150,7 +148,6 @@ test.describe("/visit", () => {
 
   test("closed hours turn the lamp off", async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 10, 26, 18, 0));
-    await page.route(/google\.com\/maps/, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<p>map</p>" }));
     await page.goto("/visit/");
     await expect(page.getByTestId("visit-status")).toHaveText("Closed now · opens tomorrow 7:00am");
     await expect(page.getByTestId("visit-status")).not.toHaveAttribute("data-open", "true");
