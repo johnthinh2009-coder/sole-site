@@ -232,6 +232,7 @@
   },
   "nav": {
     "menuButton": "Menu",
+    "book": "Book",
     "lang": "EN"
   }
 }

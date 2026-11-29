@@ -933,9 +933,6 @@ html:has(.nav[data-hidden]) .mtool {
   background-color: rgb(243 232 220 / 0.97);
   border-bottom: 1px solid rgb(91 18 32 / 0.12);
 }
-html:has(.nav[data-capsule]) .mapp .mtool {
-  top: 0;
-}
 .mapp .mtool-inner {
   gap: 10px 1.5rem;
   padding-block: 12px;
@@ -1104,9 +1101,6 @@ html:has(.nav[data-capsule]) .mapp .mtool {
   top: calc(var(--nav-h) + 24px);
   width: auto;
   margin: 0;
-}
-html:has(.nav[data-capsule]) .mapp .mtabs {
-  top: 24px;
 }
 .mapp .mtabs-row {
   position: relative;
@@ -1302,11 +1296,6 @@ html:has(.nav[data-capsule]) .mapp .mtabs {
 @media (prefers-reduced-motion: reduce) {
   .mtab-bar {
     transition: none;
-  }
-}
-@media (max-width: 1023px) {
-  html:has(.nav[data-capsule]) .mapp .mtabs {
-    top: 0;
   }
 }
 @media (max-width: 479px) {
