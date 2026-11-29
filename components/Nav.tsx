@@ -2,60 +2,172 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { business, opening, site } from "@/lib/content";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { business, clipImages, crew, image, opening, site } from "@/lib/content";
 import { NAV_MAIN } from "@/lib/nav";
 import { useSession } from "@/lib/auth";
 import { AccountMenu } from "@/components/AccountMenu";
 import { CartButton } from "@/components/CartButton";
 import { RoundMark } from "@/components/graphic/RoundMark";
+import { Picture } from "@/components/Picture";
 
 const isCurrent = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname === href.slice(0, -1));
 
+/** after this much scrolling the bar folds into the small capsule */
+const CAPSULE_AT = 120;
+/** how long a link is hovered before its little card drops */
+const PREVIEW_MS = 250;
+
+/** the little card under each page's link: a picture of what is there (all from the site's own images, or drawn here) */
+function Preview({ href }: { href: string }) {
+  const sizes = "180px";
+  switch (href) {
+    case "/menu/":
+      return <Picture image={image("niche-espresso")} sizes={sizes} alt="" imgClassName="nav-pv-img nav-pv-img--dish" />;
+    case "/book/":
+      return (
+        <span className="nav-pv-crew">
+          {(["burgundy", "sand", "terracotta"] as const).map((who) => (
+            <Picture key={who} image={crew(who, "stand")} sizes="60px" alt="" />
+          ))}
+          <svg className="nav-pv-table" viewBox="0 0 200 40" aria-hidden="true">
+            <ellipse cx="100" cy="12" rx="80" ry="10" fill="#ece6dd" />
+            <path d="M96 20h8l2 18h-12z" fill="#9a7a4a" />
+          </svg>
+        </span>
+      );
+    case "/society/":
+      return (
+        <span className="nav-pv-card">
+          <span className="nav-pv-card-t">The ŚOLE Society</span>
+          <span className="nav-pv-card-dots">
+            {Array.from({ length: 8 }, (_, i) => (
+              <i key={i} data-on={i < 5 || undefined} />
+            ))}
+          </span>
+        </span>
+      );
+    case "/about/":
+      return <Picture image={image("about-detail-counter")} sizes={sizes} alt="" imgClassName="nav-pv-img" />;
+    case "/visit/":
+      return (
+        <svg className="nav-pv-map" viewBox="0 0 180 130" aria-hidden="true">
+          <rect width="180" height="130" fill="#f3ede2" />
+          <path d="M0 96L180 20M-10 40L190 118M40 0L70 130M120 0L150 130M0 70H180" stroke="rgb(91 18 32 / 0.35)" strokeWidth="1.2" fill="none" />
+          <path d="M0 106L180 30" stroke="#5b1220" strokeWidth="4" fill="none" />
+          <path d="M10 0C50 50 120 70 180 96" stroke="#b08d57" strokeWidth="2.5" strokeDasharray="6 4" fill="none" />
+          <circle cx="96" cy="66" r="22" fill="rgb(91 18 32 / 0.08)" stroke="#5b1220" strokeWidth="1.5" strokeDasharray="4 3" />
+          <path d="M86 66v-14a10 10 0 0 1 20 0v14z" fill="#5b1220" />
+        </svg>
+      );
+    default:
+      return <Picture image={clipImages.cups.sand} sizes={sizes} alt="" imgClassName="nav-pv-img nav-pv-img--cup" />;
+  }
+}
+
 /**
- * The clip's thin top bar: the round mark and a small wordmark at the left, the
- * pages in tiny centred caps, EN · the cart · the account at the right, and no
- * bar at all over the page until you scroll (then a cream ground with a
- * hairline). It slides away on the way down and comes back on the way up.
- * Phones: the mark, the cart and "Menu", which opens a burgundy full-screen
- * menu with the pages in big condensed type.
+ * The top bar: the round mark and a small wordmark at the left, the pages in small caps in the
+ * middle, EN · the cart · the account at the right; no bar over the page until you scroll.
+ * The pages sit back at 55%; hovering (or focusing) one brings a soft beam of light down from the
+ * top of the header onto it, with a few specks of dust in it. There is one beam: moving to
+ * another page glides it across. The current page always keeps a dim beam. On desktop, a quarter
+ * second into a hover a small polaroid of that page drops under it, tilted, and flips over to the
+ * next page's picture as you move. After 120px of scrolling the bar folds into a small capsule at
+ * the top centre (the Ś and the cart); hovering or tapping it opens the full bar again; back at
+ * the top it is the full bar. Phones: the mark, the cart and "Menu", which opens a burgundy
+ * full-screen menu with the pages in big condensed type, the current one in a spotlight.
  */
 export function Nav() {
   const pathname = usePathname();
-  const [hidden, setHidden] = useState(false);
   const [solid, setSolid] = useState(false);
+  const [capsule, setCapsule] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
+  // the link in the light, and the one whose card is showing
+  const [lit, setLit] = useState<string | null>(null);
+  const [card, setCard] = useState<string | null>(null);
+  const [armed, setArmed] = useState(false);
+  const linksRef = useRef<HTMLElement>(null);
+  const beamRef = useRef<HTMLSpanElement>(null);
+  const cardRef = useRef<HTMLSpanElement>(null);
+  const timer = useRef<number | undefined>(undefined);
   if (pathname !== lastPath) {
     setLastPath(pathname);
     setOpen(false);
-    setHidden(false);
+    setExpanded(false);
+    setLit(null);
+    setCard(null);
   }
 
   useEffect(() => {
-    let last = window.scrollY;
-    let down = false;
     const onScroll = () => {
       const y = window.scrollY;
       setSolid(y > 12);
-      const delta = y - last;
-      if (Math.abs(delta) < 6) return;
-      const next = delta > 0 && y > 160;
-      if (next !== down) {
-        down = next;
-        setHidden(next);
-      }
-      last = y;
+      setCapsule(y > CAPSULE_AT);
+      if (y <= CAPSULE_AT) setExpanded(false);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
+  // the beam (and the card) over a link: read its place once, on the event
+  const current = NAV_MAIN.find(({ href }) => isCurrent(pathname, href))?.href ?? null;
+  const target = lit ?? current;
+  const place = useCallback((href: string | null) => {
+    const links = linksRef.current;
+    if (!links || !href) return;
+    const a = links.querySelector<HTMLElement>(`[data-href="${href}"]`);
+    if (!a) return;
+    const x = a.offsetLeft + a.offsetWidth / 2;
+    if (beamRef.current) beamRef.current.style.transform = `translate3d(${x}px, 0, 0)`;
+    if (cardRef.current) cardRef.current.style.setProperty("--x", `${x}px`);
+  }, []);
+  useEffect(() => {
+    place(target);
+  }, [target, place]);
+  useEffect(() => {
+    const onResize = () => place(target);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [target, place]);
+
+  const enter = (href: string) => {
+    setLit(href);
+    setArmed(true);
+    window.clearTimeout(timer.current);
+    if (card) setCard(href);
+    else timer.current = window.setTimeout(() => setCard(href), PREVIEW_MS);
+  };
+  const leave = () => {
+    window.clearTimeout(timer.current);
+    setLit(null);
+    setCard(null);
+  };
+
+  const folded = capsule && !expanded && !open;
   return (
     <>
-      <header className="nav" data-hidden={(hidden && !open) || undefined} data-solid={solid || undefined} data-testid="site-nav">
-        <div className="nav-inner">
+      <header
+        className="nav"
+        data-solid={solid || undefined}
+        data-capsule={folded || undefined}
+        data-testid="site-nav"
+        onMouseLeave={() => capsule && setExpanded(false)}
+      >
+        {/* folded: the Ś and the cart in a small capsule; hover or tap to open the bar again */}
+        <div className="nav-capsule" aria-hidden={!folded || undefined} inert={!folded} data-testid="nav-capsule" onMouseEnter={() => setExpanded(true)}>
+          <button type="button" className="nav-capsule-open" onClick={() => setExpanded(true)} aria-label="Open the menu bar">
+            <RoundMark className="nav-capsule-mark" size={34} compact />
+          </button>
+          {opening.shop && <CartButton />}
+          <button type="button" className="nav-menu-btn nav-capsule-menu" aria-expanded={open} aria-controls="nav-sheet" onClick={() => setOpen(true)}>
+            Menu
+          </button>
+        </div>
+        <div className="nav-inner" inert={folded}>
           <Link href="/" className="nav-logo" aria-label={`${business.fullName}: home`} data-testid="nav-logo">
             <RoundMark className="nav-logo-mark" size={46} compact />
             <span className="nav-logo-text">
@@ -63,12 +175,36 @@ export function Nav() {
               <span className="nav-logo-sub">Coffee</span>
             </span>
           </Link>
-          <nav className="nav-links" aria-label="Main">
+          <nav ref={linksRef} className="nav-links" aria-label="Main" data-lit={lit ? "hover" : current ? "current" : undefined} onMouseLeave={leave} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && leave()}>
+            {/* one beam of light, gliding from link to link */}
+            <span ref={beamRef} className="nav-beam" aria-hidden="true" data-testid="nav-beam">
+              <i />
+              <i />
+              <i />
+            </span>
             {NAV_MAIN.map(({ href, label }) => (
-              <Link key={href} href={href} className="nav-link" aria-current={isCurrent(pathname, href) ? "page" : undefined}>
+              <Link
+                key={href}
+                href={href}
+                data-href={href}
+                className="nav-link"
+                data-lit={target === href || undefined}
+                aria-current={isCurrent(pathname, href) ? "page" : undefined}
+                onMouseEnter={() => enter(href)}
+                onFocus={() => setLit(href)}
+              >
                 {label}
               </Link>
             ))}
+            {/* the polaroid under the hovered link (desktop; hidden from screen readers) */}
+            <span ref={cardRef} className="nav-pv" aria-hidden="true" data-show={card || undefined} data-testid="nav-preview">
+              {armed &&
+                NAV_MAIN.map(({ href }) => (
+                  <span key={href} className="nav-pv-face" data-on={card === href || undefined}>
+                    <Preview href={href} />
+                  </span>
+                ))}
+            </span>
           </nav>
           <div className="nav-end">
             <span className="nav-lang" aria-label="Language: English">
@@ -87,7 +223,7 @@ export function Nav() {
   );
 }
 
-/** Phones: a burgundy full-screen menu, the pages in big condensed type. */
+/** Phones: a burgundy full-screen menu, the pages in big condensed type, the current one in a spotlight. */
 function Sheet({ onClose }: { onClose: () => void }) {
   const pathname = usePathname();
   const session = useSession();
