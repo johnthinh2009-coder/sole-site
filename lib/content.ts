@@ -142,7 +142,6 @@ const siteSchema = z.object({
     motto: z.string(),
     place: z.string(),
     addressLines: z.array(z.string()).length(3),
-    join: z.object({ card: z.string(), line: z.string(), label: z.string(), placeholder: z.string(), button: z.string(), done: z.string() }),
     directions: z.string(),
     explore: z.array(z.object({ label: z.string(), href: z.string() })),
     copyright: z.string(),
