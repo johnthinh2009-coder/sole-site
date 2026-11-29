@@ -66,21 +66,24 @@ test.describe("/book: Le Bon's booking, in ŚOLE style", () => {
     await ready(page);
     const value = page.getByTestId("people-value");
     const n = parseInt(await value.innerText());
-    await expect(on(page, "function-scene")).toHaveCount(Math.min(n, 11));
+    await expect(on(page, "function-scene")).toHaveCount(Math.min(n, 16));
     await page.getByTestId("people-plus").click();
-    await expect(on(page, "function-scene")).toHaveCount(Math.min(n + 1, 11));
+    await expect(on(page, "function-scene")).toHaveCount(Math.min(n + 1, 16));
     await expect(page.getByTestId("function-scene").locator('.pscene-person[data-slot="0"]')).toHaveAttribute("data-pose", "seat");
-    await expect(page.getByTestId("function-scene").locator('.pscene-person[data-slot="5"]')).toHaveAttribute("data-pose", "stand");
-    await expect(page.getByTestId("scene-more")).toHaveText(`+${n + 1 - 11} more`);
+    await expect(page.getByTestId("function-scene").locator('.pscene-person[data-slot="10"]')).toHaveAttribute("data-pose", "stand");
+    // every place a different guest
+    const guests = await page.getByTestId("function-scene").locator(".pscene-person").evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.guest!.slice(0, 3)));
+    expect(new Set(guests).size).toBe(guests.length);
+    await expect(page.getByTestId("scene-more")).toHaveText(`+${n + 1 - 16} more`);
   });
 
-  test("catering: the queue on the customer side, 8 at most, then +N more; a quote request is saved", async ({ page }) => {
+  test("catering: the queue on the customer side, 6 at most, then +N more; a quote request is saved", async ({ page }) => {
     await page.goto("/book/?type=catering");
     await ready(page);
     const n = parseInt(await page.getByTestId("people-value").innerText());
-    await expect(on(page, "platter-scene")).toHaveCount(Math.min(n, 8));
+    await expect(on(page, "platter-scene")).toHaveCount(Math.min(n, 6));
     await expect(page.getByTestId("platter-scene").locator(".pscene-person").first()).toHaveAttribute("data-pose", "queue");
-    if (n > 8) await expect(page.getByTestId("scene-more")).toHaveText(`+${n - 8} more`);
+    if (n > 6) await expect(page.getByTestId("scene-more")).toHaveText(`+${n - 6} more`);
     await page.getByTestId("people-minus").click().catch(() => {});
   });
 

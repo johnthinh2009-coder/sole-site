@@ -140,7 +140,11 @@ test("the footer on deep burgundy: the mark, the motto and the place; Explore an
   await expect(footer.locator(".ft-explore a")).toHaveText(["Menu", "Book a table", "The ŚOLE Society", "Functions & Catering", "About", "Visit"]);
   await expect(page.getByTestId("footer-functions")).toHaveAttribute("href", "/book/?type=function");
   await expect(page.getByTestId("footer-status")).toHaveText(/^(Open now · until \d{1,2}:\d{2}[ap]m|Closed now( · opens (\w+ )?\d{1,2}:\d{2}[ap]m)?)$/);
-  await expect(page.getByTestId("footer-visit")).toContainText("St Clair Village, 408 Cheltenham Parade, St Clair SA 5011");
+  await expect(page.getByTestId("footer-visit")).toContainText("St Clair Village408 Cheltenham ParadeSt Clair SA 5011");
+  // the Society join, in the middle: a demo, it only says welcome
+  await page.getByTestId("footer-join-email").fill("ada@example.com");
+  await page.getByTestId("footer-join-submit").click();
+  await expect(page.getByTestId("footer-join-done")).toHaveText("Welcome to the Society ✓");
   // the hours are real now: no sample marking on them
   await expect(page.getByTestId("footer-visit").locator("[data-demo]")).toHaveCount(0);
   await expect(footer.getByRole("link", { name: /sole\.coffee\.house\.bar/ })).toHaveAttribute("href", "https://www.instagram.com/sole.coffee.house.bar/");
