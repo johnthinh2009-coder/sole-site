@@ -30,9 +30,9 @@ function Qr({ value }: { value: string }) {
  * the member's name, stamps x/8 and a QR code for the counter. No real pass is made: a .pkpass needs an Apple Developer certificate and
  * a signing server, which this front-end demo does not have.
  *
- * Google: the official "Add to Google Wallet" button (public/wallet), unaltered. Apple: a plain
- * text button until the official "Add to Apple Wallet" badge (downloaded from Apple under its
- * licence) is dropped into public/wallet/.
+ * The official badges, unaltered (public/wallet): "Add to Apple Wallet" (US, black; Apple's file,
+ * via Wikimedia Commons) and "Add to Google Wallet" (Google Wallet brand guidelines), both 48px
+ * tall with clear space round them.
  */
 export function WalletPass({ name, number, stamps, of, tier = "member" }: { name: string; number: string; stamps: number; of: number; tier?: "member" | "gold" | "noir" }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -40,8 +40,10 @@ export function WalletPass({ name, number, stamps, of, tier = "member" }: { name
   return (
     <div className="wallet">
       <div className="wallet-buttons">
-        <button type="button" className="wallet-btn" onClick={open} data-testid="wallet-apple">
-          <span className="wallet-btn-small">Add to</span> Apple Wallet
+        {/* the official Add to Apple Wallet badge (US, black), unaltered */}
+        <button type="button" className="wallet-badge wallet-badge--apple" onClick={open} data-testid="wallet-apple" aria-label="Add to Apple Wallet">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/wallet/add-to-apple-wallet.svg" width={155} height={48} alt="" />
         </button>
         {/* the official Google Wallet button, unaltered (Google Wallet brand guidelines) */}
         <button type="button" className="wallet-badge" onClick={open} data-testid="wallet-google" aria-label="Add to Google Wallet">

@@ -320,7 +320,10 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.7rem;
+  align-items: center;
+  /* the clear space the guidelines ask for, between and round the badges */
+  gap: 16px;
+  padding: 8px;
   margin-top: 1.4rem;
 }
 .wallet-btn {
@@ -343,6 +346,9 @@
   padding: 0;
   border-radius: 24px;
   line-height: 0;
+}
+.wallet-badge--apple {
+  border-radius: 8px;
 }
 .wallet-badge img {
   display: block;
