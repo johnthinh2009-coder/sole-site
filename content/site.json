@@ -138,6 +138,16 @@
   "visit": {
     "title": "St Clair",
     "opening": "Grand opening — details on Instagram",
+    "kicker": "St Clair Village · South Australia",
+    "heading": ["Visit", "ŚOLE."],
+    "deck": "A little European charm, a lot of soul.",
+    "labels": { "address": "Address", "hours": "Hours", "follow": "Instagram", "now": "Right now" },
+    "photoCaption": "St Clair Village, Cheltenham Parade",
+    "mapTitle": "On the map",
+    "findTitle": ["How to find", "us."],
+    "touchTitle": ["Get in", "touch."],
+    "directions": "Get directions",
+    "mapsLink": "Open directions in Google Maps",
     "findUs": {
       "_note": "From the client, round 11.",
       "value": [
