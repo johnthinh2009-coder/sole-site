@@ -466,9 +466,103 @@
     "Inside St Clair Village, 408 Cheltenham Parade.": "Dentro de St Clair Village, 408 Cheltenham Parade.",
     "Look for the burgundy ŚOLE sign under the timber awning.": "Busca el letrero burdeos de ŚOLE bajo el toldo de madera.",
     "Parking right outside in the village car park.": "Estacionamiento justo enfrente, en el aparcamiento del village.",
-    "St Clair": "St Clair"
+    "St Clair": "St Clair",
+    "A table for": "Una mesa para",
+    "on": "el",
+    "at": "a las",
+    "for": "para",
+    "a day": "un día",
+    "a time": "una hora",
+    "under the name": "a nombre de",
+    ", with the": ", con el paquete",
+    "package.": ".",
+    "Platters for": "Bandejas para",
+    ", on": ", el",
+    "platters": "bandejas",
+    "people.": "personas.",
+    "more": "más",
+    "A": "Un/a",
+    "Reserve this table": "Reservar esta mesa",
+    "High chair, outdoor table, allergies…": "Trona, mesa fuera, alergias…",
+    "Vegetarian, gluten free, a rough budget…": "Vegetariano, sin gluten, un presupuesto aproximado…",
+    "Bigger group or a celebration?": "¿Grupo grande o una celebración?",
+    "A function gets you the long table and a set menu.": "Con un evento tienes la mesa larga y un menú cerrado.",
+    "Make it a function": "Convertirlo en evento",
+    "Let’s make it a function.": "Mejor hagamos un evento.",
+    "Dismiss the suggestion": "Cerrar la sugerencia",
+    "Hosting at home instead?": "¿Lo celebras en casa?",
+    "Let us cater it": "Deja que lo preparemos nosotros",
+    "Choose a day": "Elige un día",
+    "Choose a time": "Elige una hora",
+    "One guest more": "Un invitado más",
+    "One guest fewer": "Un invitado menos",
+    "Talk to us:": "Habla con nosotros:",
+    "Eventos y catering": "Eventos y catering",
+    "8 stamps, a coffee on us": "8 sellos, un café invita la casa",
+    "St Clair Village · South Australia": "St Clair Village · Australia Meridional",
+    "Right now": "Ahora mismo",
+    "St Clair Village, Cheltenham Parade": "St Clair Village, Cheltenham Parade",
+    "On the map": "En el mapa",
+    "How to find": "Cómo",
+    "us.": "llegar.",
+    "Get in": "Escríbenos",
+    "touch.": "o síguenos.",
+    "Open directions in Google Maps": "Abrir la ruta en Google Maps",
+    "The ŚOLE shopfront at St Clair Village, painted": "La fachada de ŚOLE en St Clair Village, pintada"
   },
   "patterns": [
+    [
+      "One fewer (.+) platter",
+      "Una bandeja menos: $1"
+    ],
+    [
+      "One more (.+) platter",
+      "Una bandeja más: $1"
+    ],
+    [
+      "A table for (\\d+)(.*)",
+      "Una mesa para $1$2"
+    ],
+    [
+      "A party of (\\d+) around a long table",
+      "Un grupo de $1 alrededor de una mesa larga"
+    ],
+    [
+      "We cook, you host: platters for (\\d+) people, from our kitchen to your place",
+      "Nosotros cocinamos, tú recibes: bandejas para $1 personas, de nuestra cocina a tu casa"
+    ],
+    [
+      "(\\d+) guests",
+      "$1 invitados"
+    ],
+    [
+      "(\\d+) people",
+      "$1 personas"
+    ],
+    [
+      "Fewer than (\\d+)\\?",
+      "¿Menos de $1?"
+    ],
+    [
+      "Over (\\d+)\\?",
+      "¿Más de $1?"
+    ],
+    [
+      "(Functions|Catering) start at (\\d+) (guests|people)\\.",
+      "$1: desde $2 $3."
+    ],
+    [
+      "from \\$(.+) pp",
+      "desde $$1 por persona"
+    ],
+    [
+      "How to find us\\. · Get in touch\\.",
+      "Cómo llegar · Escríbenos"
+    ],
+    [
+      "Demo only: (.*)",
+      "Solo demo: $1"
+    ],
     [
       "Open now · St Clair",
       "Abierto ahora · St Clair"
