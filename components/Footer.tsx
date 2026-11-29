@@ -25,7 +25,7 @@ const reducedMotion = {
  * The footer on every page, on deep burgundy under a brass hairline. Top left, about half the
  * width: the ŚOLE mark large, the motto big in the serif, "St Clair" small. Top right,
  * two columns: Explore, and Visit (hours, the live open/closed line in Adelaide time, Instagram,
- * directions). Then a full-bleed band: the ŚOLE shopfront, painted, the real logo on its sign. Then
+ * directions). Then a full-bleed band: the real shop at St Clair Village, painted. Then
  * the small print and back to top, and the demo note. Brass small-caps headings, cream links
  * whose underline draws in on hover; nothing else moves. Phones: the mark block, Explore and Visit
  * side by side, the band, the small print stacked.
@@ -52,6 +52,8 @@ export function Footer() {
 
   return (
     <footer className="ft" data-testid="footer">
+      {/* a fine paper grain over the burgundy */}
+      <span className="ft-grain" aria-hidden="true" />
       <div className="ft-in">
         <div className="ft-top">
           <div className="ft-brand">
@@ -90,16 +92,18 @@ export function Footer() {
                 Visit
               </h2>
               <p className="ft-addr">{business.address.value}</p>
-              <ul className="ft-hours">
+              <dl className="ft-hours">
                 {rows.map((row) => (
-                  <li key={row.days} data-today={(state && daysOf(row.days).includes(state.today)) || undefined}>
-                    <span>{row.days}</span>{" "}
-                    <Demo demo={business.hours.demo}>
-                      {row.open} – {row.close}
-                    </Demo>
-                  </li>
+                  <div key={row.days} data-today={(state && daysOf(row.days).includes(state.today)) || undefined}>
+                    <dt>{row.days}</dt>
+                    <dd>
+                      <Demo demo={business.hours.demo}>
+                        {row.open} – {row.close}
+                      </Demo>
+                    </dd>
+                  </div>
                 ))}
-              </ul>
+              </dl>
               <p className="ft-status" data-open={state?.open || undefined} data-testid="footer-status">
                 {status}
               </p>
@@ -126,11 +130,11 @@ export function Footer() {
       {/* the shopfront, painted, edge to edge: 3:1 from 768px up, 3:2 on phones; the whole painting, never cropped */}
       <div className="ft-band" aria-hidden="true" data-testid="footer-art">
         <picture>
-          <source media="(min-width: 768px)" type="image/avif" srcSet={WIDE.map((w) => `/img/footer/sole-footer-3x1-${w}.avif ${w}w`).join(", ")} sizes="100vw" />
-          <source media="(min-width: 768px)" type="image/webp" srcSet={WIDE.map((w) => `/img/footer/sole-footer-3x1-${w}.webp ${w}w`).join(", ")} sizes="100vw" />
-          <source type="image/avif" srcSet={TALL.map((w) => `/img/footer/sole-footer-3x2-${w}.avif ${w}w`).join(", ")} sizes="100vw" />
-          <source type="image/webp" srcSet={TALL.map((w) => `/img/footer/sole-footer-3x2-${w}.webp ${w}w`).join(", ")} sizes="100vw" />
-          <img className="ft-band-img" src="/img/footer/sole-footer-3x2-768.webp" width={1536} height={1024} alt="" loading="lazy" decoding="async" />
+          <source media="(min-width: 768px)" type="image/avif" srcSet={WIDE.map((w) => `/img/footer/sole-footer-real-3x1-${w}.avif ${w}w`).join(", ")} sizes="100vw" />
+          <source media="(min-width: 768px)" type="image/webp" srcSet={WIDE.map((w) => `/img/footer/sole-footer-real-3x1-${w}.webp ${w}w`).join(", ")} sizes="100vw" />
+          <source type="image/avif" srcSet={TALL.map((w) => `/img/footer/sole-footer-real-3x2-${w}.avif ${w}w`).join(", ")} sizes="100vw" />
+          <source type="image/webp" srcSet={TALL.map((w) => `/img/footer/sole-footer-real-3x2-${w}.webp ${w}w`).join(", ")} sizes="100vw" />
+          <img className="ft-band-img" src="/img/footer/sole-footer-real-3x2-768.webp" width={1536} height={1024} alt="" loading="lazy" decoding="async" />
         </picture>
       </div>
 

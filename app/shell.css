@@ -1251,3 +1251,111 @@ html[data-lang-fade="out"] .nav-links {
     flex: none;
   }
 }
+
+/* ── the footer's type, after Lumi Lane's: the same sizes, weights and spacing, in ŚOLE's faces and colours ── */
+.ft {
+  isolation: isolate;
+  overflow: clip;
+}
+/* a fine paper grain over the burgundy (SVG noise, about 5%) */
+.ft-grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.94 0 0 0 0 0.86 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.ft-in {
+  padding-top: clamp(3.5rem, 6.5vw, 5.75rem);
+}
+.ft-motto {
+  max-width: 22ch;
+  margin-top: 1.5rem;
+  font: 500 clamp(1.4rem, 2.05vw, 1.85rem) / 1.25 var(--font-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.ft-place {
+  margin-top: 0.7rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: rgb(243 233 221 / 0.72);
+}
+.ft-h {
+  margin-bottom: 0.7rem;
+  font: 500 0.8125rem / 1.3 var(--font-sans);
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--gold-light);
+}
+.ft-list {
+  gap: 0;
+}
+.ft-link,
+.ft-link.ft-totop {
+  min-height: 40px;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  color: rgb(246 240 230 / 0.86);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: color 0.3s ease-out, text-decoration-color 0.3s ease-out;
+}
+.ft-link::after {
+  display: none;
+}
+.ft-link:is(:hover, :focus-visible) {
+  color: var(--ivory);
+  text-decoration-color: var(--gold-light);
+}
+.ft-col {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.ft-addr {
+  color: rgb(246 240 230 / 0.86);
+}
+.ft-hours {
+  max-width: 21rem;
+  margin: 0.9rem 0 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.ft-hours div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding-block: 0.42rem;
+  border-top: 1px solid rgb(246 240 230 / 0.14);
+}
+.ft-hours div:last-child {
+  border-bottom: 1px solid rgb(246 240 230 / 0.14);
+}
+.ft-hours dt {
+  color: rgb(243 233 221 / 0.72);
+}
+.ft-hours dd {
+  font-variant-numeric: tabular-nums;
+  color: rgb(246 240 230 / 0.86);
+}
+.ft-status {
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+}
+.ft-small,
+.ft-totop {
+  font-size: 0.8125rem;
+}
+.ft-in--bottom .ft-bottom {
+  padding-top: 0.9rem;
+  border-top: 1px solid rgb(246 240 230 / 0.14);
+}
+.ft-in.ft-in--bottom {
+  padding-top: 1.6rem;
+}
