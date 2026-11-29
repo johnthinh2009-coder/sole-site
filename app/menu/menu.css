@@ -340,7 +340,7 @@ html:has(.nav[data-hidden]) .mtool {
   text-wrap: balance;
 }
 /* the + over the photo's bottom-right corner */
-.tile-add {
+.tile .tile-add {
   position: absolute;
   right: 8px;
   bottom: 8px;
