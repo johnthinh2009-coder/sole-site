@@ -97,7 +97,17 @@ const siteSchema = z.object({
     tabs: z.array(z.object({ id: z.string(), label: z.string() })).min(1),
   }),
   cart: z.object({ demoNote: z.string() }),
-  book: z.object({ table: z.string(), function: z.string(), catering: z.string(), requested: z.string(), quoted: z.string(), quote: z.string() }),
+  book: z.object({
+    table: z.string(),
+    function: z.string(),
+    catering: z.string(),
+    requested: z.string(),
+    quoted: z.string(),
+    quote: z.string(),
+    kicker: z.object({ table: z.string(), function: z.string(), catering: z.string() }),
+    intro: z.object({ table: z.string(), function: z.string(), catering: z.string() }),
+    groups: z.object({ here: z.string(), away: z.string() }),
+  }),
   society: z.object({
     title: z.string(),
     sub: z.string(),

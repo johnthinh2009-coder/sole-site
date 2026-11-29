@@ -92,7 +92,14 @@
     "catering": "Focaccia, by the tray.",
     "requested": "Requested. We'll confirm by email.",
     "quoted": "Quote requested",
-    "quote": "Thanks — we’ll call you within 24 hours with a quote."
+    "quote": "Thanks — we’ll call you within 24 hours with a quote.",
+    "kicker": { "table": "Book a table", "function": "Functions", "catering": "Catering" },
+    "intro": {
+      "table": "Brunch, a long lunch or a spritz. We’ll call you to confirm.",
+      "function": "Birthdays, showers, long lunches. We’ll call you with a quote.",
+      "catering": "Pick-up or delivery, from the deli. We’ll call you with a quote."
+    },
+    "groups": { "here": "At ŚOLE", "away": "At your place" }
   },
   "society": {
     "title": "The ŚOLE Society.",

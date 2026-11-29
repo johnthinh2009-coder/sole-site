@@ -1,0 +1,733 @@
+{
+ "canvas": {
+  "width": 1600,
+  "height": 1066
+ },
+ "scenes": {
+  "table": {
+   "file": "/book/scenes/sole-table",
+   "widths": [
+    800,
+    1200,
+    1600
+   ]
+  },
+  "function": {
+   "file": "/book/scenes/sole-function",
+   "widths": [
+    800,
+    1200,
+    1600
+   ]
+  },
+  "catering": {
+   "file": "/book/scenes/sole-catering",
+   "widths": [
+    800,
+    1200,
+    1600
+   ]
+  }
+ },
+ "figures": {
+  "P01-seat": {
+   "file": "/book/guests/P01-seat",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 531,
+   "h": 899
+  },
+  "P06-seat": {
+   "file": "/book/guests/P06-seat",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 612,
+   "h": 900
+  },
+  "P11-seat": {
+   "file": "/book/guests/P11-seat",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 633,
+   "h": 900
+  },
+  "P16-seat": {
+   "file": "/book/guests/P16-seat",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 564,
+   "h": 899
+  },
+  "P05-seat": {
+   "file": "/book/guests/P05-seat",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 618,
+   "h": 899
+  },
+  "P10-seat": {
+   "file": "/book/guests/P10-seat",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 713,
+   "h": 900
+  },
+  "P15-seat": {
+   "file": "/book/guests/P15-seat",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 648,
+   "h": 900
+  },
+  "P04-seat": {
+   "file": "/book/guests/P04-seat",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 638,
+   "h": 899
+  },
+  "P09-seat": {
+   "file": "/book/guests/P09-seat",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 657,
+   "h": 900
+  },
+  "P14-seat": {
+   "file": "/book/guests/P14-seat",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 628,
+   "h": 900
+  },
+  "P03-seat": {
+   "file": "/book/guests/P03-seat",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 627,
+   "h": 899
+  },
+  "P08-seat": {
+   "file": "/book/guests/P08-seat",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 601,
+   "h": 900
+  },
+  "P13-stand": {
+   "file": "/book/guests/P13-stand",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 277,
+   "h": 900
+  },
+  "P02-stand": {
+   "file": "/book/guests/P02-stand",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 269,
+   "h": 900
+  },
+  "P07-stand": {
+   "file": "/book/guests/P07-stand",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 264,
+   "h": 900
+  },
+  "P12-stand": {
+   "file": "/book/guests/P12-stand",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 268,
+   "h": 900
+  },
+  "P01-stand": {
+   "file": "/book/guests/P01-stand",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 253,
+   "h": 900
+  },
+  "P06-stand": {
+   "file": "/book/guests/P06-stand",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 268,
+   "h": 900
+  },
+  "P08-queue": {
+   "file": "/book/guests/P08-queue",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 229,
+   "h": 899
+  },
+  "P13-queue": {
+   "file": "/book/guests/P13-queue",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 209,
+   "h": 900
+  },
+  "P02-queue": {
+   "file": "/book/guests/P02-queue",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 197,
+   "h": 900
+  },
+  "P07-queue": {
+   "file": "/book/guests/P07-queue",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 198,
+   "h": 900
+  },
+  "P12-queue": {
+   "file": "/book/guests/P12-queue",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 201,
+   "h": 900
+  },
+  "P01-queue": {
+   "file": "/book/guests/P01-queue",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 230,
+   "h": 900
+  },
+  "P06-queue": {
+   "file": "/book/guests/P06-queue",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 273,
+   "h": 900
+  },
+  "P11-queue": {
+   "file": "/book/guests/P11-queue",
+   "widths": [
+    120,
+    240
+   ],
+   "w": 263,
+   "h": 899
+  }
+ },
+ "places": {
+  "table": [
+   {
+    "id": "P01-seat",
+    "pose": "seat",
+    "x": 470,
+    "y": 770,
+    "h": 236,
+    "z": 40,
+    "mirror": false,
+    "left": 400,
+    "top": 534,
+    "w": 139
+   },
+   {
+    "id": "P06-seat",
+    "pose": "seat",
+    "x": 930,
+    "y": 798,
+    "h": 250,
+    "z": 40,
+    "mirror": true,
+    "left": 845,
+    "top": 548,
+    "w": 170
+   },
+   {
+    "id": "P11-seat",
+    "pose": "seat",
+    "x": 572,
+    "y": 688,
+    "h": 194,
+    "z": 30,
+    "mirror": false,
+    "left": 504,
+    "top": 494,
+    "w": 136
+   },
+   {
+    "id": "P16-seat",
+    "pose": "seat",
+    "x": 1050,
+    "y": 722,
+    "h": 212,
+    "z": 30,
+    "mirror": true,
+    "left": 983,
+    "top": 510,
+    "w": 133
+   },
+   {
+    "id": "P05-seat",
+    "pose": "seat",
+    "x": 698,
+    "y": 638,
+    "h": 170,
+    "z": 20,
+    "mirror": false,
+    "left": 640,
+    "top": 468,
+    "w": 117
+   },
+   {
+    "id": "P10-seat",
+    "pose": "seat",
+    "x": 1132,
+    "y": 677,
+    "h": 186,
+    "z": 20,
+    "mirror": true,
+    "left": 1058,
+    "top": 491,
+    "w": 147
+   },
+   {
+    "id": "P15-seat",
+    "pose": "seat",
+    "x": 808,
+    "y": 602,
+    "h": 150,
+    "z": 10,
+    "mirror": false,
+    "left": 754,
+    "top": 452,
+    "w": 108
+   },
+   {
+    "id": "P04-seat",
+    "pose": "seat",
+    "x": 1196,
+    "y": 637,
+    "h": 166,
+    "z": 10,
+    "mirror": true,
+    "left": 1137,
+    "top": 471,
+    "w": 118
+   }
+  ],
+  "function": [
+   {
+    "id": "P04-seat",
+    "pose": "seat",
+    "x": 797,
+    "y": 842,
+    "h": 222,
+    "z": 40,
+    "mirror": false,
+    "left": 718,
+    "top": 620,
+    "w": 158
+   },
+   {
+    "id": "P09-seat",
+    "pose": "seat",
+    "x": 612,
+    "y": 842,
+    "h": 222,
+    "z": 40,
+    "mirror": true,
+    "left": 531,
+    "top": 620,
+    "w": 162
+   },
+   {
+    "id": "P14-seat",
+    "pose": "seat",
+    "x": 995,
+    "y": 842,
+    "h": 222,
+    "z": 40,
+    "mirror": false,
+    "left": 918,
+    "top": 620,
+    "w": 155
+   },
+   {
+    "id": "P03-seat",
+    "pose": "seat",
+    "x": 440,
+    "y": 842,
+    "h": 222,
+    "z": 40,
+    "mirror": true,
+    "left": 363,
+    "top": 620,
+    "w": 155
+   },
+   {
+    "id": "P08-seat",
+    "pose": "seat",
+    "x": 1180,
+    "y": 842,
+    "h": 222,
+    "z": 40,
+    "mirror": false,
+    "left": 1106,
+    "top": 620,
+    "w": 148
+   },
+   {
+    "id": "P13-stand",
+    "pose": "stand",
+    "x": 230,
+    "y": 905,
+    "h": 420,
+    "z": 60,
+    "mirror": false,
+    "left": 165,
+    "top": 485,
+    "w": 129
+   },
+   {
+    "id": "P02-stand",
+    "pose": "stand",
+    "x": 1335,
+    "y": 905,
+    "h": 420,
+    "z": 60,
+    "mirror": true,
+    "left": 1272,
+    "top": 485,
+    "w": 126
+   },
+   {
+    "id": "P07-stand",
+    "pose": "stand",
+    "x": 95,
+    "y": 990,
+    "h": 470,
+    "z": 62,
+    "mirror": false,
+    "left": 26,
+    "top": 520,
+    "w": 138
+   },
+   {
+    "id": "P12-stand",
+    "pose": "stand",
+    "x": 1485,
+    "y": 995,
+    "h": 470,
+    "z": 62,
+    "mirror": true,
+    "left": 1415,
+    "top": 525,
+    "w": 140
+   },
+   {
+    "id": "P01-stand",
+    "pose": "stand",
+    "x": 568,
+    "y": 748,
+    "h": 300,
+    "z": 2,
+    "mirror": false,
+    "left": 526,
+    "top": 448,
+    "w": 84
+   },
+   {
+    "id": "P06-stand",
+    "pose": "stand",
+    "x": 1022,
+    "y": 748,
+    "h": 300,
+    "z": 2,
+    "mirror": true,
+    "left": 977,
+    "top": 448,
+    "w": 89
+   }
+  ],
+  "catering": [
+   {
+    "id": "P08-queue",
+    "pose": "queue",
+    "x": 650,
+    "y": 1036,
+    "h": 495,
+    "z": 80,
+    "mirror": true,
+    "left": 587,
+    "top": 541,
+    "w": 126
+   },
+   {
+    "id": "P13-queue",
+    "pose": "queue",
+    "x": 766,
+    "y": 1020,
+    "h": 491,
+    "z": 79,
+    "mirror": true,
+    "left": 709,
+    "top": 529,
+    "w": 114
+   },
+   {
+    "id": "P02-queue",
+    "pose": "queue",
+    "x": 882,
+    "y": 1036,
+    "h": 487,
+    "z": 78,
+    "mirror": true,
+    "left": 829,
+    "top": 549,
+    "w": 107
+   },
+   {
+    "id": "P07-queue",
+    "pose": "queue",
+    "x": 998,
+    "y": 1020,
+    "h": 483,
+    "z": 77,
+    "mirror": true,
+    "left": 945,
+    "top": 537,
+    "w": 106
+   },
+   {
+    "id": "P12-queue",
+    "pose": "queue",
+    "x": 1114,
+    "y": 1036,
+    "h": 479,
+    "z": 76,
+    "mirror": true,
+    "left": 1061,
+    "top": 557,
+    "w": 107
+   },
+   {
+    "id": "P01-queue",
+    "pose": "queue",
+    "x": 1230,
+    "y": 1020,
+    "h": 475,
+    "z": 75,
+    "mirror": true,
+    "left": 1169,
+    "top": 545,
+    "w": 121
+   },
+   {
+    "id": "P06-queue",
+    "pose": "queue",
+    "x": 1346,
+    "y": 1036,
+    "h": 471,
+    "z": 74,
+    "mirror": true,
+    "left": 1275,
+    "top": 565,
+    "w": 143
+   },
+   {
+    "id": "P11-queue",
+    "pose": "queue",
+    "x": 1462,
+    "y": 1020,
+    "h": 467,
+    "z": 73,
+    "mirror": true,
+    "left": 1394,
+    "top": 553,
+    "w": 137
+   }
+  ]
+ },
+ "masks": {
+  "table": [
+   {
+    "file": "/book/masks/sole-table-chair-l1",
+    "width": 280,
+    "left": 335,
+    "top": 585,
+    "w": 280,
+    "h": 380,
+    "z": 41
+   },
+   {
+    "file": "/book/masks/sole-table-chair-r1",
+    "width": 255,
+    "left": 845,
+    "top": 630,
+    "w": 255,
+    "h": 420,
+    "z": 41
+   },
+   {
+    "file": "/book/masks/sole-table-chair-l2",
+    "width": 170,
+    "left": 490,
+    "top": 550,
+    "w": 170,
+    "h": 310,
+    "z": 31
+   },
+   {
+    "file": "/book/masks/sole-table-chair-r2",
+    "width": 205,
+    "left": 990,
+    "top": 580,
+    "w": 205,
+    "h": 320,
+    "z": 31
+   },
+   {
+    "file": "/book/masks/sole-table-chair-l3",
+    "width": 120,
+    "left": 615,
+    "top": 525,
+    "w": 120,
+    "h": 275,
+    "z": 21
+   },
+   {
+    "file": "/book/masks/sole-table-chair-r3",
+    "width": 140,
+    "left": 1105,
+    "top": 540,
+    "w": 140,
+    "h": 290,
+    "z": 21
+   },
+   {
+    "file": "/book/masks/sole-table-chair-l4",
+    "width": 95,
+    "left": 735,
+    "top": 505,
+    "w": 95,
+    "h": 275,
+    "z": 11
+   },
+   {
+    "file": "/book/masks/sole-table-chair-r4",
+    "width": 105,
+    "left": 1180,
+    "top": 510,
+    "w": 105,
+    "h": 260,
+    "z": 11
+   }
+  ],
+  "function": [
+   {
+    "file": "/book/masks/sole-function-cloth",
+    "width": 400,
+    "left": 265,
+    "top": 686,
+    "w": 1010,
+    "h": 254,
+    "z": 5
+   },
+   {
+    "file": "/book/masks/sole-function-chair-1",
+    "width": 156,
+    "left": 362,
+    "top": 734,
+    "w": 156,
+    "h": 241,
+    "z": 41
+   },
+   {
+    "file": "/book/masks/sole-function-chair-2",
+    "width": 156,
+    "left": 534,
+    "top": 734,
+    "w": 156,
+    "h": 241,
+    "z": 41
+   },
+   {
+    "file": "/book/masks/sole-function-chair-3",
+    "width": 156,
+    "left": 719,
+    "top": 734,
+    "w": 156,
+    "h": 241,
+    "z": 41
+   },
+   {
+    "file": "/book/masks/sole-function-chair-4",
+    "width": 156,
+    "left": 917,
+    "top": 734,
+    "w": 156,
+    "h": 241,
+    "z": 41
+   },
+   {
+    "file": "/book/masks/sole-function-chair-5",
+    "width": 156,
+    "left": 1102,
+    "top": 734,
+    "w": 156,
+    "h": 241,
+    "z": 41
+   }
+  ],
+  "catering": []
+ }
+}
