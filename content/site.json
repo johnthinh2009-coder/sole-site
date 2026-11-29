@@ -107,7 +107,8 @@
   },
   "auth": {
     "login": "Welcome back.",
-    "signup": "Your first stamp is on us."
+    "signup": "Your first stamp is on us.",
+    "letter": { "dear": "Dear {name},", "line": "Your table at ŚOLE is waiting.", "invite": "You’re invited, {name}.", "signed": "Signed: " }
   },
   "about": {
     "title": "The journey of ŚOLE.",

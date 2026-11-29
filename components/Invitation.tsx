@@ -1,19 +1,27 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { Tier } from "@/lib/society";
 import { Spotlight } from "@/components/graphic/Spotlight";
+import { Handwriting } from "@/components/Handwriting";
 
 /**
- * The seal's monogram, from the email's local part only: split on . _ - digits and spaces, the
- * first letter of the first two parts ("luong.nguyen46@…" → "LN"; "ada@…" → "A"). Nothing else of
- * the email is ever shown. Empty: "".
+ * The seal's monogram, from the email's local part only: split on . _ - digits and spaces; two
+ * parts or more, the first letter of the first two ("luong.nguyen46@…" → "LN"); one word, its
+ * first two letters ("johnthinh@…" → "JO"). Nothing else of the email is ever shown. Empty: "".
  */
 export function monogram(email: string): string {
   const local = email.split("@")[0] ?? "";
   const parts = local.split(/[._\-\s\d]+/).filter(Boolean);
   if (!parts.length) return "";
-  return (parts[0][0] + (parts[1]?.[0] ?? "")).toUpperCase();
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+/** the name on the letter: only the part of the email before the @, 24 characters at most */
+export function letterName(email: string): string {
+  const local = (email.split("@")[0] ?? "").trim();
+  return local.length > 24 ? `${local.slice(0, 23)}…` : local;
 }
 
 /** "Welcome back, Luong": the first part of the local part, capitalised, 14 letters at most */
@@ -56,6 +64,8 @@ export function Invitation({
   tier,
   name,
   tierName,
+  letter = false,
+  lines = [],
 }: {
   initials: string;
   state: InviteState;
@@ -65,8 +75,21 @@ export function Invitation({
   tier: Tier;
   name: string;
   tierName: string;
+  /** the letter is out of the envelope (from the first focus of the form) */
+  letter?: boolean;
+  /** what is written on it, line by line, as it is typed */
+  lines?: string[];
 }) {
   const id = useId().replace(/:/g, "");
+  // a mistake: the envelope (and the letter with it) shakes once; it stays mounted, so the letter stays out
+  const env = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (state !== "error" || !attempt || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    env.current?.animate(
+      [{ transform: "none" }, { transform: "translate3d(-6px,0,0)" }, { transform: "translate3d(6px,0,0)" }, { transform: "translate3d(-4px,0,0)" }, { transform: "translate3d(2px,0,0)" }, { transform: "none" }],
+      { duration: 320, easing: "ease-in-out" },
+    );
+  }, [state, attempt]);
   const mark = initials || (signup ? "+" : "Ś");
   const seal = (
     <svg className="inv-seal-svg" viewBox="0 0 160 160" aria-hidden="true">
@@ -104,11 +127,21 @@ export function Invitation({
     </svg>
   );
   return (
-    <div className="inv" data-state={state} data-signup={signup || undefined} data-testid="invitation">
+    <div className="inv" data-state={state} data-signup={signup || undefined} data-letter={letter || undefined} data-testid="invitation">
       <Spotlight as="span" variant="object" className="inv-light" />
-      <div key={state === "error" ? `shake-${attempt}` : "still"} className="inv-env" data-testid="envelope">
+      <div ref={env} className="inv-env" data-testid="envelope">
         {/* the inside of the envelope, and the card waiting in it */}
         <span className="inv-inside" aria-hidden="true" />
+        {/* the letter: out of the envelope while the form is filled in, the words written on it as they are typed */}
+        <div className="inv-letter" aria-hidden="true" data-testid="letter">
+          <div className="inv-ink" style={{ ["--len" as string]: Math.max(12, ...lines.map((l) => l.length)) }}>
+            {lines.map((line, i) => (
+              <p key={i} className="inv-ink-line">
+                <Handwriting text={line} testId={`letter-line-${i}`} />
+              </p>
+            ))}
+          </div>
+        </div>
         <div className="inv-card" data-tier={tier} data-testid="member-card" aria-hidden={state !== "open"}>
           <span className="inv-card-kicker">The ŚOLE Society · {tierName}</span>
           <span className="inv-card-name">
@@ -142,7 +175,7 @@ export function Invitation({
         {/* the seal, at the flap's point; on success it cracks in three and falls away */}
         <span className="inv-seal" data-testid="wax-seal">
           <span className="inv-warm" aria-hidden="true" />
-          {state === "open" ? (
+          {state === "open" || letter ? (
             <>
               <span className="inv-piece inv-piece--a">{seal}</span>
               <span className="inv-piece inv-piece--b">{seal}</span>

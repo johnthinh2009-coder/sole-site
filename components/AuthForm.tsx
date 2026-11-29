@@ -7,7 +7,7 @@ import { auth, firstName, useSession } from "@/lib/auth";
 import { societyActions, useSocietyCard } from "@/lib/store";
 import { tierFor, tierInfo } from "@/lib/society";
 import { noSubscription, useReducedMotion } from "@/components/Reservation";
-import { Invitation, monogram, welcomeName } from "@/components/Invitation";
+import { Invitation, letterName, monogram, welcomeName } from "@/components/Invitation";
 import { Button } from "@/components/Button";
 
 type Mode = "login" | "signup";
@@ -44,11 +44,15 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
   const [state, setState] = useState<CupState>("rest");
   const [attempt, setAttempt] = useState(0);
   const [warm, setWarm] = useState(false);
+  // the letter comes out on the first focus of the form (or a tab switch); with reduced motion it is simply out
+  const [letterOut, setLetterOut] = useState(false);
+  const letter = letterOut || reduced;
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
 
   const switchMode = (next: Mode) => {
     setMode(next);
+    setLetterOut(true);
     setErrors({});
     setState("rest");
     window.history.replaceState(null, "", next === "signup" ? "/signup/" : "/login/");
@@ -88,6 +92,13 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
     // reduced motion: the card is simply out, then on
     timers.current.push(window.setTimeout(() => router.push(target), reduced ? 1200 : DONE_MS));
   };
+
+  // what the letter says: "Dear {name}," then the line, or "You're invited, {name}."; the name is only what comes before the @
+  const who = mode === "signup" ? values.name.trim().split(/\s+/)[0] || letterName(values.email) : letterName(values.email);
+  const L = site.auth.letter;
+  const lines = who ? (mode === "signup" ? [L.invite.replace("{name}", who)] : [L.dear.replace("{name}", who), L.line]) : [];
+  // the password: one ink star a letter, never the letters themselves
+  if (values.password) lines.push(`${L.signed}${"✱".repeat(Math.min(values.password.length, 20))}`);
 
   if (session && (state === "rest" || state === "error")) {
     return (
@@ -149,6 +160,8 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
         tier={tier}
         tierName={tierInfo(tier).name}
         name={welcomeName(values.email)}
+        letter={letter}
+        lines={lines}
       />
       <div className="cupgate-body">
         <p className="label">The ŚOLE Society</p>
@@ -161,7 +174,7 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
             Create account
           </button>
         </div>
-        <form className="gate-fields" onSubmit={submit} noValidate data-testid={`${mode}-form`} data-ready={hydrated || undefined}>
+        <form className="gate-fields" onSubmit={submit} onFocus={() => setLetterOut(true)} noValidate data-testid={`${mode}-form`} data-ready={hydrated || undefined}>
           {mode === "signup" && field("name", "Your name", "text", "name")}
           {field("email", "Email", "email", "email")}
           {field("password", "Password", "password", mode === "signup" ? "new-password" : "current-password")}

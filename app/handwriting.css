@@ -9,6 +9,10 @@
   white-space: pre;
   color: #1c1414;
 }
+.hand-w {
+  display: inline-block;
+  white-space: pre;
+}
 .hand-g {
   position: relative;
   display: inline-block;

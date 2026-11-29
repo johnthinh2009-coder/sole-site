@@ -173,23 +173,6 @@
   }
 }
 /* a mistake: one shake */
-.inv[data-state="error"] .inv-env {
-  animation: inv-shake 0.3s ease-in-out;
-}
-@keyframes inv-shake {
-  20% {
-    transform: translate3d(-6px, 0, 0);
-  }
-  45% {
-    transform: translate3d(6px, 0, 0);
-  }
-  70% {
-    transform: translate3d(-4px, 0, 0);
-  }
-  90% {
-    transform: translate3d(2px, 0, 0);
-  }
-}
 /* success: the seal cracks in three and drops, the flap opens, the card slides up out of the envelope */
 .inv-piece {
   position: absolute;
@@ -225,13 +208,7 @@
     opacity: 0;
   }
 }
-/* opening: the envelope eases down a little, so the flap and the card have room above it */
-.inv[data-state="open"] .inv-env {
-  translate: 0 14%;
-}
-.inv[data-state="open"] .inv-flap {
-  animation: inv-open 0.6s cubic-bezier(0.4, 0, 0.3, 1) 0.3s forwards;
-}
+/* opening: the envelope eases down a little, so the flap and the card have room above it (see the letter, below) */
 @keyframes inv-open {
   50% {
     z-index: 4;
@@ -242,6 +219,84 @@
   to {
     transform: rotateX(178deg);
     z-index: 1;
+  }
+}
+/* ── the letter: out of the envelope while the form is filled in ── */
+.inv-letter {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 4%;
+  height: 92%;
+  z-index: 2;
+  padding: 8% 8% 0;
+  container-type: inline-size;
+  border-radius: 4px;
+  background: #fbf7ef;
+  box-shadow: 0 0 0 1px rgb(120 90 60 / 0.14), 0 12px 26px -14px rgb(0 0 0 / 0.5);
+  opacity: 0;
+}
+.inv-ink {
+  display: grid;
+  gap: 0.35em;
+  /* fits the longest line: smaller as it grows, two lines at most for any one */
+  font-size: clamp(12px, calc(172cqw / var(--len, 12)), 8cqw);
+}
+.inv-ink-line {
+  max-height: 2.5em;
+  overflow: hidden;
+}
+.inv-ink .hand {
+  --hand-fs: 1em;
+  white-space: normal;
+  color: var(--burgundy);
+  transition: text-shadow 0.3s var(--ease);
+}
+.inv-ink .hand-g::after {
+  background: var(--burgundy);
+}
+/* a mistake: the ink smudges a little */
+.inv[data-state="error"] .inv-ink .hand {
+  text-shadow: 0.5px 0.5px 2px rgb(91 18 32 / 0.55);
+}
+/* out: the seal splits, the flap opens, the letter slides up and stays */
+.inv[data-letter] .inv-warm {
+  display: none;
+}
+.inv:is([data-letter], [data-state="open"]) .inv-env {
+  translate: 0 14%;
+}
+.inv:is([data-letter], [data-state="open"]) .inv-flap {
+  animation: inv-open 0.6s cubic-bezier(0.4, 0, 0.3, 1) 0.3s forwards;
+}
+.inv[data-letter] .inv-letter {
+  animation: inv-letter-up 0.7s cubic-bezier(0.25, 0.7, 0.3, 1) 0.8s forwards;
+}
+@keyframes inv-letter-up {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, -60%, 0);
+  }
+}
+/* success: the letter folds back in, then the member card comes out */
+.inv[data-letter][data-state="open"] .inv-letter {
+  animation: inv-letter-back 0.45s cubic-bezier(0.5, 0, 0.75, 0.3) forwards;
+}
+@keyframes inv-letter-back {
+  from {
+    opacity: 1;
+    transform: translate3d(0, -60%, 0);
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scaleY(0.6);
   }
 }
 /* the member card: inside the envelope, in the tier's colours */
@@ -379,8 +434,12 @@
     width: 92vw;
   }
   /* the envelope sits right under the nav: more room above it when it opens */
-  .inv[data-state="open"] .inv-env {
-    translate: 0 30%;
+  /* the envelope sits right under the nav: room above it is kept for the letter and the card */
+  .inv {
+    padding-top: 30vw;
+  }
+  .inv:is([data-letter], [data-state="open"]) .inv-env {
+    translate: none;
   }
   .inv[data-state="open"] .inv-card {
     animation-name: inv-card-sm;
@@ -408,17 +467,33 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .inv-mono,
-  .inv[data-state="warm"] .inv-warm,
-  .inv[data-state="error"] .inv-env {
+  .inv[data-state="warm"] .inv-warm {
     animation: none;
   }
   /* no crack or slide: the card is simply out */
-  .inv[data-state="open"] .inv-flap {
+  .inv:is([data-letter], [data-state="open"]) .inv-flap {
     animation: none;
     transform: rotateX(178deg);
     z-index: 1;
   }
-  .inv[data-state="open"] .inv-piece {
+  .inv:is([data-letter], [data-state="open"]) .inv-piece {
+    display: none;
+  }
+  /* the letter is simply out; the words appear without the pen */
+  .inv[data-letter] .inv-letter {
+    animation: none;
+    opacity: 1;
+    transform: translate3d(0, -60%, 0);
+  }
+  .inv[data-letter][data-state="open"] .inv-letter {
+    animation: none;
+    opacity: 0;
+  }
+  .inv-ink .hand-g {
+    animation: none;
+    clip-path: none;
+  }
+  .inv-ink .hand-g::after {
     display: none;
   }
   .inv[data-state="open"] .inv-card {

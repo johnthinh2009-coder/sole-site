@@ -18,12 +18,21 @@ export function Handwriting({ text, className = "", testId }: { text: string; cl
     while (same < text.length && same < seen.text.length && text[same] === seen.text[same]) same++;
     setSeen({ text, from: same });
   }
-  const glyphs = [...text];
+  // words stay whole when the line wraps: each word is one unbreakable group of letters
+  const words: { glyph: string; i: number }[][] = [];
+  [...text].forEach((glyph, i) => {
+    if (glyph === " " || !words.length) words.push([]);
+    words[words.length - 1].push({ glyph, i });
+  });
   return (
     <span className={`hand ${className}`.trim()} data-testid={testId} aria-hidden="true">
-      {glyphs.map((glyph, i) => (
-        <span key={`${i}-${glyph}`} className="hand-g" style={{ ["--w" as string]: `${Math.max(0, i - seen.from) * GLYPH_MS}ms` }}>
-          {glyph}
+      {words.map((word) => (
+        <span key={word[0].i} className="hand-w">
+          {word.map(({ glyph, i }) => (
+            <span key={`${i}-${glyph}`} className="hand-g" style={{ ["--w" as string]: `${Math.max(0, i - seen.from) * GLYPH_MS}ms` }}>
+              {glyph}
+            </span>
+          ))}
         </span>
       ))}
     </span>

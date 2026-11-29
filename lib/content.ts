@@ -99,7 +99,7 @@ const siteSchema = z.object({
   cart: z.object({ demoNote: z.string() }),
   book: z.object({ table: z.string(), function: z.string(), catering: z.string(), requested: z.string(), quoted: z.string(), quote: z.string() }),
   society: z.object({ title: z.string(), sub: z.string(), steps: z.array(z.string()).length(3), stampsForReward: z.number().int().positive(), reward: z.string() }),
-  auth: z.object({ login: z.string(), signup: z.string() }),
+  auth: z.object({ login: z.string(), signup: z.string(), letter: z.object({ dear: z.string(), line: z.string(), invite: z.string(), signed: z.string() }) }),
   about: z.object({ title: z.string(), quote: z.string(), captions: z.array(z.string()).length(4), close: z.string(), signoff: z.string() }),
   visit: z.object({ title: z.string(), opening: z.string(), findUs: z.object({ value: z.array(z.string()).length(3), demo: demoFlag }) }),
   footer: z.object({
