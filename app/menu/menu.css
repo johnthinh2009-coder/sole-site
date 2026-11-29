@@ -230,8 +230,8 @@ html:has(.nav[data-hidden]) .mtool {
 }
 .tiles {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(1.8rem, 3vw, 2.6rem) clamp(1rem, 2.2vw, 1.8rem);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px;
   align-items: start;
 }
 .tiles-sub {
@@ -252,39 +252,126 @@ html:has(.nav[data-hidden]) .mtool {
 @media (max-width: 599px) {
   .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.8rem 12px;
+    gap: 12px;
   }
 }
 
-/* ── a dish in its niche ── */
+/* ── a dish: a compact card ── */
 .tile {
   position: relative;
   display: grid;
-  gap: 0.8rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
   min-width: 0;
-  transition: opacity 0.3s var(--ease);
-}
-/* the one in the light: the others step back */
-.tiles:has(.tile:hover) .tile:not(:hover),
-.tiles:has(.tile[data-spot]) .tile:not([data-spot]) {
-  opacity: 0.7;
 }
 .tile-visual {
   position: relative;
 }
-.tile-arch-btn {
+.tile-img {
+  position: relative;
   display: block;
   width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  contain: paint;
+  border-radius: 14px;
+  background: #230910;
   -webkit-tap-highlight-color: transparent;
 }
+.tile-img picture,
+.tile-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* the niche photos are tall: the square is cropped in close on the dish and its marble stand */
+.tile-img img {
+  object-position: 50% 88%;
+  transform: scale(1.4);
+  transform-origin: 50% 70%;
+  transition: transform 0.5s var(--ease);
+}
+/* hover: the photo comes a touch closer, a soft warm glow */
+.tile-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(70% 60% at 50% 40%, rgb(232 185 135 / 0.22), rgb(232 185 135 / 0) 70%);
+  box-shadow: inset 0 0 0 1px rgb(232 185 135 / 0.35);
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+  pointer-events: none;
+}
+.tile:hover .tile-img img,
+.tile:has(.tile-open:focus-visible) .tile-img img {
+  transform: scale(1.456);
+}
+.tile:hover .tile-img::after,
+.tile:has(.tile-open:focus-visible) .tile-img::after {
+  opacity: 1;
+}
+/* no photo: the name on burgundy, a small category label */
+.tile-type {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 16px 58px 18px 16px;
+  background: var(--burgundy);
+  text-align: left;
+}
+.tile-type-cat {
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+.tile-type-name {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+  line-height: 1.1;
+  color: var(--ivory);
+  text-wrap: balance;
+}
+/* the + over the photo's bottom-right corner */
+.tile-add {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+}
+.add-round {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--sand);
+  color: var(--burgundy);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+  transition: transform 0.2s var(--ease);
+}
+.add-round:hover {
+  transform: scale(1.06);
+}
+.add-round:active {
+  transform: scale(0.94);
+}
+.add-round:focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: 2px;
+}
+/* the dish in its niche (the item sheet) */
 .nt-arch {
   display: block;
   width: 100%;
   transition: transform 0.45s var(--ease);
-}
-.tile:is(:hover, [data-spot]) .nt-arch,
-.tile:has(.tile-open:focus-visible) .nt-arch {
-  transform: translate3d(0, -4px, 0);
 }
 .nt-arch .arch-mask {
   background: #14040a;
@@ -311,16 +398,6 @@ html:has(.nav[data-hidden]) .mtool {
   --pool-y: 10%;
   --pool-w: 78%;
   --pool-o: 0.55;
-}
-.tile:is(:hover, [data-spot]) .nt-shade,
-.tile:has(.tile-open:focus-visible) .nt-shade {
-  opacity: 0.45;
-}
-.tile:is(:hover, [data-spot]) .nt-spot,
-.tile:has(.tile-open:focus-visible) .nt-spot {
-  --cone-o: 1;
-  --cone-s: 0.78;
-  --pool-o: 1;
 }
 /* no photo: a dark arch, the name large in the light, the price under it */
 .nt-arch--type {
@@ -364,62 +441,49 @@ html:has(.nav[data-hidden]) .mtool {
   font-size: 0.95rem;
   color: var(--sand);
 }
-/* a small sticker for the category pops in the card's top corner on hover, clear of the arch */
-.tile-sticker {
-  position: absolute;
-  top: 1%;
-  right: 0;
-  z-index: 4;
-  width: clamp(40px, 4.4vw, 58px);
-  transform: scale(0) rotate(-12deg);
-  transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
-  pointer-events: none;
-}
-.tile-sticker img {
-  width: 100%;
-  height: auto;
-}
-.tile:is(:hover, [data-spot]) .tile-sticker,
-.tile:has(.tile-open:focus-visible) .tile-sticker {
-  transform: scale(1) rotate(-8deg);
-}
 .tile-body {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   display: grid;
   gap: 0.25rem;
 }
 .tile-cat {
   font-size: 0.6rem;
 }
-.tile-name {
-  font-family: var(--font-cond);
-  font-weight: 700;
-  font-size: 1.3rem;
-  line-height: 1.05;
-  text-transform: uppercase;
+.tile-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.98rem;
+  line-height: 1.25;
   color: var(--ivory);
 }
 .tile-open {
-  min-height: 32px;
+  min-width: 0;
+  min-height: 28px;
+  overflow: hidden;
   text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .tile-open:hover {
   color: var(--sand);
 }
-.tile-desc {
-  font-size: 0.88rem;
-  line-height: 1.45;
-  color: rgb(246 240 230 / 0.7);
-}
-.tile-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
-  margin-top: 0.2rem;
-}
 .tile-price {
+  flex: none;
   font-weight: 500;
   color: var(--sand);
+}
+.tile-desc {
+  overflow: hidden;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: rgb(246 240 230 / 0.66);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .tile-hit {
   background: rgb(217 181 122 / 0.4);

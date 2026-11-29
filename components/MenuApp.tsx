@@ -1,9 +1,8 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { type MenuGroup, type MenuItem, clipImages, formatPrice } from "@/lib/content";
+import { type MenuGroup, type MenuItem, formatPrice } from "@/lib/content";
 import { Picture } from "@/components/Picture";
-import { NicheArch } from "@/components/NicheArch";
 import { type MenuView, type Sort, SORTS, defaultView, highlightParts, isGrouped, matches, parseView, sortItems, viewToSearch } from "@/lib/menu-view";
 import { AddButton } from "@/components/AddButton";
 import { ItemSheet } from "@/components/ItemSheet";
@@ -71,40 +70,38 @@ const Mark = ({ text, query }: { text: string; query: string }) => (
   </>
 );
 
-/* ───────────── one niche: the arch (photo, or the name in an empty lit arch), name, price, Add ───────────── */
-
-/** the die-cut sticker that pops at a card's corner on hover, by category */
-const STICKERS: Record<string, keyof typeof clipImages.stickers> = { coffee: "moka", brunch: "croissant", deli: "arch", acai: "bean", bar: "spritz" };
+/* ───────────── one dish: a compact card (square photo or a burgundy name tile), name and price, + ───────────── */
 
 function Tile({ item, query, showCategory, onOpen }: { item: MenuItem; query: string; showCategory: boolean; onOpen: (id: string, from?: DOMRect) => void }) {
-  const open = (event: React.MouseEvent<HTMLElement>) => onOpen(item.id, event.currentTarget.closest(".tile")?.querySelector(".nt-arch")?.getBoundingClientRect());
-  const sticker = clipImages.stickers[STICKERS[item.tab] ?? "bean"];
+  const open = (event: React.MouseEvent<HTMLElement>) => onOpen(item.id, event.currentTarget.closest(".tile")?.querySelector(".tile-img")?.getBoundingClientRect());
   return (
-    <article className="tile arch-host" data-item={item.id} data-section={item.tab} data-price={item.price} data-photo={Boolean(item.tile)}>
+    <article className="tile" data-item={item.id} data-section={item.tab} data-price={item.price} data-photo={Boolean(item.photo)}>
       <div className="tile-visual">
-        <button type="button" className="tile-arch-btn" onClick={open} tabIndex={-1} aria-hidden="true">
-          <NicheArch item={item} sizes="(max-width: 599px) 44vw, (max-width: 1023px) 29vw, 280px" />
+        <button type="button" className="tile-img" onClick={open} tabIndex={-1} aria-hidden="true">
+          {item.photo ? (
+            <Picture image={item.photo} sizes="(max-width: 599px) 70vw, (max-width: 1023px) 45vw, 340px" alt="" />
+          ) : (
+            <span className="tile-type">
+              <span className="tile-type-cat">{item.tabLabel}</span>
+              <span className="tile-type-name">{item.name}</span>
+            </span>
+          )}
         </button>
-        <span className="tile-sticker" aria-hidden="true">
-          <Picture image={sticker} sizes="72px" alt="" />
-        </span>
+        <AddButton id={item.id} name={item.name} variant="round" className="tile-add" />
       </div>
       <div className="tile-body">
         {showCategory && <p className="tile-cat label">{item.tabLabel}</p>}
-        <h3 className="tile-name">
+        <h3 className="tile-line">
           <button type="button" className="tile-open" onClick={open} aria-haspopup="dialog" data-testid={`open-${item.id}`}>
             <Mark text={item.name} query={query} />
           </button>
+          <span className="tile-price price">{formatPrice(item.price)}</span>
         </h3>
         {item.description && (
           <p className="tile-desc">
             <Mark text={item.description} query={query} />
           </p>
         )}
-        <p className="tile-meta">
-          <span className="tile-price price">{formatPrice(item.price)}</span>
-          <AddButton id={item.id} name={item.name} variant="text" className="tile-add" />
-        </p>
       </div>
     </article>
   );
@@ -181,18 +178,6 @@ export function MenuApp({ groups }: { groups: MenuGroup[] }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // phones (no hover): the dish passing the middle of the screen takes the light
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root || !window.matchMedia("(hover: none)").matches) return;
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => (entry.target as HTMLElement).toggleAttribute("data-spot", entry.isIntersecting)),
-      { rootMargin: "-42% 0px -42% 0px" },
-    );
-    root.querySelectorAll(".tile").forEach((tile) => observer.observe(tile));
-    return () => observer.disconnect();
-  }, [view]);
 
   // scroll-spy: the tab under the toolbar is the current one
   useEffect(() => {
