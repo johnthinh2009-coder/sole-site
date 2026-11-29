@@ -1359,3 +1359,8 @@ html[data-lang-fade="out"] .nav-links {
 .ft-in.ft-in--bottom {
   padding-top: 1.6rem;
 }
+@media (max-width: 767px) {
+  .ft-link {
+    min-height: 44px;
+  }
+}

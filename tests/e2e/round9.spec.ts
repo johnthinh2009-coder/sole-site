@@ -102,7 +102,7 @@ test("footer: the painted ŚOLE shopfront, whole (3:1, 640px tall at 1920; 3:2 o
   expect(Math.round(box.height)).toBe(640);
   const img = art.locator("img");
   await expect(img).toHaveAttribute("loading", "lazy");
-  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/\/img\/footer\/sole-footer-3x1-\d+\.(avif|webp)$/);
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/\/img\/footer\/sole-footer-real-3x1-\d+\.(avif|webp)$/);
   // the capsule: 44px of glass, 12px from the top
   await page.evaluate(() => window.scrollTo(0, 600));
   const capsule = page.getByTestId("nav-capsule");
@@ -117,5 +117,5 @@ test("footer: the painted ŚOLE shopfront, whole (3:1, 640px tall at 1920; 3:2 o
   await page.getByTestId("footer-art").scrollIntoViewIfNeeded();
   const phone = (await page.getByTestId("footer-art").boundingBox())!;
   expect(phone.width / phone.height).toBeCloseTo(1.5, 1);
-  await expect.poll(() => page.getByTestId("footer-art").locator("img").evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/sole-footer-3x2-\d+\.(avif|webp)$/);
+  await expect.poll(() => page.getByTestId("footer-art").locator("img").evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/sole-footer-real-3x2-\d+\.(avif|webp)$/);
 });

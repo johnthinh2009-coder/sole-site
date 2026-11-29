@@ -17,19 +17,21 @@ test.describe("/menu", () => {
     await expect(page.getByTestId("order-link")).toHaveCount(0);
   });
 
-  test("sticky condensed tabs Coffee · Brunch · Deli · Açaí · Bar with a sand underline; a tab scrolls to its group", async ({ page }) => {
+  test("a sticky row of pill chips All · Coffee · Brunch · Deli · Açaí · Bar on cream; the current one filled burgundy; a chip scrolls to its group", async ({ page }) => {
     await page.goto("/menu/");
     await ready(page);
     await expect(page.getByTestId("menu-tabs").locator(".mtab")).toHaveText(["All", "Coffee", "Brunch", "Deli", "Açaí", "Bar"]);
     expect(await page.getByTestId("menu-toolbar").evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
-    expect(await page.getByTestId("tab-bar").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/oswald/i);
+    expect(await page.getByTestId("tab-bar").evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("999px");
+    expect(await page.getByTestId("menu-explorer").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(243, 232, 220)");
     await expect(page.locator(".mgroup")).toHaveCount(5);
     await page.getByTestId("tab-bar").click();
     await expect(page.locator("#bar")).toBeInViewport();
     await expect(page.getByTestId("tab-bar")).toHaveAttribute("aria-current", "true");
     await expect(page.getByTestId("menu-toolbar")).toBeInViewport();
-    // the underline is sand, 3px
-    expect(await page.getByTestId("tab-bar").evaluate((el) => [getComputedStyle(el, "::after").backgroundColor, getComputedStyle(el, "::after").height])).toEqual(["rgb(217, 181, 122)", "3px"]);
+    // the current chip: burgundy with cream type
+    await page.mouse.move(5, 600);
+    await expect.poll(() => page.getByTestId("tab-bar").evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color])).toEqual(["rgb(91, 18, 32)", "rgb(246, 240, 230)"]);
     // Little Treats sit under Deli, with their own small heading
     await expect(page.locator("#deli .tile")).toHaveCount(10);
     await expect(page.locator("#deli .tiles-sub")).toHaveText("Little Treats");
@@ -81,7 +83,10 @@ test.describe("/menu", () => {
     await expect(add).toHaveAttribute("aria-label", /^Add .+ to your order$/);
     // no photo: the name in the display font on burgundy, a small category label
     const flat = page.locator('[data-item="coffee--flat-white"] .tile-type');
-    expect(await flat.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(58, 11, 20)");
+    // a light card, the name in burgundy (no dark-on-dark)
+    expect(await page.locator('[data-item="coffee--flat-white"] .tile-img').evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/linear-gradient/);
+    expect(await flat.locator(".tile-type-name").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(91, 18, 32)");
+    expect(await page.locator('[data-item="coffee--flat-white"]').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(255, 253, 249)");
     // the spotlight on every card: a soft cone over the dish (or the name), brighter on hover
     await expect(page.locator(".mlist .tile-cone")).toHaveCount(30);
     await expect(flat.locator(".tile-type-name")).toHaveText("Flat White");

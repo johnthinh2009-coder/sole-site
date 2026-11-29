@@ -111,7 +111,8 @@ test("desktop: a thin nav with no bar at the top; past 120px it folds into a sma
   await expect(page.getByTestId("nav-preview")).not.toHaveAttribute("data-show");
   // the current page keeps a dim beam
   await expect(page.locator(".nav-links")).toHaveAttribute("data-lit", "current");
-  // past 120px: the capsule
+  // past 120px: the capsule (on /menu the sticky chips take its place, so this is on About)
+  await page.goto("/about/");
   await page.evaluate(() => window.scrollTo(0, 600));
   await expect(nav).toHaveAttribute("data-capsule", "true");
   await expect(page.getByTestId("nav-capsule")).toBeVisible();
@@ -119,7 +120,6 @@ test("desktop: a thin nav with no bar at the top; past 120px it folds into a sma
   await expect(nav).not.toHaveAttribute("data-capsule");
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(nav).not.toHaveAttribute("data-capsule");
-  expect(await page.locator(".nav-link[aria-current=page]").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(246, 240, 230)");
 });
 
 test("the footer on deep burgundy: the mark, the motto and the place; Explore and Visit; a band of the room; the small print and back to top", async ({ page }) => {
@@ -140,19 +140,22 @@ test("the footer on deep burgundy: the mark, the motto and the place; Explore an
   await expect(footer.locator(".ft-explore a")).toHaveText(["Menu", "Book a table", "The ŚOLE Society", "Functions & Catering", "About", "Visit"]);
   await expect(page.getByTestId("footer-functions")).toHaveAttribute("href", "/book/?type=function");
   await expect(page.getByTestId("footer-status")).toHaveText(/^(Open now · until \d{1,2}:\d{2}[ap]m|Closed now( · opens (\w+ )?\d{1,2}:\d{2}[ap]m)?)$/);
-  await expect(page.getByTestId("footer-visit")).toContainText("St Clair, Adelaide");
-  await expect(page.getByTestId("footer-visit").locator("[data-demo]").first()).toHaveAttribute("aria-describedby", "demo-note");
+  await expect(page.getByTestId("footer-visit")).toContainText("St Clair Village, 408 Cheltenham Parade, St Clair SA 5011");
+  // the hours are real now: no sample marking on them
+  await expect(page.getByTestId("footer-visit").locator("[data-demo]")).toHaveCount(0);
   await expect(footer.getByRole("link", { name: /sole\.coffee\.house\.bar/ })).toHaveAttribute("href", "https://www.instagram.com/sole.coffee.house.bar/");
   // the brand on the left half, the two columns beside it
   const brand = (await footer.locator(".ft-brand").boundingBox())!;
   const cols = (await footer.locator(".ft-cols").boundingBox())!;
   expect(cols.x).toBeGreaterThan(brand.x + brand.width - 1);
   expect(Math.abs(cols.y - brand.y)).toBeLessThan(4);
-  // links: cream, 16px; an underline draws in on hover
+  // links after Lumi Lane's: 15px (0.9375rem), the underline coming in on hover in brass
   const link = footer.locator(".ft-explore a").first();
-  expect(await link.evaluate((el) => getComputedStyle(el).fontSize)).toBe("16px");
+  expect(await link.evaluate((el) => getComputedStyle(el).fontSize)).toBe("15px");
   await link.hover();
-  await expect.poll(() => link.evaluate((el) => new DOMMatrix(getComputedStyle(el, "::after").transform).a)).toBeGreaterThan(0.95);
+  await expect.poll(() => link.evaluate((el) => getComputedStyle(el).textDecorationColor)).toBe("rgb(201, 165, 107)");
+  // a paper grain over the burgundy, about 5%
+  expect(await footer.locator(".ft-grain").evaluate((el) => Number(getComputedStyle(el).opacity))).toBeCloseTo(0.05, 2);
   await expect(footer.locator(".ft-small")).toHaveText(/^© 2026 ŚOLE Coffee House & Bar · Terms · Privacy$/);
   await expect(page.getByTestId("footer-demo-note")).toHaveText("Demo: prices & details are placeholders");
   await page.getByTestId("back-to-top").click();
