@@ -261,46 +261,111 @@ hr {
 
 /* ───────── buttons: squared, like a printed label ───────── */
 
+/* ── the one button: a pill (components/Button) ── */
 .btn {
+  --btn-bg: var(--sand);
+  --btn-fg: var(--burgundy-deep);
+  --btn-sweep: var(--ivory);
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
+  gap: 0.8rem;
   min-height: 50px;
-  padding: 0 1.8rem;
-  border-radius: 2px;
+  padding: 0 0.5rem 0 1.6rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--btn-bg);
   font-family: var(--font-sans);
   font-weight: 500;
   font-size: 0.76rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   white-space: nowrap;
-  transition: background-color 0.25s var(--ease), color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  color: var(--btn-fg);
+  transition: scale 0.15s var(--ease), translate 0.25s var(--ease), background-color 0.25s var(--ease), color 0.25s var(--ease);
 }
-.btn-primary {
-  background: var(--burgundy);
-  color: var(--ivory);
+.btn:not(:has(.btn-arrow)) {
+  padding-right: 1.6rem;
 }
-.btn-primary:hover:not(:disabled) {
-  background: var(--burgundy-deep);
+.btn-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
 }
+/* a cream fill sweeps in under the label, left to right */
+.btn-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--btn-sweep);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.45s var(--ease-out);
+}
+.btn:hover:not(:disabled) .btn-sweep {
+  clip-path: inset(0 0 0 0);
+}
+/* the arrow in a small circle */
+.btn-arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--btn-fg);
+  color: var(--btn-bg);
+}
+.btn-arrow svg {
+  transition: transform 0.3s var(--ease);
+}
+.btn:hover:not(:disabled) .btn-arrow svg {
+  transform: translate3d(4px, 0, 0);
+}
+/* a key hint: a small rounded chip */
+.btn-hint {
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px currentColor;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  opacity: 0.55;
+}
+.btn:active:not(:disabled) {
+  scale: 0.97;
+}
+.btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.btn-primary:focus-visible {
+  outline-color: var(--btn-bg);
+}
+/* secondary: a thin outline in the text colour, filling on hover */
 .btn-ghost {
-  box-shadow: inset 0 0 0 1px var(--gold-deep);
+  --btn-bg: transparent;
+  --btn-fg: currentColor;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 60%, transparent);
+  background: transparent;
   color: var(--burgundy);
 }
-.btn-ghost:hover:not(:disabled) {
-  background: rgb(132 100 58 / 0.1);
+.btn-ghost .btn-sweep {
+  background: currentColor;
+  opacity: 0.12;
 }
 .btn:disabled {
   opacity: 0.45;
+  cursor: not-allowed;
 }
+/* icon buttons: circles */
 .icon-btn {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   flex: none;
-  border-radius: 2px;
+  border-radius: 50%;
   color: inherit;
   transition: background-color 0.2s;
 }
@@ -485,7 +550,7 @@ hr {
   display: inline-flex;
   align-items: center;
   box-shadow: inset 0 0 0 1px var(--rule);
-  border-radius: 2px;
+  border-radius: 999px;
 }
 .qty button {
   display: grid;
@@ -723,19 +788,9 @@ hr {
 .spot--stage .field-line::after {
   background: var(--sand);
 }
-.spot--stage .btn-primary {
-  background: var(--sand);
-  color: var(--burgundy-deep);
-}
-.spot--stage .btn-primary:hover:not(:disabled) {
-  background: #e6c690;
-}
+/* on the dark stage, the secondary pill is cream */
 .spot--stage .btn-ghost {
-  box-shadow: inset 0 0 0 1px rgb(217 181 122 / 0.6);
   color: var(--ivory);
-}
-.spot--stage .btn-ghost:hover:not(:disabled) {
-  background: rgb(217 181 122 / 0.12);
 }
 @media (prefers-reduced-motion: reduce) {
   .spot-cone,

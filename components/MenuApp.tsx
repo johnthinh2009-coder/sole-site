@@ -7,6 +7,7 @@ import { type MenuView, type Sort, SORTS, defaultView, highlightParts, isGrouped
 import { AddButton } from "@/components/AddButton";
 import { ItemSheet } from "@/components/ItemSheet";
 import { IconClose } from "@/components/Icons";
+import { Button } from "@/components/Button";
 
 /* ───────────── view state, mirrored in the URL (?q=&sort=&cat=&item=) ───────────── */
 
@@ -312,9 +313,9 @@ export function MenuApp({ groups }: { groups: MenuGroup[] }) {
           <div className="mempty" data-testid="menu-empty">
             <p className="mempty-title">Nothing on the menu matches &ldquo;{query}&rdquo;.</p>
             <p>Try a dish, a drink or an ingredient, like eggs, focaccia or spritz.</p>
-            <button type="button" className="btn btn-primary" onClick={() => store.set({ q: "", cat: "" })} data-testid="clear-search">
+            <Button onClick={() => store.set({ q: "", cat: "" })} data-testid="clear-search">
               Clear search
-            </button>
+            </Button>
           </div>
         )}
       </div>

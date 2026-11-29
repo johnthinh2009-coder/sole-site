@@ -1,9 +1,9 @@
 import "./about.css";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { business, clipImages, image, moments, site } from "@/lib/content";
 import { Picture } from "@/components/Picture";
 import { Pill } from "@/components/graphic/Pill";
+import { Button } from "@/components/Button";
 
 export const metadata: Metadata = {
   title: "About",
@@ -98,12 +98,12 @@ export default function AboutPage() {
           {site.about.close.replace(/\.$/, "")}
         </h2>
         <div className="ab-close-ctas">
-          <Link href="/visit/" className="btn btn-primary">
+          <Button href="/visit/">
             Visit
-          </Link>
-          <Link href="/book/" className="btn btn-ghost">
+          </Button>
+          <Button variant="secondary" href="/book/">
             Book a table
-          </Link>
+          </Button>
         </div>
       </section>
     </main>

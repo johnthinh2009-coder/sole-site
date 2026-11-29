@@ -302,8 +302,9 @@
   color: rgb(31 26 26 / 0.75);
 }
 .soc-back .btn-primary {
-  background: var(--burgundy);
-  color: var(--ivory);
+  --btn-bg: var(--burgundy);
+  --btn-fg: var(--ivory);
+  --btn-sweep: var(--burgundy-deep);
 }
 .soc-enjoy {
   margin-top: 1.2rem;

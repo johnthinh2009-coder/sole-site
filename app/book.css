@@ -373,13 +373,6 @@
 }
 .bks-next {
   min-height: 54px;
-  padding-inline: 2rem;
-}
-.bks-enter {
-  margin-left: 0.6rem;
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
-  opacity: 0.6;
 }
 .bks-back {
   min-height: 54px;
@@ -1026,7 +1019,7 @@
   .bks-next {
     flex: 1;
   }
-  .bks-enter {
+  .bks-next .btn-hint {
     display: none;
   }
   .rv-platter {

@@ -21,6 +21,7 @@ import { type SavedBooking, type SavedEnquiry, bookings } from "@/lib/store";
 import { firstName } from "@/lib/auth";
 import { IconMinus, IconPlus } from "@/components/Icons";
 import { CardHead, SealedLetter, SelectLine, noSubscription } from "@/components/Reservation";
+import { Button } from "@/components/Button";
 
 const HEAD: Record<BookKind, [string, string, string]> = {
   table: ["Book a table", site.book.table, "Brunch, a long lunch or a spritz. We’ll call you to confirm."],
@@ -219,12 +220,12 @@ export function BookStepper({ kind }: { kind: BookKind }) {
           <span className="tabular-nums">{confirmed.phone}</span>.
         </p>
         <div className="rv-actions">
-          <button type="button" className="btn btn-ghost" onClick={again} data-testid="booking-change">
+          <Button variant="secondary" onClick={again} data-testid="booking-change">
             Change details
-          </button>
-          <a className="btn btn-ghost" href={`data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`} download="sole-table.ics" data-testid="booking-ics">
+          </Button>
+          <Button external variant="secondary" href={`data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`} download="sole-table.ics" data-testid="booking-ics">
             Add to calendar (.ics)
-          </a>
+          </Button>
         </div>
         <p className="note rv-demo">Demo only: this request stayed in your browser and was not sent to the café. Reference {confirmed.reference}.</p>
       </SealedLetter>
@@ -237,9 +238,9 @@ export function BookStepper({ kind }: { kind: BookKind }) {
           {sent.summary}, {shortDate(sent.date)} at {formatTime(sent.time)}. We&rsquo;ll call you on <span className="tabular-nums">{sent.phone}</span>.
         </p>
         <div className="rv-actions">
-          <button type="button" className="btn btn-ghost" onClick={again} data-testid="enquiry-again">
+          <Button variant="secondary" onClick={again} data-testid="enquiry-again">
             Change details
-          </button>
+          </Button>
         </div>
         <p className="note rv-demo">Demo only: this request stayed in your browser and was not sent to the café. Reference {sent.reference}. It&rsquo;s listed under My bookings.</p>
       </SealedLetter>
@@ -307,17 +308,14 @@ export function BookStepper({ kind }: { kind: BookKind }) {
             {over && kind === "table" && (
               <p className="bks-calm" data-testid="table-suggest">
                 Nine or more? That&rsquo;s a function.{" "}
-                <button
-                  type="button"
-                  className="btn btn-ghost bks-switch"
-                  onClick={() => {
+                <Button variant="secondary" className="bks-switch" onClick={() => {
                     carry.set({ guests: range.max + 1 });
                     switchKind("function");
                   }}
                   data-testid="switch-function"
                 >
                   Switch to Function
-                </button>
+                </Button>
               </p>
             )}
             {over && kind === "function" && (
@@ -478,18 +476,18 @@ export function BookStepper({ kind }: { kind: BookKind }) {
 
       <div className="bks-nav">
         {step > 0 && (
-          <button type="button" className="btn btn-ghost bks-back" onClick={() => go((step - 1) as Step)} data-testid="book-back">
+          <Button variant="secondary" className="bks-back" onClick={() => go((step - 1) as Step)} data-testid="book-back">
             Back
-          </button>
+          </Button>
         )}
         {step < 3 ? (
-          <button type="submit" className="btn btn-primary bks-next" disabled={step === 0 && over} data-testid="book-next">
-            Continue <span className="bks-enter" aria-hidden="true">↵ Enter</span>
-          </button>
+          <Button className="bks-next" hint="↵ Enter" type="submit" disabled={step === 0 && over} data-testid="book-next">
+            Continue
+          </Button>
         ) : (
-          <button type="submit" className="btn btn-primary bks-next" data-testid={kind === "table" ? "booking-submit" : "enquiry-submit"}>
+          <Button className="bks-next" type="submit" data-testid={kind === "table" ? "booking-submit" : "enquiry-submit"}>
             {kind === "table" ? "Request this table" : "Request a quote"}
-          </button>
+          </Button>
         )}
       </div>
       <p className="note bks-demo">Demo form: nothing is sent.</p>

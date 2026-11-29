@@ -3,6 +3,7 @@
 import { useMemo, useRef } from "react";
 import qrcode from "qrcode-generator";
 import { RoundMark } from "@/components/graphic/RoundMark";
+import { Button } from "@/components/Button";
 
 /** A QR code as one SVG path (one square per dark module), crisp at any size. */
 function Qr({ value }: { value: string }) {
@@ -79,9 +80,9 @@ export function WalletPass({ name, number, stamps, of, tier = "member" }: { name
             Demo preview: a real pass needs an Apple Developer certificate and a signing server.
           </p>
           <form method="dialog">
-            <button type="submit" className="btn btn-ghost wpass-close" data-testid="pass-close">
+            <Button variant="secondary" className="wpass-close" type="submit" data-testid="pass-close">
               Close
-            </button>
+            </Button>
           </form>
         </div>
       </dialog>

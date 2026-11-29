@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { cartTotalCents, countItems, formatCents, toCents } from "@/lib/cart";
 import { STAMPS_FOR_REWARD } from "@/lib/society";
 import { business, menuItem, site } from "@/lib/content";
 import { cart, cartDrawer, societyActions, useCart, useCartDrawer, useSocietyCard } from "@/lib/store";
 import { IconArrowUpRight, IconCheck, IconClose, IconMinus, IconPlus } from "@/components/Icons";
 import { Picture } from "@/components/Picture";
+import { Button } from "@/components/Button";
 
 /** The cart: an ivory slide-over with a gold hairline. Demo only: no payment is taken. */
 export function CartDrawer() {
@@ -82,9 +82,9 @@ export function CartDrawer() {
                   ? ` One visit, one stamp: your Society card now has ${placed.stamps} of ${STAMPS_FOR_REWARD}.`
                   : " Your Society card is already full: redeem your coffee to start a new card."}
               </p>
-              <Link href="/society/" className="btn btn-primary" onClick={close}>
+              <Button href="/society/" onClick={close}>
                 See your card
-              </Link>
+              </Button>
             </div>
           </div>
         ) : lines.length === 0 ? (
@@ -92,9 +92,9 @@ export function CartDrawer() {
             <div className="drawer-placed" data-testid="cart-empty">
               <h3 className="drawer-title">Nothing here yet</h3>
               <p>Add a coffee, something from brunch or a focaccia.</p>
-              <Link href="/menu/" className="btn btn-primary" onClick={close}>
+              <Button href="/menu/" onClick={close}>
                 See the menu
-              </Link>
+              </Button>
             </div>
           </div>
         ) : (
@@ -143,13 +143,13 @@ export function CartDrawer() {
                   {formatCents(total)}
                 </span>
               </div>
-              <button type="button" className="btn btn-primary drawer-place" onClick={placeDemoOrder} data-testid="place-order">
+              <Button className="drawer-place" onClick={placeDemoOrder} data-testid="place-order">
                 Place demo order
-              </button>
+              </Button>
               {business.orderUrl && (
-                <a href={business.orderUrl} target="_blank" rel="noreferrer" className="btn btn-ghost drawer-place">
+                <Button external variant="secondary" className="drawer-place" href={business.orderUrl} target="_blank" rel="noreferrer">
                   Order online <IconArrowUpRight size={15} />
-                </a>
+                </Button>
               )}
               <p className="note">Sample prices. A demo order adds one stamp to your ŚOLE Society card.</p>
             </div>

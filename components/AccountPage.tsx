@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 import { auth, firstName, useSession } from "@/lib/auth";
 import { formatTime, shortDate } from "@/lib/booking";
 import { useBookings, useEnquiries } from "@/lib/store";
+import { Button } from "@/components/Button";
 
 /**
  * /account: edit the profile (name, email, phone, birthday) and see "My
@@ -23,9 +24,9 @@ export function AccountPage() {
       <div className="acct-signed-out" data-testid="account-signed-out">
         <h1 className="page-title">Your account</h1>
         <p className="page-sub">Sign in to edit your profile and see your bookings.</p>
-        <Link href="/login/" className="btn btn-primary acct-signin">
+        <Button className="acct-signin" href="/login/">
           Sign in
-        </Link>
+        </Button>
       </div>
     );
   }
@@ -89,9 +90,9 @@ export function AccountPage() {
               </p>
             )}
             <div className="acct-save">
-              <button type="submit" className="btn btn-primary" data-testid="profile-save">
+              <Button type="submit" data-testid="profile-save">
                 Save
-              </button>
+              </Button>
               <p aria-live="polite" className="note" data-testid="profile-saved">
                 {saved ? "Saved." : ""}
               </p>

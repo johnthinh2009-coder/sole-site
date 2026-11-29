@@ -6,6 +6,7 @@ import { MAX_QTY, formatCents, toCents } from "@/lib/cart";
 import { cart } from "@/lib/store";
 import { NicheArch } from "@/components/NicheArch";
 import { IconClose, IconMinus, IconPlus } from "@/components/Icons";
+import { Button } from "@/components/Button";
 
 /**
  * Item detail: a drawer from the right on desktop, a bottom sheet on phones.
@@ -115,9 +116,9 @@ export function ItemSheet({ item, from, onClose }: { item: MenuItem; from?: DOMR
               <IconPlus size={14} />
             </button>
           </div>
-          <button type="button" className="btn btn-primary isheet-add" onClick={add} data-testid="item-add">
+          <Button className="isheet-add" onClick={add} data-testid="item-add">
             Add to order · {formatCents(toCents(item.price) * qty)}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

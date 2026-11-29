@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { site } from "@/lib/content";
@@ -9,6 +8,7 @@ import { societyActions, useSocietyCard } from "@/lib/store";
 import { tierFor, tierInfo } from "@/lib/society";
 import { noSubscription, useReducedMotion } from "@/components/Reservation";
 import { Invitation, monogram, welcomeName } from "@/components/Invitation";
+import { Button } from "@/components/Button";
 
 type Mode = "login" | "signup";
 type Field = "name" | "email" | "password";
@@ -97,15 +97,15 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
           <h1 className="cupgate-title cond">Hello, {firstName(session.name)}.</h1>
           <p className="cupgate-sub">You&rsquo;re signed in as {session.email}.</p>
           <div className="cupgate-actions">
-            <Link href="/society/" className="btn btn-primary">
+            <Button href="/society/">
               Your Society card
-            </Link>
-            <Link href="/account/" className="btn btn-ghost">
+            </Button>
+            <Button variant="secondary" href="/account/">
               Your account
-            </Link>
-            <button type="button" className="btn btn-ghost" onClick={() => void auth.signOut()} data-testid="log-out">
+            </Button>
+            <Button variant="secondary" onClick={() => void auth.signOut()} data-testid="log-out">
               Sign out
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -170,9 +170,9 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
               {errors.form}
             </p>
           )}
-          <button type="submit" className="btn btn-primary gate-submit" disabled={busy || state === "success"} data-testid={`${mode}-submit`}>
+          <Button className="gate-submit" type="submit" disabled={busy || state === "success"} data-testid={`${mode}-submit`}>
             {mode === "signup" ? "Create account" : "Sign in"}
-          </button>
+          </Button>
           <p className="note">Demo account: saved in this browser only. Don&rsquo;t reuse a real password.</p>
         </form>
       </div>

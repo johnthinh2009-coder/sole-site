@@ -9,6 +9,7 @@ import { WaxSeal } from "@/components/WaxSeal";
 import { WalletPass } from "@/components/WalletPass";
 import { Picture } from "@/components/Picture";
 import { useTilt } from "@/lib/useTilt";
+import { Button } from "@/components/Button";
 
 const noSubscription = () => () => {};
 const reducedMotion = {
@@ -191,9 +192,9 @@ export function SocietyCard() {
                 <p className="soc-kicker">The ŚOLE Society · Reward</p>
                 <p className="soc-ticket-title cond soc-foil">Your eighth one&rsquo;s on us.</p>
                 <p className="soc-ticket-line">Eight stamps, well earned. Show this at the counter.</p>
-                <button type="button" className="btn btn-primary" onClick={redeemTicket} data-testid="redeem">
+                <Button onClick={redeemTicket} data-testid="redeem">
                   Redeem
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -238,24 +239,24 @@ export function SocietyCard() {
       <div className="soc-demo" data-open={tools || undefined}>
         <div id="soc-demo-panel" className="soc-demo-panel" hidden={!tools}>
           <div className="soc-tools">
-            <button type="button" className="btn btn-primary" onClick={addVisit} disabled={ready || busy} data-testid="add-stamp">
+            <Button arrow={false} onClick={addVisit} disabled={ready || busy} data-testid="add-stamp">
               Add a visit
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => demo(societyActions.undo)} disabled={card.stamps === 0 || busy} data-testid="undo-stamp">
+            </Button>
+            <Button variant="secondary" onClick={() => demo(societyActions.undo)} disabled={card.stamps === 0 || busy} data-testid="undo-stamp">
               Undo
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => demo(societyActions.reset)} disabled={busy} data-testid="reset-card">
+            </Button>
+            <Button variant="secondary" onClick={() => demo(societyActions.reset)} disabled={busy} data-testid="reset-card">
               Reset
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => demo(() => societyActions.load(7))} disabled={busy} data-testid="load-seven">
+            </Button>
+            <Button variant="secondary" onClick={() => demo(() => societyActions.load(7))} disabled={busy} data-testid="load-seven">
               Load 7/8
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => demo(() => societyActions.loadVisits(16))} disabled={busy} data-testid="load-gold">
+            </Button>
+            <Button variant="secondary" onClick={() => demo(() => societyActions.loadVisits(16))} disabled={busy} data-testid="load-gold">
               Load Gold
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => demo(() => societyActions.loadVisits(40))} disabled={busy} data-testid="load-noir">
+            </Button>
+            <Button variant="secondary" onClick={() => demo(() => societyActions.loadVisits(40))} disabled={busy} data-testid="load-noir">
               Load Noir
-            </button>
+            </Button>
           </div>
           <p className="note soc-tools-note">
             Stamps are saved in this browser only. <span data-testid="redeemed-count">Coffees redeemed: {card.redeemed}</span>. {site.society.sub.split(". ")[0]}; {societyRules.stampsForReward} stamps, a {societyRules.reward}.

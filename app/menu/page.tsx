@@ -6,6 +6,7 @@ import { HostBanner } from "@/components/HostBanner";
 import { Pill } from "@/components/graphic/Pill";
 import { Spotlight } from "@/components/graphic/Spotlight";
 import { IconArrowUpRight } from "@/components/Icons";
+import { Button } from "@/components/Button";
 
 export const metadata: Metadata = {
   title: "Menu",
@@ -43,10 +44,10 @@ export default function MenuPage() {
             </p>
           )}
           {business.orderUrl && (
-            <a href={business.orderUrl} target="_blank" rel="noreferrer" className="btn btn-primary mhead-order" data-testid="order-link">
+            <Button external className="mhead-order" href={business.orderUrl} target="_blank" rel="noreferrer" data-testid="order-link">
               Order online <IconArrowUpRight size={15} />
               <span className="sr-only"> (opens in a new tab)</span>
-            </a>
+            </Button>
           )}
         </div>
       </header>

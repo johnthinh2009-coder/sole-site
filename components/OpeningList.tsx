@@ -4,6 +4,7 @@ import { type FormEvent, useId, useState, useSyncExternalStore } from "react";
 import { opening } from "@/lib/content";
 import { bookings } from "@/lib/store";
 import { CardHead, InkField, SealedLetter, noSubscription } from "@/components/Reservation";
+import { Button } from "@/components/Button";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -47,9 +48,9 @@ export function OpeningList() {
         <InkField id={`${uid}-email`} field="email" label="Email" value={email} onChange={setEmail} error={errors.email} type="email" autoComplete="email" />
       </div>
       <div className="rv-submit">
-        <button type="submit" className="btn btn-primary">
+        <Button type="submit">
           {copy.submit}
-        </button>
+        </Button>
         <p className="note">Demo form: nothing is sent.</p>
       </div>
     </form>
