@@ -23,7 +23,7 @@ const reducedMotion = {
 
 /**
  * The footer on every page, on deep burgundy under a brass hairline. Top left, about half the
- * width: the ŚOLE mark large, the motto big in the serif, "St Clair, Adelaide" small. Top right,
+ * width: the ŚOLE mark large, the motto big in the serif, "St Clair" small. Top right,
  * two columns: Explore, and Visit (hours, the live open/closed line in Adelaide time, Instagram,
  * directions). Then a full-bleed band: the ŚOLE shopfront, painted, the real logo on its sign. Then
  * the small print and back to top, and the demo note. Brass small-caps headings, cream links
@@ -89,7 +89,7 @@ export function Footer() {
               <h2 id="ft-visit" className="ft-h">
                 Visit
               </h2>
-              <p>{site.visit.title}</p>
+              <p className="ft-addr">{business.address.value}</p>
               <ul className="ft-hours">
                 {rows.map((row) => (
                   <li key={row.days} data-today={(state && daysOf(row.days).includes(state.today)) || undefined}>

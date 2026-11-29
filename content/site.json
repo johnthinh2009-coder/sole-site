@@ -138,15 +138,14 @@
     "signoff": "With love, ŚOLE"
   },
   "visit": {
-    "title": "St Clair, Adelaide",
+    "title": "St Clair",
     "opening": "Grand opening — details on Instagram",
     "findUs": {
-      "demo": true,
-      "_note": "Written from business.json's interior facts while the street address is unpublished; replace with real directions.",
+      "_note": "From the client, round 11.",
       "value": [
-        "In St Clair, Adelaide SA.",
-        "Look for the floor-to-ceiling windows and the deep burgundy wall.",
-        "Inside: the white fluted counter, under the lit arches."
+        "Inside St Clair Village, 408 Cheltenham Parade.",
+        "Look for the burgundy ŚOLE sign under the timber awning.",
+        "Parking right outside in the village car park."
       ]
     }
   },

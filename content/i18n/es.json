@@ -472,9 +472,19 @@
     "to": "a los",
     "Find us in": "Encuéntranos en",
     "ŚOLE Coffee House & Bar: home": "ŚOLE Coffee House & Bar: inicio",
-    "nav.menuButton": "Menú"
+    "nav.menuButton": "Menú",
+    "St Clair Village, 408 Cheltenham Parade, St Clair SA 5011": "St Clair Village, 408 Cheltenham Parade, St Clair SA 5011",
+    "Monday – Sunday": "Lunes – domingo",
+    "Inside St Clair Village, 408 Cheltenham Parade.": "Dentro de St Clair Village, 408 Cheltenham Parade.",
+    "Look for the burgundy ŚOLE sign under the timber awning.": "Busca el letrero burdeos de ŚOLE bajo el toldo de madera.",
+    "Parking right outside in the village car park.": "Estacionamiento justo enfrente, en el aparcamiento del village.",
+    "St Clair": "St Clair"
   },
   "patterns": [
+    [
+      "Open now · St Clair",
+      "Abierto ahora · St Clair"
+    ],
     [
       "Add (.+) to your order",
       "Añadir $1 a tu pedido"
