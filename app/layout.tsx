@@ -8,6 +8,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { CartButton } from "@/components/CartButton";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
+import { Translator } from "@/components/Translator";
 
 // Subset locally to Latin + Ś (scripts/build-fonts.mjs), so the name never falls back to another face.
 const cormorant = localFont({
@@ -120,6 +121,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Nav />
         {children}
         <Footer />
+        <Translator />
         {opening.shop && <CartButton floating />}
         {opening.shop && <CartDrawer />}
         {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}

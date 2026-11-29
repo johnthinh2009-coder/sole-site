@@ -9,6 +9,7 @@ import { tierFor, tierInfo } from "@/lib/society";
 import { noSubscription, useReducedMotion } from "@/components/Reservation";
 import { Invitation, letterName, monogram, welcomeName } from "@/components/Invitation";
 import { Button } from "@/components/Button";
+import { useT } from "@/lib/i18n";
 
 type Mode = "login" | "signup";
 type Field = "name" | "email" | "password";
@@ -95,7 +96,9 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
 
   // what the letter says: "Dear {name}," then the line, or "You're invited, {name}."; the name is only what comes before the @
   const who = mode === "signup" ? values.name.trim().split(/\s+/)[0] || letterName(values.email) : letterName(values.email);
-  const L = site.auth.letter;
+  // the letter is written glyph by glyph, so its words are put in the chosen language first
+  const t = useT();
+  const L = { dear: t(site.auth.letter.dear), line: t(site.auth.letter.line), invite: t(site.auth.letter.invite), signed: t(site.auth.letter.signed) };
   const lines = who ? (mode === "signup" ? [L.invite.replace("{name}", who)] : [L.dear.replace("{name}", who), L.line]) : [];
   // the password: one ink star a letter, never the letters themselves
   if (values.password) lines.push(`${L.signed}${"✱".repeat(Math.min(values.password.length, 20))}`);

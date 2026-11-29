@@ -1,44 +1,13 @@
-import { type CSSProperties, Fragment, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { type ImageAsset, clipImages, image, site } from "@/lib/content";
 import { tearLeft, tearRight } from "@/lib/tear";
 import { TearLip } from "@/components/graphic/TearLip";
 import { RoundMark } from "@/components/graphic/RoundMark";
 import { ClipMotion } from "@/components/home/ClipMotion";
 import { HeroStatus } from "@/components/home/HeroStatus";
+import { HeroWords } from "@/components/home/HeroWords";
 import { Button } from "@/components/Button";
 
-/** a line of the headline, word by word, each rising in from under its own mask */
-function Words({ text, from, soul }: { text: string; from: number; soul?: string }) {
-  return (
-    <>
-      {text.split(" ").map((word, i) => {
-        const bare = word.replace(/[.,]$/, "");
-        const mark = word.slice(bare.length);
-        return (
-          <Fragment key={i}>
-          <span className="clip-w">
-            <span className="clip-wi" style={{ ["--w" as string]: from + i } as CSSProperties}>
-              {soul && bare === soul ? (
-                <>
-                  <em className="clip-soul">
-                    {bare}
-                    <svg className="clip-soul-line" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
-                      <path d="M2 8.5C20 4 41 3.5 58 5.5S86 9.5 98 4" pathLength={1} />
-                    </svg>
-                  </em>
-                  {mark}
-                </>
-              ) : (
-                word
-              )}
-            </span>
-          </span>{" "}
-          </Fragment>
-        );
-      })}
-    </>
-  );
-}
 
 /** How long the intro runs before the overlay is taken away for good (the CSS is done by then). */
 export const INTRO_MS = 1800;
@@ -183,10 +152,10 @@ export function Clip() {
           <div className="clip-headline">
             <h1 id="hero-title" className="clip-title" data-testid="hero-title">
               <span className="clip-line">
-                <Words text={`${first},`} from={0} />
+                <HeroWords text={`${first},`} from={0} />
               </span>{" "}
               <span className="clip-line">
-                <Words text={second} from={first.split(" ").length} soul="soul" />
+                <HeroWords text={second} from={first.split(" ").length} soul="soul" />
               </span>
             </h1>
             {/* the round seal, pressed on the paper over the end of "charm" */}

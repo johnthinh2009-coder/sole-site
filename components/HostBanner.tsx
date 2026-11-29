@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { crew, site } from "@/lib/content";
 import { Picture } from "@/components/Picture";
+import { useT } from "@/lib/i18n";
 
 const HREF = "/book/?type=function";
 
@@ -94,14 +95,18 @@ export function HostBanner() {
     window.setTimeout(() => router.push(HREF), 520);
   };
 
-  const letters = [...m.hostAnswer];
+  // the title is split into letters, so it is put in the chosen language first
+  const t = useT();
+  const answer = t(m.hostAnswer);
+  const marquee = t(m.hostMarquee);
+  const letters = [...answer];
   return (
     <>
       <Link ref={ref} href={HREF} className="mhost-link mh" data-in={state} onClick={go} data-testid="menu-functions">
         <span className="mh-light" aria-hidden="true" />
         <span className="mhost-q">{m.hostQuestion}</span>
         <span className="mh-title">
-          <span className="mhost-a cond mh-word" aria-label={m.hostAnswer}>
+          <span className="mhost-a cond mh-word" aria-label={answer} data-no-tr="">
             {letters.map((ch, i) => (
               <span key={i} className="mh-ch" style={{ ["--i" as string]: i }} aria-hidden="true">
                 {ch === " " ? " " : ch}
@@ -110,8 +115,8 @@ export function HostBanner() {
           </span>
           <span className="mh-marquee cond" aria-hidden="true">
             <span className="mh-track">
-              <span>{m.hostMarquee}&nbsp;</span>
-              <span>{m.hostMarquee}&nbsp;</span>
+              <span>{marquee}&nbsp;</span>
+              <span>{marquee}&nbsp;</span>
             </span>
           </span>
         </span>

@@ -122,7 +122,7 @@ const siteSchema = z.object({
     stats: z.array(z.object({ value: z.string(), label: z.string() })).length(3),
     sauce: z.object({ label: z.string(), question: z.string(), left: z.array(z.string()).length(2), right: z.array(z.string()).length(2) }),
   }),
-  nav: z.object({ lang: z.string() }),
+  nav: z.object({ lang: z.string(), menuButton: z.string() }),
 });
 
 /** Where a picture came from. */

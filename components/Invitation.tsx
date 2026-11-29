@@ -135,7 +135,7 @@ export function Invitation({
         {/* the inside of the envelope, and the card waiting in it */}
         <span className="inv-inside" aria-hidden="true" />
         {/* the letter: out of the envelope while the form is filled in, the words written on it as they are typed */}
-        <div className="inv-letter" aria-hidden="true" data-testid="letter">
+        <div className="inv-letter" aria-hidden="true" data-testid="letter" data-no-tr="">
           <div className="inv-ink" style={{ ["--len" as string]: Math.max(12, ...lines.map((l) => l.length)) }}>
             {lines.map((line, i) => (
               <p key={i} className="inv-ink-line">

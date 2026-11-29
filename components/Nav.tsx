@@ -10,6 +10,8 @@ import { AccountMenu } from "@/components/AccountMenu";
 import { CartButton } from "@/components/CartButton";
 import { RoundMark } from "@/components/graphic/RoundMark";
 import { Picture } from "@/components/Picture";
+import { LangSwitch } from "@/components/LangSwitch";
+import { useTk } from "@/lib/i18n";
 
 const isCurrent = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname === href.slice(0, -1));
 
@@ -148,6 +150,8 @@ export function Nav() {
   };
 
   const folded = capsule && !expanded && !open;
+  const tk = useTk();
+  const menuLabel = tk("nav.menuButton", site.nav.menuButton);
   return (
     <>
       <header
@@ -163,14 +167,14 @@ export function Nav() {
             <RoundMark className="nav-capsule-mark" size={34} compact />
           </button>
           {opening.shop && <CartButton />}
-          <button type="button" className="nav-menu-btn nav-capsule-menu" aria-expanded={open} aria-controls="nav-sheet" onClick={() => setOpen(true)}>
-            Menu
+          <button type="button" className="nav-menu-btn nav-capsule-menu" aria-expanded={open} aria-controls="nav-sheet" onClick={() => setOpen(true)} data-no-tr="">
+            {menuLabel}
           </button>
         </div>
         <div className="nav-inner" inert={folded}>
           <Link href="/" className="nav-logo" aria-label={`${business.fullName}: home`} data-testid="nav-logo">
             <RoundMark className="nav-logo-mark" size={46} compact />
-            <span className="nav-logo-text">
+            <span className="nav-logo-text" data-no-tr="">
               <span className="mark mark-wordmark" />
               <span className="nav-logo-sub">Coffee</span>
             </span>
@@ -207,13 +211,11 @@ export function Nav() {
             </span>
           </nav>
           <div className="nav-end">
-            <span className="nav-lang" aria-label="Language: English">
-              {site.nav.lang}
-            </span>
+            <LangSwitch className="nav-lang" />
             {opening.shop && <CartButton />}
             <AccountMenu />
-            <button type="button" className="nav-menu-btn" aria-expanded={open} aria-controls="nav-sheet" onClick={() => setOpen(true)} data-testid="menu-button">
-              Menu
+            <button type="button" className="nav-menu-btn" aria-expanded={open} aria-controls="nav-sheet" onClick={() => setOpen(true)} data-testid="menu-button" data-no-tr="">
+              {menuLabel}
             </button>
           </div>
         </div>
@@ -275,6 +277,7 @@ function Sheet({ onClose }: { onClose: () => void }) {
         ))}
       </ul>
       <div className="sheet-foot">
+        <LangSwitch className="sheet-lang" />
         <Link href={session ? "/account/" : "/login/"} className="sheet-small" onClick={onClose}>
           {session ? "Your account" : "Sign in"}
         </Link>

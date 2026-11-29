@@ -152,7 +152,7 @@ export function SocietyCard() {
                 <div className="soc-titles">
                   <p className="soc-name cond soc-foil">The ŚOLE Society</p>
                   <p className="soc-kicker" data-testid="tier-name">
-                    {tierInfo(shownTier).name} card
+                    {`${tierInfo(shownTier).name} card`}
                   </p>
                 </div>
               </div>

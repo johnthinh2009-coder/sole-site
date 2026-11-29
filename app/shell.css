@@ -1115,3 +1115,93 @@ html:has(main.spot--stage) .nav-links {
     animation: none;
   }
 }
+
+/* ── the language switch: EN / ES, and a small rounded menu ── */
+.lang {
+  position: relative;
+}
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 44px;
+  padding: 0 0.4rem;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: inherit;
+}
+.lang-btn span {
+  opacity: 0.5;
+}
+.lang-btn span[data-on] {
+  opacity: 1;
+}
+.lang-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 80;
+  display: grid;
+  min-width: 150px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--ivory);
+  box-shadow: 0 14px 34px -14px rgb(30 26 24 / 0.45), 0 0 0 1px rgb(132 100 58 / 0.25);
+  animation: lang-in 0.2s var(--ease-out) both;
+}
+@keyframes lang-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+}
+.lang-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--charcoal);
+}
+.lang-item:hover,
+.lang-item:focus-visible {
+  background: rgb(132 100 58 / 0.1);
+  outline: none;
+}
+.lang-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.lang-item[aria-checked="true"] .lang-dot {
+  background: var(--gold);
+}
+.sheet-lang {
+  color: var(--ivory);
+}
+.sheet-lang .lang-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: auto;
+}
+/* switching language: the page fades out, the words change, it fades back */
+html[data-lang-fade] body > :is(main, footer),
+html[data-lang-fade] .nav-inner {
+  transition: opacity 0.18s var(--ease);
+}
+html[data-lang-fade="out"] body > :is(main, footer),
+html[data-lang-fade="out"] .nav-links {
+  opacity: 0;
+}
