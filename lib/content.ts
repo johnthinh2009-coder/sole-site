@@ -119,6 +119,7 @@ const siteSchema = z.object({
     demoNote: z.string(),
     functions: z.string(),
     motto: z.string(),
+    directions: z.string(),
     explore: z.array(z.object({ label: z.string(), href: z.string() })),
     copyright: z.string(),
     legal: z.array(z.string()),

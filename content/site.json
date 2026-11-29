@@ -176,8 +176,13 @@
       {
         "label": "About",
         "href": "/about/"
+      },
+      {
+        "label": "Visit",
+        "href": "/visit/"
       }
     ],
+    "directions": "Get directions",
     "copyright": "ŚOLE Coffee House & Bar",
     "legal": ["Terms", "Privacy"],
     "backToTop": "Back to top ↑",
