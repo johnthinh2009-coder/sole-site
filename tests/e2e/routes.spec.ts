@@ -111,15 +111,15 @@ test("desktop: a thin nav with no bar at the top; past 120px it folds into a sma
   await expect(page.getByTestId("nav-preview")).not.toHaveAttribute("data-show");
   // the current page keeps a dim beam
   await expect(page.locator(".nav-links")).toHaveAttribute("data-lit", "current");
-  // past 120px: the capsule (on /menu the sticky chips take its place, so this is on About)
+  // past 120px: the slim glass bar with every page, EN/ES, the cart, Sign in and a Book pill; no capsule
   await page.goto("/about/");
   await page.evaluate(() => window.scrollTo(0, 600));
-  await expect(nav).toHaveAttribute("data-capsule", "true");
-  await expect(page.getByTestId("nav-capsule")).toBeVisible();
-  await page.getByTestId("nav-capsule").hover();
-  await expect(nav).not.toHaveAttribute("data-capsule");
+  await expect(nav).toHaveAttribute("data-glass", "true");
+  await expect(page.getByTestId("nav-capsule")).toHaveCount(0);
+  await expect(page.locator(".nav-links .nav-link")).toHaveCount(6);
+  await expect(page.getByTestId("nav-book")).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await expect(nav).not.toHaveAttribute("data-capsule");
+  await expect(nav).not.toHaveAttribute("data-glass");
 });
 
 test("the footer on deep burgundy: the mark, the motto and the place; Explore and Visit; a band of the room; the small print and back to top", async ({ page }) => {
@@ -141,10 +141,10 @@ test("the footer on deep burgundy: the mark, the motto and the place; Explore an
   await expect(page.getByTestId("footer-functions")).toHaveAttribute("href", "/book/?type=function");
   await expect(page.getByTestId("footer-status")).toHaveText(/^(Open now · until \d{1,2}:\d{2}[ap]m|Closed now( · opens (\w+ )?\d{1,2}:\d{2}[ap]m)?)$/);
   await expect(page.getByTestId("footer-visit")).toContainText("St Clair Village408 Cheltenham ParadeSt Clair SA 5011");
-  // the Society join, in the middle: a demo, it only says welcome
-  await page.getByTestId("footer-join-email").fill("ada@example.com");
-  await page.getByTestId("footer-join-submit").click();
-  await expect(page.getByTestId("footer-join-done")).toHaveText("Welcome to the Society ✓");
+  // no Society join any more; brass arches and line drawings behind the words
+  await expect(page.getByTestId("footer-join")).toHaveCount(0);
+  await expect(footer.locator(".ft-arches .ft-arch")).toHaveCount(2);
+  expect(await footer.locator(".ft-arches").evaluate((el) => Number(getComputedStyle(el).opacity))).toBeLessThanOrEqual(0.1);
   // the hours are real now: no sample marking on them
   await expect(page.getByTestId("footer-visit").locator("[data-demo]")).toHaveCount(0);
   await expect(footer.getByRole("link", { name: /sole\.coffee\.house\.bar/ })).toHaveAttribute("href", "https://www.instagram.com/sole.coffee.house.bar/");

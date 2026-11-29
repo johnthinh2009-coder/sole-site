@@ -20,19 +20,20 @@ test.describe("/menu", () => {
   test("a sticky category list with counts (All · Coffee · Brunch · Deli · Açaí · Bar); the current one burgundy with a brass bar; a row scrolls to its group", async ({ page }) => {
     await page.goto("/menu/");
     await ready(page);
-    await expect(page.getByTestId("menu-tabs").locator(".mtab > span:first-child")).toHaveText(["All", "Coffee", "Brunch", "Deli", "Açaí", "Bar"]);
+    await expect(page.getByTestId("menu-tabs").locator(".mtab .mtab-name")).toHaveText(["All", "Coffee", "Brunch", "Deli", "Açaí", "Bar"]);
     await expect(page.getByTestId("tab-coffee").locator(".mtab-n")).toHaveText("7");
     expect(await page.getByTestId("menu-tabs").evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
-    expect(await page.getByTestId("menu-toolbar").evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
+    // the search row no longer follows the scroll
+    expect(await page.getByTestId("menu-toolbar").evaluate((el) => getComputedStyle(el).position)).toBe("static");
     expect(await page.getByTestId("menu-explorer").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(243, 232, 220)");
     await expect(page.locator(".mgroup")).toHaveCount(5);
     await page.getByTestId("tab-bar").click();
     await expect(page.locator("#bar")).toBeInViewport();
     await expect(page.getByTestId("tab-bar")).toHaveAttribute("aria-current", "true");
-    await expect(page.getByTestId("menu-toolbar")).toBeInViewport();
-    // the current row: burgundy, semi-bold; the brass bar beside it
+    await expect(page.getByTestId("menu-tabs")).toBeInViewport();
+    // the current row: cream on the sliding burgundy fill
     await page.mouse.move(700, 600);
-    await expect.poll(() => page.getByTestId("tab-bar").evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).fontWeight])).toEqual(["rgb(91, 18, 32)", "500"]);
+    await expect.poll(() => page.getByTestId("tab-bar").evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).fontWeight])).toEqual(["rgb(246, 240, 230)", "600"]);
     await expect.poll(async () => { const bar = (await page.locator(".mtab-bar").boundingBox())!; const tab = (await page.getByTestId("tab-bar").boundingBox())!; return Math.abs(bar.y - tab.y) < 2; }).toBe(true);
     // Little Treats sit under Deli, with their own small heading
     await expect(page.locator("#deli .tile")).toHaveCount(10);
