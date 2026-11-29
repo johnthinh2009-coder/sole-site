@@ -7,6 +7,7 @@ import { adelaideNow, daysOf, openState } from "@/lib/hours";
 import { DEMO_NOTE_ID, Demo } from "@/components/Demo";
 import { IconInstagram } from "@/components/Icons";
 import { RoundMark } from "@/components/graphic/RoundMark";
+import { FooterJoin } from "@/components/FooterJoin";
 
 /** the painted shopfront's widths (public/img/footer, from npm run footer-art) */
 const WIDE = [1280, 1920, 2560, 3072];
@@ -70,8 +71,10 @@ export function Footer() {
                 </span>
               ))}
             </p>
-            <p className="ft-place">{site.visit.title}</p>
+            <p className="ft-place">{f.place}</p>
           </div>
+
+          <FooterJoin />
 
           <div className="ft-cols">
             <nav className="ft-col ft-explore" aria-label="Explore">
@@ -91,7 +94,11 @@ export function Footer() {
               <h2 id="ft-visit" className="ft-h">
                 Visit
               </h2>
-              <p className="ft-addr">{business.address.value}</p>
+              <address className="ft-addr" aria-label={business.address.value}>
+                {f.addressLines.map((line) => (
+                  <span key={line}>{line}</span>
+                ))}
+              </address>
               <dl className="ft-hours">
                 {rows.map((row) => (
                   <div key={row.days} data-today={(state && daysOf(row.days).includes(state.today)) || undefined}>

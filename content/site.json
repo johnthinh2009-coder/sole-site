@@ -163,6 +163,16 @@
     "demoNote": "Demo website — menu, prices, hours and contact details are placeholders.",
     "functions": "Functions & Catering",
     "motto": "A little European charm. A lot of soul.",
+    "place": "St Clair Village · SA",
+    "addressLines": ["St Clair Village", "408 Cheltenham Parade", "St Clair SA 5011"],
+    "join": {
+      "card": "The ŚOLE Society",
+      "line": "Join the ŚOLE Society: your 8th drink is on us.",
+      "label": "Your email",
+      "placeholder": "you@email.com",
+      "button": "Join",
+      "done": "Welcome to the Society ✓"
+    },
     "explore": [
       {
         "label": "Menu",
