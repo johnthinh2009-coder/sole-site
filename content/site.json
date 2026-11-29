@@ -102,6 +102,21 @@
       "Get sealed",
       "Eighth one's on us."
     ],
+    "stepLines": [
+      "Order anything at the counter or online.",
+      "Every order earns a wax stamp.",
+      "Your 8th drink is free."
+    ],
+    "howTitle": "How it works",
+    "questionsTitle": "Questions",
+    "questionsSub": "Still curious? Ask us at the counter.",
+    "faq": [
+      { "q": "How do I earn a stamp?", "a": "One visit, one stamp. Any order counts." },
+      { "q": "What do eight stamps get me?", "a": "8 stamps, a coffee on us." },
+      { "q": "What happens when I redeem?", "a": "Redeeming the coffee resets the card to zero, and a fresh card is ready straight away." },
+      { "q": "Can I collect more than eight stamps?", "a": "A full card stays full until it is redeemed: extra visits don't spill over onto the next one." },
+      { "q": "Is the Society live?", "a": "Not yet. This is a working demo: stamps are saved in this browser only, and the programme is a proposal with terms to be confirmed with ŚOLE." }
+    ],
     "stampsForReward": 8,
     "reward": "coffee on us"
   },
