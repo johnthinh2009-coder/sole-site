@@ -54,7 +54,10 @@ test.describe("home: the hero, as in the clip", () => {
   test.beforeEach(async ({ page }) => skipIntro(page));
 
   test("four cups placed like the clip, stickers, three stats, and the compact title with Shop now bottom left", async ({ page }) => {
-    await page.goto("/");
+    await skipIntro(page);
+    await page.goto("/", { waitUntil: "networkidle" });
+    // the resting composition: the turn held at its start
+    await page.evaluate(() => document.querySelectorAll(".cup").forEach((c) => c.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0; })));
     const box = async (id: string) => (await page.getByTestId(id).locator(".cup-fly").boundingBox())!;
     const burgundy = await box("cup-burgundy");
     const sand = await box("cup-sand");

@@ -81,7 +81,9 @@ test.describe("/menu", () => {
     await expect(add).toHaveAttribute("aria-label", /^Add .+ to your order$/);
     // no photo: the name in the display font on burgundy, a small category label
     const flat = page.locator('[data-item="coffee--flat-white"] .tile-type');
-    expect(await flat.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(91, 18, 32)");
+    expect(await flat.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(58, 11, 20)");
+    // the spotlight on every card: a soft cone over the dish (or the name), brighter on hover
+    await expect(page.locator(".mlist .tile-cone")).toHaveCount(30);
     await expect(flat.locator(".tile-type-name")).toHaveText("Flat White");
     expect(await flat.locator(".tile-type-name").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/cormorant/i);
     await expect(flat.locator(".tile-type-cat")).toHaveText(/coffee/i);

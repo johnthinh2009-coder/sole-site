@@ -166,7 +166,7 @@ export function Nav() {
           <button type="button" className="nav-capsule-open" onClick={() => setExpanded(true)} aria-label="Open the menu bar">
             <RoundMark className="nav-capsule-mark" size={34} compact />
           </button>
-          {opening.shop && <CartButton />}
+          {opening.shop && <CartButton testId="capsule-cart" />}
           <button type="button" className="nav-menu-btn nav-capsule-menu" aria-expanded={open} aria-controls="nav-sheet" onClick={() => setOpen(true)} data-no-tr="">
             {menuLabel}
           </button>

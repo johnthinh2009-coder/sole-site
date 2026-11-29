@@ -44,7 +44,7 @@ test.describe("/society: The ŚOLE Society", () => {
     await expect.poll(() => stage.evaluate((el) => parseFloat((el as HTMLElement).style.getPropertyValue("--sx")))).toBeGreaterThan(0.7);
     const ry = await stage.evaluate((el) => parseFloat((el as HTMLElement).style.getPropertyValue("--ry")));
     expect(Math.abs(ry)).toBeLessThanOrEqual(6);
-    await expect(page.getByTestId("society-steps").locator("li")).toHaveText(["1Order", "2Get sealed", "3Eighth one's on us."]);
+    await expect(page.getByTestId("society-steps").locator(".sh-title")).toHaveText(["Order", "Get sealed", "Eighth one's on us."]);
     await expect(page.getByTestId("society-status")).toHaveText("8 stamps to go.");
   });
 
@@ -173,10 +173,23 @@ test.describe("/society: The ŚOLE Society", () => {
   });
 
   test("how it works and the questions; the programme is flagged as a proposal", async ({ page }) => {
-    await expect(page.locator(".soc-steps li")).toHaveCount(3);
+    // three steps, outlined 01 / 02 / 03, a line each; eight stamp circles, the eighth a free cup
+    await expect(page.getByTestId("society-steps").locator(".sh-n")).toHaveText(["01", "02", "03"]);
+    await expect(page.getByTestId("society-steps").locator(".sh-line")).toHaveText(["Order anything at the counter or online.", "Every order earns a wax stamp.", "Your 8th drink is free."]);
+    await expect(page.getByTestId("society-stamps").locator("li")).toHaveCount(8);
+    await expect(page.getByTestId("society-stamps").locator("li[data-free]")).toHaveCount(1);
+    await page.getByTestId("society-how").scrollIntoViewIfNeeded();
+    await expect(page.getByTestId("society-how")).toHaveAttribute("data-in", "true");
+    // the questions: one open at a time, + into ×, a brass bar on the open one
     await expect(page.getByTestId("faq-item")).toHaveCount(5);
-    await page.getByTestId("faq-item").nth(1).locator("summary").click();
-    await expect(page.getByTestId("faq-item").nth(1)).toContainText("8 stamps, a coffee on us.");
+    const item = page.getByTestId("faq-item");
+    await item.nth(1).locator("button").click();
+    await expect(item.nth(1)).toHaveAttribute("data-open", "true");
+    await expect(item.nth(1)).toContainText("8 stamps, a coffee on us.");
+    await item.nth(2).locator("button").click();
+    await expect(item.nth(1)).not.toHaveAttribute("data-open");
+    await expect(item.nth(2).locator("button")).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(".sq-side")).toHaveCSS("position", "sticky");
     await expect(page.locator(".soc-terms")).toContainText("Terms to be confirmed with ŚOLE");
   });
 

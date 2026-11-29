@@ -10,7 +10,7 @@ import { IconBag } from "@/components/Icons";
  * from anywhere: a square button on desktop, a full-width bottom bar on phones
  * ("View order · 2 items · $24.50").
  */
-export function CartButton({ floating = false }: { floating?: boolean }) {
+export function CartButton({ floating = false, testId = "cart-button" }: { floating?: boolean; testId?: string }) {
   const lines = useCart();
   const count = countItems(lines);
   if (floating && count === 0) return null;
@@ -28,10 +28,10 @@ export function CartButton({ floating = false }: { floating?: boolean }) {
     );
   }
   return (
-    <button type="button" className="icon-btn cart-btn" onClick={cartDrawer.open} aria-label={label} data-testid="cart-button">
+    <button type="button" className="icon-btn cart-btn" onClick={cartDrawer.open} aria-label={label} data-testid={testId}>
       <IconBag size={20} />
       {count > 0 && (
-        <span className="cart-count" data-testid="cart-count">
+        <span className="cart-count" data-testid={testId === "cart-button" ? "cart-count" : undefined}>
           {count}
         </span>
       )}

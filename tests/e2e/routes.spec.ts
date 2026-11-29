@@ -87,7 +87,7 @@ test("phones: every button and link that can be tapped is at least 44px tall or 
   }
 });
 
-test("desktop: a thin nav with no bar at the top, cream once scrolled (dark on the dark stage); it hides on the way down and returns on the way up", async ({ page }) => {
+test("desktop: a thin nav with no bar at the top; past 120px it folds into a small capsule (the Ś and the cart) that opens the bar again; back at the top it is the full bar", async ({ page }) => {
   await page.goto("/menu/");
   const nav = page.getByTestId("site-nav");
   expect(await nav.evaluate((el) => getComputedStyle(el).position)).toBe("fixed");
@@ -99,39 +99,55 @@ test("desktop: a thin nav with no bar at the top, cream once scrolled (dark on t
   expect((await page.getByTestId("nav-logo").boundingBox())!.x).toBeLessThan(100);
   // the page starts below the bar: nothing under it
   expect((await page.locator("h1").boundingBox())!.y).toBeGreaterThan(bar.height);
-  await page.mouse.wheel(0, 1600);
-  await expect(nav).toHaveAttribute("data-hidden", "true");
-  await page.mouse.wheel(0, -300);
-  await expect(nav).not.toHaveAttribute("data-hidden");
-  await expect(nav).toHaveAttribute("data-solid", "true");
-  // the menu is on the dark stage: a dark bar, light type
-  await expect.poll(() => nav.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(26, 6, 9, 0.94)");
+  // the links sit back at 55%; hovering one brings the beam over it, and its polaroid drops a moment later
+  const link = page.locator('.nav-link[data-href="/society/"]');
+  expect(await link.evaluate((el) => getComputedStyle(el).opacity)).toBe("0.55");
+  await link.hover();
+  await expect(page.locator(".nav-links")).toHaveAttribute("data-lit", "hover");
+  await expect.poll(() => link.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+  await expect(page.getByTestId("nav-preview")).toHaveAttribute("data-show", "/society/");
+  await expect(page.getByTestId("nav-preview")).toHaveAttribute("aria-hidden", "true");
+  await page.mouse.move(10, 400);
+  await expect(page.getByTestId("nav-preview")).not.toHaveAttribute("data-show");
+  // the current page keeps a dim beam
+  await expect(page.locator(".nav-links")).toHaveAttribute("data-lit", "current");
+  // past 120px: the capsule
+  await page.evaluate(() => window.scrollTo(0, 600));
+  await expect(nav).toHaveAttribute("data-capsule", "true");
+  await expect(page.getByTestId("nav-capsule")).toBeVisible();
+  await page.getByTestId("nav-capsule").hover();
+  await expect(nav).not.toHaveAttribute("data-capsule");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(nav).not.toHaveAttribute("data-capsule");
   expect(await page.locator(".nav-link[aria-current=page]").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(246, 240, 230)");
-  // on a cream page the bar is cream
-  await page.goto("/about/");
-  await page.mouse.wheel(0, 600);
-  await expect(nav).toHaveAttribute("data-solid", "true");
-  await expect.poll(() => nav.evaluate((el) => getComputedStyle(el).backgroundColor)).toMatch(/^rgba?\(243, 233, 221/);
 });
 
-test("the footer is minimal on deep burgundy: the mark and motto, Explore, Visit with the open/closed line, Follow; the small print and back to top below a hairline", async ({ page }) => {
+test("the footer on deep burgundy: the mark, the motto and the place; Explore and Visit; a band of the room; the small print and back to top", async ({ page }) => {
   await skipIntro(page);
   await page.goto("/about/");
   const footer = page.getByTestId("footer");
-  // no bar counter, no boards, no cups, no images
-  await expect(footer.locator(".bar-counter, .bar-board, .bar-cup, img")).toHaveCount(0);
+  // no bar counter; one image: the band of the room, edge to edge, about 3:1, loaded lazily
+  await expect(footer.locator(".bar-counter, .bar-board, .bar-cup")).toHaveCount(0);
+  const band = footer.locator(".ft-band");
+  const bandBox = (await band.boundingBox())!;
+  expect(Math.round(bandBox.width)).toBe(1440);
+  expect(bandBox.width / bandBox.height).toBeCloseTo(3, 1);
+  await expect(band.locator("img")).toHaveAttribute("loading", "lazy");
+  await expect(page.getByTestId("footer-directions")).toHaveAttribute("href", /google\.com\/maps/);
   expect(await footer.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).borderTopColor])).toEqual(["rgb(58, 11, 20)", "rgb(176, 141, 87)"]);
   await expect(footer).toContainText("A little European charm. A lot of soul.");
-  await expect(footer.locator(".ft-h")).toHaveText(["Explore", "Visit", "Follow"]);
-  await expect(footer.locator(".ft-explore a")).toHaveText(["Menu", "Book a table", "The ŚOLE Society", "Functions & Catering", "About"]);
+  await expect(footer.locator(".ft-h")).toHaveText(["Explore", "Visit"]);
+  await expect(footer.locator(".ft-explore a")).toHaveText(["Menu", "Book a table", "The ŚOLE Society", "Functions & Catering", "About", "Visit"]);
   await expect(page.getByTestId("footer-functions")).toHaveAttribute("href", "/book/?type=function");
-  await expect(page.getByTestId("footer-status")).toHaveText(/^(Open now · until \d{1,2}:\d{2}[ap]m|Closed now · opens \d{1,2}:\d{2}[ap]m( \w+)?)$/);
+  await expect(page.getByTestId("footer-status")).toHaveText(/^(Open now · until \d{1,2}:\d{2}[ap]m|Closed now( · opens (\w+ )?\d{1,2}:\d{2}[ap]m)?)$/);
   await expect(page.getByTestId("footer-visit")).toContainText("St Clair, Adelaide");
   await expect(page.getByTestId("footer-visit").locator("[data-demo]").first()).toHaveAttribute("aria-describedby", "demo-note");
   await expect(footer.getByRole("link", { name: /sole\.coffee\.house\.bar/ })).toHaveAttribute("href", "https://www.instagram.com/sole.coffee.house.bar/");
-  // the four columns sit in one row on desktop
-  const ys = await footer.locator(".ft-brand, .ft-col").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
-  expect(new Set(ys).size).toBe(1);
+  // the brand on the left half, the two columns beside it
+  const brand = (await footer.locator(".ft-brand").boundingBox())!;
+  const cols = (await footer.locator(".ft-cols").boundingBox())!;
+  expect(cols.x).toBeGreaterThan(brand.x + brand.width - 1);
+  expect(Math.abs(cols.y - brand.y)).toBeLessThan(4);
   // links: cream, 16px; an underline draws in on hover
   const link = footer.locator(".ft-explore a").first();
   expect(await link.evaluate((el) => getComputedStyle(el).fontSize)).toBe("16px");
@@ -143,7 +159,7 @@ test("the footer is minimal on deep burgundy: the mark and motto, Explore, Visit
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 
-test("the footer on phones: the mark on top, Explore and Visit side by side, then Follow, the small print stacked; nothing wider than the screen", async ({ page }) => {
+test("the footer on phones: the mark on top, Explore and Visit side by side, then the band, the small print stacked; nothing wider than the screen", async ({ page }) => {
   await skipIntro(page);
   for (const w of [390, 360]) {
     await page.setViewportSize({ width: w, height: 800 });
@@ -154,11 +170,12 @@ test("the footer on phones: the mark on top, Explore and Visit side by side, the
     const brand = (await footer.locator(".ft-brand").boundingBox())!;
     const explore = (await footer.locator(".ft-explore").boundingBox())!;
     const visit = (await footer.locator(".ft-visit").boundingBox())!;
-    const follow = (await footer.locator(".ft-follow").boundingBox())!;
+    const band = (await footer.locator(".ft-band").boundingBox())!;
     expect(explore.y).toBeGreaterThan(brand.y + brand.height - 1);
     expect(Math.abs(explore.y - visit.y)).toBeLessThan(2);
     expect(visit.x).toBeGreaterThan(explore.x + explore.width - 1);
-    expect(follow.y).toBeGreaterThan(Math.max(explore.y + explore.height, visit.y + visit.height) - 1);
+    expect(band.y).toBeGreaterThan(Math.max(explore.y + explore.height, visit.y + visit.height) - 1);
+    expect(band.width / band.height).toBeCloseTo(1.5, 1);
   }
 });
 
