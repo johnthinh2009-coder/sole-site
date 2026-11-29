@@ -1,10 +1,10 @@
 import "./visit.css";
 import type { Metadata } from "next";
-import { business, clipImages, findUs, opening, site } from "@/lib/content";
+import { business, clipImages, opening, site } from "@/lib/content";
 import { Pill } from "@/components/graphic/Pill";
-import { Demo } from "@/components/Demo";
 import { MapPanel } from "@/components/MapPanel";
 import { VisitTicket } from "@/components/VisitTicket";
+import { FindUs } from "@/components/FindUs";
 import { Spotlight } from "@/components/graphic/Spotlight";
 import { IconInstagram } from "@/components/Icons";
 
@@ -54,13 +54,7 @@ export default function VisitPage() {
         <h2 id="find-title" className="cond cond-l vs-find-title">
           How to find us
         </h2>
-        <ol className="vs-find-lines">
-          {findUs.value.map((line) => (
-            <li key={line}>
-              <Demo demo={findUs.demo}>{line}</Demo>
-            </li>
-          ))}
-        </ol>
+        <FindUs />
       </section>
     </main>
   );
