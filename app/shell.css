@@ -242,535 +242,189 @@ html:has(main.spot--stage) .nav .cart-count {
 }
 
 
-/* ───────────────────────── Footer: the bar counter, edge to edge ───────────────────────── */
+/* ───────────────────────── Footer: minimal, on deep burgundy ───────────────────────── */
 
-.bar {
-  --wall: #1a0609;
-  /* a cup about half as tall as a board */
-  --fig: clamp(100px, 8.4vw, 150px);
+.ft {
   position: relative;
-  overflow: hidden;
-  background: var(--wall);
-  color: var(--ivory);
+  background: var(--burgundy-deep);
+  color: var(--cream);
+  border-top: 1px solid var(--gold);
 }
-/* the back wall: three pendant lamps, their light pooling on the wall */
-.bar-wall {
-  position: relative;
-  height: clamp(170px, 15vw, 250px);
+.ft-in {
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: clamp(56px, 7vw, 96px) clamp(20px, 5vw, 64px) 28px;
 }
-.bar-pool {
-  position: absolute;
-  top: 40px;
-  left: calc(16.66% + var(--i) * 33.33%);
-  width: 36vw;
-  height: 420px;
-  translate: -50% 0;
-  background: radial-gradient(50% 48% at 50% 30%, rgb(255 205 150 / 0.14), rgb(255 205 150 / 0.045) 55%, rgb(255 205 150 / 0));
-  pointer-events: none;
-}
-.bar-lamp {
-  position: absolute;
-  top: 0;
-  left: calc(16.66% + var(--i) * 33.33%);
-  width: clamp(72px, 7vw, 104px);
-  aspect-ratio: 60 / 120;
-  translate: -50% 0;
-  transform-origin: 50% 0;
-  animation: bar-sway 6s ease-in-out calc(var(--i) * -2s) infinite alternate;
-  overflow: visible;
-}
-@keyframes bar-sway {
-  from {
-    transform: rotate(-1.5deg);
-  }
-  to {
-    transform: rotate(1.5deg);
-  }
-}
-.bar-lamp-cord {
-  stroke: rgb(176 141 87 / 0.7);
-  stroke-width: 1.5;
-}
-.bar-lamp-shade {
-  fill: #d9b57a;
-}
-.bar-lamp-rib {
-  fill: none;
-  stroke: rgb(120 80 40 / 0.35);
-  stroke-width: 1;
-}
-.bar-lamp-bulb {
-  fill: #fff4dc;
-}
-
-/* on the counter: four boards across the width, the cups standing in front of the gaps */
-.bar-top {
-  position: relative;
-  z-index: 2;
-  padding-inline: clamp(16px, 3vw, 72px);
-}
-.bar-row {
-  position: relative;
+.ft-top {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: end;
-  column-gap: clamp(28px, 3vw, 80px);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(20px, 3vw, 40px);
+  row-gap: 40px;
 }
-/* a menu board standing on the counter: chalk-dark, a walnut frame, a little shadow behind */
-.bar-board {
-  position: relative;
-  display: grid;
-  align-content: start;
-  gap: 0.55rem;
-  min-width: 0;
-  min-height: clamp(300px, 27vw, 410px);
-  padding: 28px;
-  border: 8px solid #5a3a24;
-  border-radius: 8px 8px 3px 3px;
-  background:
-    radial-gradient(120% 90% at 30% 0%, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0) 60%),
-    #221c1a;
-  box-shadow:
-    inset 0 0 0 1px rgb(0 0 0 / 0.4),
-    0 16px 22px -12px rgb(0 0 0 / 0.75);
-  font-size: 17px;
-  line-height: 1.45;
-  color: rgb(246 240 230 / 0.88);
+.ft-brand,
+.ft-explore,
+.ft-visit,
+.ft-follow {
+  grid-column: span 3;
 }
-/* the heading sits well inside the frame */
-.bar-h {
-  margin: 0 0 0.3rem;
-  font-family: var(--font-cond);
-  font-weight: 700;
-  font-size: 15px;
-  line-height: 1.2;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--sand);
+.ft-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--gold);
 }
-.bar-status {
-  font-size: 14px;
+.ft-logo-word {
+  width: 96px;
+}
+.ft-motto {
+  margin-top: 22px;
+  font-family: var(--font-display);
   font-weight: 500;
-  letter-spacing: 0.06em;
+  font-size: 24px;
+  line-height: 1.3;
+  color: var(--cream);
+}
+.ft-h {
+  margin-bottom: 20px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: rgb(246 240 230 / 0.6);
+  color: var(--gold-light);
 }
-.bar-status[data-open] {
-  color: #b9d39a;
+.ft-col {
+  font-size: 16px;
+  line-height: 1.6;
 }
-.bar-hours li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 0.6rem;
-}
-.bar-hours li > * {
-  white-space: nowrap;
-}
-.bar-hours li[data-today] {
-  font-weight: 600;
-  color: var(--ivory);
-}
-.bar-hours .demo-value {
-  text-decoration: none;
-}
-.bar-links {
+.ft-list {
   display: grid;
-  gap: 0.1rem;
+  gap: 10px;
 }
-/* links: a chalk underline draws in on hover */
-.bar-link {
+.ft-link {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 36px;
-  font-size: 19.5px;
-  color: var(--ivory);
+  gap: 10px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  color: var(--cream);
+  text-decoration: none;
+  cursor: pointer;
 }
-.bar-link::after {
+/* an underline that draws in on hover */
+.ft-link::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 4px;
-  height: 2px;
-  border-radius: 2px;
-  background: rgb(246 240 230 / 0.75);
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.35s var(--ease);
 }
-.bar-link:hover::after,
-.bar-link:focus-visible::after {
+.ft-link:hover::after,
+.ft-link:focus-visible::after {
   transform: scaleX(1);
 }
-.bar-link:focus-visible {
-  outline: 2px solid var(--sand);
-  outline-offset: 3px;
+.ft-link:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 4px;
 }
-.bar-handle {
-  font-size: 18px;
-}
-.bar-family {
-  display: grid;
-  gap: 0.2rem;
-  font-size: 19.5px;
-}
-.bar-family li {
+.ft-handle {
   white-space: nowrap;
 }
-
-/* the cups: standing (or sitting) on the counter, in front of the gaps between the boards */
-.bar-cup {
-  position: absolute;
-  bottom: 0;
-  z-index: 3;
-  width: var(--fig);
-  aspect-ratio: 720 / 940;
-  translate: -50% 0;
+.ft-motto span {
+  display: block;
 }
-.bar-cup[data-near="visit"] {
-  left: 0;
+.ft-hours {
+  margin-top: 6px;
 }
-.bar-cup[data-near="explore"] {
-  left: 25%;
+.ft-hours li {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  color: rgb(243 233 221 / 0.78);
 }
-.bar-cup[data-near="follow"] {
-  left: 50%;
+.ft-hours li[data-today] {
+  color: var(--cream);
 }
-.bar-cup[data-near="family"][data-lean="r"] {
-  left: 75%;
+.ft-status {
+  margin-top: 10px;
+  min-height: 1.6em;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--gold-light);
 }
-.bar-cup[data-near="family"][data-lean="l"] {
-  left: 89%;
-}
-.bar-cup--top {
-  left: auto;
-  right: calc(-1 * var(--fig) / 2);
-  translate: 0 0;
-  cursor: pointer;
-}
-.bar-cup-fig {
-  position: absolute;
-  inset: 0;
-  transform-origin: 50% 100%;
-  transition: transform 0.25s var(--ease);
-}
-.bar-cup-img,
-.bar-cup-img img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: 50% 100%;
-}
-.bar-cup[data-lean="l"] .bar-cup-img {
-  transform: scaleX(-1);
-}
-/* sitting on the edge: the cup drops onto the marble, its legs over the front, swinging (the two walk frames) */
-.bar-cup--sit {
-  translate: -50% 22%;
-}
-.bar-swing-b {
-  opacity: 0;
-}
-.bar-cup--sit .bar-swing-a {
-  animation: bar-swing-a 1.3s steps(1) calc(var(--i) * -0.45s) infinite;
-}
-.bar-cup--sit .bar-swing-b {
-  animation: bar-swing-b 1.3s steps(1) calc(var(--i) * -0.45s) infinite;
-}
-@keyframes bar-swing-a {
-  50% {
-    opacity: 0;
-  }
-}
-@keyframes bar-swing-b {
-  50% {
-    opacity: 1;
-  }
-}
-/* a link hovered: the cup beside that board turns towards it */
-.bar-row:has(.bar-board--visit:hover) .bar-cup[data-near="visit"] .bar-cup-fig,
-.bar-row:has(.bar-board--explore :is(:hover, :focus-visible)) .bar-cup[data-near="explore"] .bar-cup-fig,
-.bar-row:has(.bar-board--follow :is(:hover, :focus-visible)) .bar-cup[data-near="follow"] .bar-cup-fig,
-.bar-row:has(.bar-board--family:hover) .bar-cup[data-near="family"][data-lean="r"] .bar-cup-fig {
-  transform: translate3d(5px, 0, 0) rotate(7deg);
-}
-.bar-row:has(.bar-board--family:hover) .bar-cup[data-near="family"][data-lean="l"] .bar-cup-fig {
-  transform: translate3d(-5px, 0, 0) rotate(-7deg);
-}
-.bar-cup--top:focus-visible {
-  outline: 2px solid var(--sand);
-  outline-offset: 6px;
-  border-radius: 8px;
-}
-/* the sign, held: its handle in the cup's left hand (8% across, 34% up the figure), drawn over it */
-.bar-sign {
-  position: absolute;
-  left: -50%;
-  bottom: 27%;
-  width: 116%;
-  aspect-ratio: 386 / 455;
-  rotate: -6deg;
-  transform-origin: 50% 100%;
-}
-.bar-sign picture,
-.bar-sign img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.bar-sign-text {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  top: 9%;
-  text-align: center;
-  --hand-fs: clamp(0.66rem, 0.9vw, 0.98rem);
-}
-.bar-cup--top[data-hop] .bar-cup-fig {
-  animation: bar-hop 0.42s cubic-bezier(0.3, 0.7, 0.4, 1);
-}
-@keyframes bar-hop {
-  45% {
-    transform: translate3d(0, -22%, 0);
-  }
-  80% {
-    transform: scale(1.04, 0.95);
-  }
-}
-
-/* the counter: one continuous bar, a marble top, a walnut front with slats, a brass foot rail */
-.bar-counter {
-  position: relative;
-  z-index: 1;
-  display: grid;
-}
-.bar-marble {
-  height: 24px;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.85) 0 2px, rgb(255 255 255 / 0) 2px),
-    linear-gradient(103deg, rgb(150 138 126 / 0) 0 22%, rgb(150 138 126 / 0.16) 23%, rgb(150 138 126 / 0) 25% 61%, rgb(150 138 126 / 0.12) 62%, rgb(150 138 126 / 0) 64%),
-    linear-gradient(180deg, #efe9df 0%, #e2dacd 100%);
-  box-shadow: 0 4px 7px rgb(0 0 0 / 0.45);
-}
-.bar-front {
-  height: 130px;
-  background:
-    linear-gradient(180deg, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0) 18%),
-    repeating-linear-gradient(90deg, #4b2f1d 0 44px, #3a2416 44px 48px, #553522 48px 52px),
-    #4b2f1d;
-}
-.bar-rail {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 26px;
-  height: 6px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #e6c98f, #b08d57 50%, #7a5c33);
-  box-shadow: 0 3px 4px rgb(0 0 0 / 0.45);
-}
-
-/* the floor: only the small print; the footer ends here */
-.bar-floor {
-  display: grid;
-  align-items: center;
-  min-height: 70px;
-}
-.bar-small {
+.ft-bottom {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.3rem 1.5rem;
-  padding-inline: clamp(16px, 3vw, 72px);
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: clamp(48px, 6vw, 80px);
+  padding-top: 22px;
+  border-top: 1px solid rgb(176 141 87 / 0.35);
+}
+.ft-small {
+  font-size: 14px;
+  color: rgb(243 233 221 / 0.78);
+}
+.ft-totop {
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  min-height: 44px;
+}
+.ft-demo {
+  margin-top: 6px;
   font-size: 12px;
-  color: rgb(246 240 230 / 0.6);
+  color: rgb(243 233 221 / 0.62);
 }
 
-/* coming into view, once: the counter wipes in, the boards pop up onto it, the cups hop on */
-.bar[data-enter="wait"] .bar-counter {
-  clip-path: inset(0 100% 0 0);
-}
-.bar[data-enter="wait"] :is(.bar-board, .bar-cup) {
-  opacity: 0;
-}
-.bar[data-enter="go"] .bar-counter {
-  animation: bar-wipe 0.6s cubic-bezier(0.5, 0, 0.3, 1) both;
-}
-@keyframes bar-wipe {
-  from {
-    clip-path: inset(0 100% 0 0);
+@media (max-width: 1023px) {
+  .ft-brand {
+    grid-column: 1 / -1;
   }
-  to {
-    clip-path: inset(0 0 0 0);
+  .ft-explore,
+  .ft-visit,
+  .ft-follow {
+    grid-column: span 4;
   }
 }
-.bar[data-enter="go"] .bar-board {
-  animation: bar-pop 0.4s cubic-bezier(0.3, 0.7, 0.4, 1) calc(0.55s + var(--b) * 0.08s) both;
-}
-@keyframes bar-pop {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 16px, 0) scale(0.97);
-  }
-}
-.bar[data-enter="go"] .bar-cup {
-  animation: bar-on 0.45s cubic-bezier(0.3, 0.7, 0.4, 1) calc(0.95s + var(--i) * 0.09s) both;
-}
-@keyframes bar-on {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, -30%, 0);
-  }
-  60% {
-    opacity: 1;
-    transform: translate3d(0, 3%, 0);
-  }
-  100% {
-    transform: none;
-  }
-}
-
-/* tablets: the boards in a row of their own, smaller; the cups lined up on the counter in front */
-@media (max-width: 1279px) {
-  .bar {
-    --fig: clamp(84px, 9vw, 110px);
-  }
-  .bar-row {
-    column-gap: 20px;
-    align-items: stretch;
-    padding-bottom: calc(var(--fig) * 1.4 + 12px);
-  }
-  .bar-board {
-    min-height: 0;
-    padding: 24px;
-    font-size: 16px;
-  }
-  .bar-link,
-  .bar-family {
-    font-size: 17px;
-  }
-  .bar-cup[data-near="visit"] {
-    left: 7%;
-  }
-  .bar-cup[data-near="explore"] {
-    left: 23%;
-  }
-  .bar-cup[data-near="follow"] {
-    left: 39%;
-  }
-  .bar-cup[data-near="family"][data-lean="r"] {
-    left: 55%;
-  }
-  .bar-cup[data-near="family"][data-lean="l"] {
-    left: 70%;
-  }
-  .bar-cup--top {
-    right: 6%;
-  }
-  .bar-front {
-    height: 100px;
-  }
-  .bar-rail {
-    bottom: 20px;
-  }
-}
-/* phones: the boards in a 2×2 grid above the counter; three cups and the sign cup on it */
+/* phones: the mark on top, Explore and Visit side by side, Follow, the small print stacked */
 @media (max-width: 767px) {
-  .bar {
-    --fig: 72px;
-  }
-  .bar-wall {
-    height: 120px;
-  }
-  .bar-lamp {
-    width: 54px;
-  }
-  .bar-top {
-    padding-inline: 12px;
-  }
-  .bar-row {
+  .ft-top {
     grid-template-columns: 1fr 1fr;
-    grid-template-areas: "visit visit" "explore follow" "explore family";
-    align-items: start;
-    gap: 12px;
+    row-gap: 36px;
   }
-  .bar-board--visit {
-    grid-area: visit;
+  .ft-brand,
+  .ft-follow {
+    grid-column: 1 / -1;
   }
-  .bar-board--explore {
-    grid-area: explore;
+  .ft-explore,
+  .ft-visit {
+    grid-column: span 1;
   }
-  .bar-board--follow {
-    grid-area: follow;
+  .ft-motto {
+    font-size: 21px;
   }
-  .bar-board--family {
-    grid-area: family;
+  .ft-link {
+    min-height: 36px;
   }
-  .bar-board {
-    padding: 24px 16px 18px;
-    border-width: 6px;
-  }
-  .bar-link {
-    min-height: 44px;
-    font-size: 16px;
-  }
-  .bar-links {
-    gap: 0;
-  }
-  .bar-family,
-  .bar-handle {
-    font-size: 15px;
-  }
-  .bar-cup[data-near="visit"] {
-    left: 11%;
-  }
-  .bar-cup[data-near="explore"] {
-    left: 33%;
-  }
-  .bar-cup[data-near="follow"],
-  .bar-cup[data-near="family"][data-lean="r"] {
-    display: none;
-  }
-  .bar-cup[data-near="family"][data-lean="l"] {
-    left: 55%;
-  }
-  .bar-cup--top {
-    right: 13%;
-  }
-  .bar-marble {
-    height: 18px;
-  }
-  .bar-front {
-    height: 64px;
-  }
-  .bar-rail {
-    bottom: 12px;
-  }
-  .bar-floor {
-    min-height: 0;
-    padding-block: 16px;
+  .ft-bottom {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bar-lamp,
-  .bar-cup--sit .bar-swing-a,
-  .bar-cup--sit .bar-swing-b,
-  .bar[data-enter] .bar-counter,
-  .bar[data-enter] .bar-board,
-  .bar[data-enter] .bar-cup {
-    animation: none;
-  }
-  .bar[data-enter] :is(.bar-board, .bar-cup) {
-    opacity: 1;
-  }
-  .bar[data-enter] .bar-counter {
-    clip-path: none;
+  .ft-link::after {
+    transition: none;
   }
 }
 

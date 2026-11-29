@@ -114,82 +114,51 @@ test("desktop: a thin nav with no bar at the top, cream once scrolled (dark on t
   await expect.poll(() => nav.evaluate((el) => getComputedStyle(el).backgroundColor)).toMatch(/^rgba?\(243, 233, 221/);
 });
 
-test("the footer is a bar counter edge to edge: lamps, four boards and the crew on a marble-and-walnut counter, no wordmark, a short floor; it comes in once; the sign cup goes back to the top", async ({ page }) => {
+test("the footer is minimal on deep burgundy: the mark and motto, Explore, Visit with the open/closed line, Follow; the small print and back to top below a hairline", async ({ page }) => {
   await skipIntro(page);
   await page.goto("/about/");
   const footer = page.getByTestId("footer");
-  // no receipt any more
-  await expect(page.locator(".rc, .rc-wrap, [data-testid=receipt]")).toHaveCount(0);
-  // full width, no card in the middle
-  const box = (await footer.boundingBox())!;
-  expect(Math.round(box.width)).toBe(1440);
-  await expect(footer.locator(".bar-lamp")).toHaveCount(3);
-  expect(await footer.locator(".bar-lamp").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("bar-sway");
-  await expect(footer).toHaveAttribute("data-enter", "wait");
-  await footer.scrollIntoViewIfNeeded();
-  await expect(footer).toHaveAttribute("data-enter", "go");
-  await expect(footer.locator(".bar-counter")).toHaveCSS("animation-name", "bar-wipe");
-  // the boards: Visit (open or closed in Adelaide), Explore, Follow, Family
-  await expect(footer.locator(".bar-h")).toHaveText(["Visit", "Explore", "Follow", "Family"]);
-  await expect(page.getByTestId("footer-status")).toHaveText(/^(● Open now · until \d{1,2}:\d{2}[ap]m|○ Closed now · opens \d{1,2}:\d{2}[ap]m( \w+)?)$/);
+  // no bar counter, no boards, no cups, no images
+  await expect(footer.locator(".bar-counter, .bar-board, .bar-cup, img")).toHaveCount(0);
+  expect(await footer.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).borderTopColor])).toEqual(["rgb(58, 11, 20)", "rgb(176, 141, 87)"]);
+  await expect(footer).toContainText("A little European charm. A lot of soul.");
+  await expect(footer.locator(".ft-h")).toHaveText(["Explore", "Visit", "Follow"]);
+  await expect(footer.locator(".ft-explore a")).toHaveText(["Menu", "Book a table", "The ŚOLE Society", "Functions & Catering", "About"]);
+  await expect(page.getByTestId("footer-functions")).toHaveAttribute("href", "/book/?type=function");
+  await expect(page.getByTestId("footer-status")).toHaveText(/^(Open now · until \d{1,2}:\d{2}[ap]m|Closed now · opens \d{1,2}:\d{2}[ap]m( \w+)?)$/);
   await expect(page.getByTestId("footer-visit")).toContainText("St Clair, Adelaide");
   await expect(page.getByTestId("footer-visit").locator("[data-demo]").first()).toHaveAttribute("aria-describedby", "demo-note");
-  await expect(footer.locator(".bar-board--explore a")).toHaveText(["Menu", "Book a table", "The ŚOLE Society", "Functions & Catering", "About"]);
-  for (const href of await footer.locator(".bar-board--explore a").evaluateAll((els) => els.map((el) => el.getAttribute("href")))) {
-    expect(href).toMatch(/^\/(menu|book|society|about|visit)\//);
-  }
-  await expect(page.getByTestId("footer-functions")).toHaveAttribute("href", "/book/?type=function");
   await expect(footer.getByRole("link", { name: /sole\.coffee\.house\.bar/ })).toHaveAttribute("href", "https://www.instagram.com/sole.coffee.house.bar/");
-  await expect(footer.locator(".bar-family li")).toHaveText(["Lumi Lane", "Le Bon"]);
-  // the board text is the normal sans, cream on charcoal, readable
-  const link = footer.locator(".bar-board--explore a").first();
-  expect(await link.evaluate((el) => [getComputedStyle(el).fontFamily, getComputedStyle(el).fontSize])).toEqual([expect.not.stringMatching(/mono/i), "19.5px"]);
-  // a link hovered: a chalk underline draws in, and the cup beside the board turns to it
+  // the four columns sit in one row on desktop
+  const ys = await footer.locator(".ft-brand, .ft-col").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+  expect(new Set(ys).size).toBe(1);
+  // links: cream, 16px; an underline draws in on hover
+  const link = footer.locator(".ft-explore a").first();
+  expect(await link.evaluate((el) => getComputedStyle(el).fontSize)).toBe("16px");
   await link.hover();
   await expect.poll(() => link.evaluate((el) => new DOMMatrix(getComputedStyle(el, "::after").transform).a)).toBeGreaterThan(0.95);
-  await expect.poll(() => footer.locator('.bar-cup[data-near="explore"] .bar-cup-fig').evaluate((el) => getComputedStyle(el).transform)).not.toBe("none");
-  // the crew on the counter, some sitting with their legs over the front
-  expect(await footer.locator(".bar-cup").count()).toBeGreaterThanOrEqual(6);
-  expect(await footer.locator(".bar-cup--sit").count()).toBeGreaterThanOrEqual(2);
-  // the counter: marble top, walnut front, brass rail
-  await expect(footer.locator(".bar-marble, .bar-front, .bar-rail")).toHaveCount(3);
-  // no wordmark; the floor is just the small print, about 70px
-  await expect(footer.locator(".bar-word")).toHaveCount(0);
-  const floor = (await footer.locator(".bar-floor").boundingBox())!;
-  expect(floor.height).toBeLessThan(90);
-  // the boards are big: each at least 300px wide
-  for (const b of await footer.locator(".bar-board").all()) expect(await b.evaluate((el) => (el as HTMLElement).offsetWidth)).toBeGreaterThanOrEqual(300);
-  // the sign is held by the back-to-top cup
-  await expect(page.getByTestId("back-to-top").locator(".bar-sign")).toHaveCount(1);
+  await expect(footer.locator(".ft-small")).toHaveText(/^© 2026 ŚOLE Coffee House & Bar · Terms · Privacy$/);
   await expect(page.getByTestId("footer-demo-note")).toHaveText("Demo: prices & details are placeholders");
-  await expect(footer).toContainText("ŚOLE Coffee House & Bar");
-  // the sign cup: back to the top, with a hop
   await page.getByTestId("back-to-top").click();
-  await expect(page.getByTestId("back-to-top")).toHaveAttribute("data-hop", "true");
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 
-test("the footer on phones: the boards in a 2×2 grid above the counter, three cups and the sign cup, nothing wider than the screen", async ({ page }) => {
+test("the footer on phones: the mark on top, Explore and Visit side by side, then Follow, the small print stacked; nothing wider than the screen", async ({ page }) => {
   await skipIntro(page);
   for (const w of [390, 360]) {
     await page.setViewportSize({ width: w, height: 800 });
     await page.goto("/visit/");
     const footer = page.getByTestId("footer");
     await footer.scrollIntoViewIfNeeded();
-    // once the boards have popped up onto the counter
-    await expect(footer).toHaveAttribute("data-enter", "go");
-    await expect.poll(() => footer.locator(".bar-board--family").evaluate((el) => getComputedStyle(el).transform)).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
-    const visit = (await footer.locator(".bar-board--visit").boundingBox())!;
-    const explore = (await footer.locator(".bar-board--explore").boundingBox())!;
-    const follow = (await footer.locator(".bar-board--follow").boundingBox())!;
-    expect(visit.width).toBeGreaterThan(w * 0.85);
-    expect(explore.y).toBeGreaterThan(visit.y + visit.height - 1);
-    expect(Math.abs(explore.y - follow.y)).toBeLessThan(2);
-    const shown = await footer.locator(".bar-cup").evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== "none").length);
-    expect(shown).toBe(4);
-    const counter = (await footer.locator(".bar-counter").boundingBox())!;
-    expect(counter.y).toBeGreaterThan(visit.y + visit.height);
+    const brand = (await footer.locator(".ft-brand").boundingBox())!;
+    const explore = (await footer.locator(".ft-explore").boundingBox())!;
+    const visit = (await footer.locator(".ft-visit").boundingBox())!;
+    const follow = (await footer.locator(".ft-follow").boundingBox())!;
+    expect(explore.y).toBeGreaterThan(brand.y + brand.height - 1);
+    expect(Math.abs(explore.y - visit.y)).toBeLessThan(2);
+    expect(visit.x).toBeGreaterThan(explore.x + explore.width - 1);
+    expect(follow.y).toBeGreaterThan(Math.max(explore.y + explore.height, visit.y + visit.height) - 1);
   }
 });
 
