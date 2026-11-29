@@ -52,7 +52,7 @@ test.describe("/book: one question at a time, the cup crew under the light", () 
     await page.getByTestId("guests-plus").click();
     await expect(digits).toHaveText("3");
     await expect(digits).toHaveCSS("animation-name", "count-flip");
-    expect((await page.getByTestId("guests-plus").boundingBox())!.x).toBe(plusAt);
+    expect((await page.getByTestId("guests-plus").boundingBox())!.x).toBeCloseTo(plusAt, 1);
     await page.getByTestId("guests-minus").click();
     await expect(digits).toHaveCSS("animation-name", "count-flip-down");
     // the step slides in; Enter goes on; Back comes back

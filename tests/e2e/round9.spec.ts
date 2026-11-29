@@ -91,3 +91,31 @@ test("society: the official Apple Wallet badge beside the Google one, both 48px 
   const a = (await page.getByTestId("wallet-apple").boundingBox())!;
   expect(Math.abs(a.y + a.height / 2 - (google.y + google.height / 2))).toBeLessThan(2);
 });
+
+test("footer: the painted ŚOLE shopfront, whole (3:1, 640px tall at 1920; 3:2 on phones), lazy; the glass capsule steps aside for the footer links", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/about/");
+  const art = page.getByTestId("footer-art");
+  await art.scrollIntoViewIfNeeded();
+  const box = (await art.boundingBox())!;
+  expect(Math.round(box.width)).toBe(1920);
+  expect(Math.round(box.height)).toBe(640);
+  const img = art.locator("img");
+  await expect(img).toHaveAttribute("loading", "lazy");
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/\/img\/footer\/sole-footer-3x1-\d+\.(avif|webp)$/);
+  // the capsule: 44px of glass, 12px from the top
+  await page.evaluate(() => window.scrollTo(0, 600));
+  const capsule = page.getByTestId("nav-capsule");
+  await expect(page.getByTestId("site-nav")).toHaveAttribute("data-capsule", "true");
+  await expect.poll(async () => { const c = (await capsule.boundingBox())!; return [Math.round(c.y), Math.round(c.height)]; }).toEqual([12, 44]);
+  expect(await capsule.evaluate((el) => getComputedStyle(el).backdropFilter)).toBe("blur(8px)");
+  // at the bottom, it covers no footer link
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.getByTestId("site-nav")).toHaveAttribute("data-aside", "true");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/about/");
+  await page.getByTestId("footer-art").scrollIntoViewIfNeeded();
+  const phone = (await page.getByTestId("footer-art").boundingBox())!;
+  expect(phone.width / phone.height).toBeCloseTo(1.5, 1);
+  await expect.poll(() => page.getByTestId("footer-art").locator("img").evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/sole-footer-3x2-\d+\.(avif|webp)$/);
+});

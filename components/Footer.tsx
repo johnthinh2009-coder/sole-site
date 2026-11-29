@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { business, hasDemoContent, image, site } from "@/lib/content";
+import { business, hasDemoContent, site } from "@/lib/content";
 import { adelaideNow, daysOf, openState } from "@/lib/hours";
 import { DEMO_NOTE_ID, Demo } from "@/components/Demo";
 import { IconInstagram } from "@/components/Icons";
 import { RoundMark } from "@/components/graphic/RoundMark";
-import { Picture } from "@/components/Picture";
+
+/** the painted shopfront's widths (public/img/footer, from npm run footer-art) */
+const WIDE = [1280, 1920, 2560, 3072];
+const TALL = [480, 768, 1080];
 
 const reducedMotion = {
   subscribe: (listener: () => void) => {
@@ -22,7 +25,7 @@ const reducedMotion = {
  * The footer on every page, on deep burgundy under a brass hairline. Top left, about half the
  * width: the ŚOLE mark large, the motto big in the serif, "St Clair, Adelaide" small. Top right,
  * two columns: Explore, and Visit (hours, the live open/closed line in Adelaide time, Instagram,
- * directions). Then a full-bleed band of the room, the fluted counter under the lit arches. Then
+ * directions). Then a full-bleed band: the ŚOLE shopfront, painted, the real logo on its sign. Then
  * the small print and back to top, and the demo note. Brass small-caps headings, cream links
  * whose underline draws in on hover; nothing else moves. Phones: the mark block, Explore and Visit
  * side by side, the band, the small print stacked.
@@ -120,9 +123,15 @@ export function Footer() {
         </div>
       </div>
 
-      {/* the room, edge to edge */}
-      <div className="ft-band" aria-hidden="true">
-        <Picture image={image("about-hero-land")} sizes="100vw" alt="" imgClassName="ft-band-img" />
+      {/* the shopfront, painted, edge to edge: 3:1 from 768px up, 3:2 on phones; the whole painting, never cropped */}
+      <div className="ft-band" aria-hidden="true" data-testid="footer-art">
+        <picture>
+          <source media="(min-width: 768px)" type="image/avif" srcSet={WIDE.map((w) => `/img/footer/sole-footer-3x1-${w}.avif ${w}w`).join(", ")} sizes="100vw" />
+          <source media="(min-width: 768px)" type="image/webp" srcSet={WIDE.map((w) => `/img/footer/sole-footer-3x1-${w}.webp ${w}w`).join(", ")} sizes="100vw" />
+          <source type="image/avif" srcSet={TALL.map((w) => `/img/footer/sole-footer-3x2-${w}.avif ${w}w`).join(", ")} sizes="100vw" />
+          <source type="image/webp" srcSet={TALL.map((w) => `/img/footer/sole-footer-3x2-${w}.webp ${w}w`).join(", ")} sizes="100vw" />
+          <img className="ft-band-img" src="/img/footer/sole-footer-3x2-768.webp" width={1536} height={1024} alt="" loading="lazy" decoding="async" />
+        </picture>
       </div>
 
       <div className="ft-in ft-in--bottom">

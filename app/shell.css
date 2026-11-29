@@ -27,19 +27,22 @@
   opacity: 0;
   clip-path: inset(12px 46% 12px 46% round 999px);
 }
+/* glass: translucent burgundy over a blur, so what passes under it reads as behind it */
 .nav-capsule {
   position: absolute;
-  top: 10px;
+  top: 12px;
   left: 50%;
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 8px 4px 4px;
+  gap: 2px;
+  height: 44px;
+  padding: 0 8px 0 2px;
+  border: 1px solid rgb(246 240 230 / 0.15);
   border-radius: 999px;
-  background: rgb(246 240 230 / 0.97);
-  box-shadow: 0 6px 20px -8px rgb(30 26 24 / 0.4), 0 0 0 1px rgb(132 100 58 / 0.25);
-  color: var(--burgundy);
+  background: var(--burgundy);
+  box-shadow: 0 8px 24px -10px rgb(0 0 0 / 0.55);
+  color: var(--ivory);
   opacity: 0;
   transform: translate3d(-50%, -8px, 0) scale(0.9);
   transition: opacity 0.3s var(--ease), transform 0.4s var(--ease-out);
@@ -50,22 +53,34 @@
   transform: translate3d(-50%, 0, 0);
   pointer-events: auto;
 }
-html:has(main.spot--stage) .nav-capsule {
-  background: rgb(26 6 9 / 0.95);
-  box-shadow: 0 6px 20px -8px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(217 181 122 / 0.3);
-  color: var(--ivory);
+/* the footer's links at the top of the screen: the capsule steps aside */
+.nav[data-aside] .nav-capsule {
+  opacity: 0;
+  transform: translate3d(-50%, -14px, 0) scale(0.92);
+  pointer-events: none;
+}
+@supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+  .nav-capsule {
+    background: rgb(91 18 32 / 0.62);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}
+.nav-capsule .cart-btn {
+  width: 40px;
+  height: 40px;
 }
 .nav-capsule-open {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   color: inherit;
 }
 .nav-capsule-mark {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
 }
 .nav-capsule-open:focus-visible {
   outline: 2px solid currentColor;
@@ -549,11 +564,12 @@ html:has(main.spot--stage) .nav-links {
   text-transform: uppercase;
   color: var(--gold-light);
 }
-/* the room, edge to edge: the counter and the arches kept whole */
+/* the painted shopfront, edge to edge, the whole painting: 3:1 (at 1920 the band is 640px tall); 3:2 on phones */
 .ft-band {
   aspect-ratio: 3 / 1;
   overflow: hidden;
   margin-top: clamp(48px, 6vw, 80px);
+  background: #e9b9a8;
 }
 .ft-band picture,
 .ft-band-img {
@@ -561,7 +577,6 @@ html:has(main.spot--stage) .nav-links {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 70%;
 }
 .ft-in--bottom {
   padding-top: 0;

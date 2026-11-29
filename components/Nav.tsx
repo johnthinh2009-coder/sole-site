@@ -115,6 +115,26 @@ export function Nav() {
   }, []);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
+  // the footer's links passing the top of the screen: the capsule steps aside, so it never covers one
+  const [under, setUnder] = useState(false);
+  useEffect(() => {
+    const links = document.querySelector("footer .ft-top");
+    if (!links) return;
+    // a strip the capsule's height (and a little) at the very top of the screen
+    let strip: IntersectionObserver | null = null;
+    const watch = () => {
+      strip?.disconnect();
+      strip = new IntersectionObserver(([entry]) => setUnder(entry.isIntersecting), { rootMargin: `0px 0px ${-(window.innerHeight - 64)}px 0px` });
+      strip.observe(links);
+    };
+    watch();
+    window.addEventListener("resize", watch);
+    return () => {
+      strip?.disconnect();
+      window.removeEventListener("resize", watch);
+    };
+  }, [pathname]);
+
   // the beam (and the card) over a link: read its place once, on the event
   const current = NAV_MAIN.find(({ href }) => isCurrent(pathname, href))?.href ?? null;
   const target = lit ?? current;
@@ -158,6 +178,7 @@ export function Nav() {
         className="nav"
         data-solid={solid || undefined}
         data-capsule={folded || undefined}
+        data-aside={(folded && under) || undefined}
         data-testid="site-nav"
         onMouseLeave={() => capsule && setExpanded(false)}
       >
