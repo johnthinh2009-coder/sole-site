@@ -917,3 +917,175 @@ html:has(.nav[data-hidden]) .mtool {
   }
 }
 
+
+/* ───────────────────────── Round 11: the menu on cream, easy to read ─────────────────────────
+   The list sits on a cream section; the category bar is a row of pill chips (the current one
+   filled burgundy), sticky under the top bar; the cards are white with a soft shadow, the name
+   and price in burgundy, the description in dark grey. The photos keep their top light. */
+
+.mapp {
+  position: relative;
+  background: #f3e8dc;
+  color: var(--ink);
+}
+/* the bar: cream, the chips in a row; on phones it scrolls sideways with snap, search and sort below */
+.mapp .mtool {
+  background-color: rgb(243 232 220 / 0.97);
+  border-bottom: 1px solid rgb(91 18 32 / 0.12);
+}
+html:has(.nav[data-capsule]) .mapp .mtool {
+  top: 0;
+}
+.mapp .mtool-inner {
+  gap: 10px 1.5rem;
+  padding-block: 12px;
+}
+.mapp .mtabs {
+  margin-left: 0;
+}
+.mapp .mtabs-row {
+  gap: 8px;
+  padding: 2px;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 2px;
+}
+.mapp .mtabs-row li {
+  scroll-snap-align: start;
+}
+.mapp .mtab {
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgb(91 18 32 / 0.45);
+  background: transparent;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--burgundy);
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.mapp .mtab::after {
+  display: none;
+}
+.mapp .mtab:hover:not(:disabled) {
+  background: rgb(91 18 32 / 0.08);
+  color: var(--burgundy);
+}
+.mapp .mtab[aria-current] {
+  background: var(--burgundy);
+  color: var(--ivory);
+}
+.mapp .mtab:focus-visible {
+  outline: 2px solid var(--burgundy);
+  outline-offset: 2px;
+}
+.mapp .msearch-input,
+.mapp .msort select {
+  color: var(--ink);
+  border-color: rgb(91 18 32 / 0.3);
+}
+.mapp .msearch-input::placeholder {
+  color: rgb(30 26 24 / 0.55);
+}
+.mapp .msearch-icon,
+.mapp .msort {
+  color: var(--burgundy);
+  stroke: var(--burgundy);
+}
+.mapp .msort option {
+  background: #fffaf3;
+  color: var(--ink);
+}
+.mapp .mcount,
+.mapp .note {
+  color: rgb(30 26 24 / 0.72);
+}
+.mapp .mgroup-head {
+  border-bottom-color: rgb(91 18 32 / 0.15);
+}
+.mapp .mgroup-title {
+  color: var(--burgundy);
+}
+.mapp .tiles-sub {
+  color: var(--gold-deep);
+}
+.mapp .mlist {
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+}
+/* a card: white, a soft shadow */
+.mapp .tile {
+  padding: 8px 8px 14px;
+  border-radius: 16px;
+  background: #fffdf9;
+  box-shadow: 0 1px 2px rgb(91 18 32 / 0.06), 0 10px 24px -14px rgb(91 18 32 / 0.28);
+}
+.mapp .tile-body {
+  padding-inline: 4px;
+}
+.mapp .tile-line,
+.mapp .tile-open,
+.mapp .tile-price {
+  color: var(--burgundy);
+}
+.mapp .tile-open:hover {
+  color: var(--burgundy-deep);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.mapp .tile-desc {
+  color: #4a413c;
+}
+.mapp .tile-cat {
+  color: var(--gold-deep);
+}
+.mapp .tile-hit {
+  background: rgb(176 141 87 / 0.3);
+}
+/* the + : burgundy with a cream icon */
+.mapp .add-round {
+  color: var(--ivory);
+}
+.mapp .add-round::before {
+  background: var(--burgundy);
+  box-shadow: 0 2px 8px rgb(91 18 32 / 0.35);
+}
+.mapp .add-round:focus-visible {
+  outline-color: var(--burgundy);
+}
+/* no photo: a soft cream-to-blush ground, the name in burgundy */
+.mapp .tile[data-photo="false"] .tile-img {
+  background: linear-gradient(160deg, #fbf3ea 0%, #f1dcd2 55%, #e6c3bd 100%);
+}
+.mapp .tile[data-photo="false"] .tile-img::before {
+  display: none;
+}
+.mapp .tile-type {
+  background: none;
+}
+.mapp .tile-type-name {
+  color: var(--burgundy);
+}
+.mapp .tile-type-cat {
+  color: var(--gold-deep);
+}
+.mapp .tile[data-photo="false"] .tile-cone {
+  background: radial-gradient(ellipse 32% 105% at 50% -6%, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.2) 55%, rgb(255 255 255 / 0) 100%);
+}
+.mapp .mempty,
+.mapp .mempty * {
+  color: var(--ink);
+}
+@media (max-width: 899px) {
+  .mapp .mtabs {
+    width: 100%;
+  }
+  .mapp .mtool-end {
+    width: 100%;
+  }
+}
+.mapp .tile-type {
+  padding: 12px 12px 58px;
+}

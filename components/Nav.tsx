@@ -178,7 +178,7 @@ export function Nav() {
         className="nav"
         data-solid={solid || undefined}
         data-capsule={folded || undefined}
-        data-aside={(folded && under) || undefined}
+        data-aside={(folded && (under || pathname.startsWith("/menu"))) || undefined}
         data-testid="site-nav"
         onMouseLeave={() => capsule && setExpanded(false)}
       >
