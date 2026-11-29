@@ -150,6 +150,14 @@ export const societyActions = {
     cardStore.set(after);
     stampLogStore.set(EMPTY_LOG);
   },
+  /** demo: n visits at once; stamps fill up to the card's eight, lifetime visits (the tier) keep counting */
+  addVisits: (n: number) => {
+    const before = cardStore.get();
+    const stamps = Math.min(target, before.stamps + n);
+    cardStore.set({ ...before, stamps, visits: before.visits + n });
+    const log = alignStampLog(stampLogStore.get(), before.stamps, stampFallback);
+    stampLogStore.set([...log, ...Array.from({ length: stamps - before.stamps }, (_, i) => stampFallback(before.stamps + i))]);
+  },
   /** demo tools */
   undo: () => {
     const after = removeStamp(cardStore.get());

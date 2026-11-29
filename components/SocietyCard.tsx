@@ -218,6 +218,20 @@ export function SocietyCard() {
         </p>
       </div>
 
+      {/* demo: one row of small buttons under the card */}
+      <div className="soc-quick" role="group" aria-label="Demo" data-testid="demo-row">
+        <span className="soc-quick-label">Demo</span>
+        <button type="button" className="soc-quick-btn" onClick={() => (ready ? demo(() => societyActions.addVisits(1)) : addVisit())} disabled={busy} data-testid="demo-plus-one">
+          +1 stamp
+        </button>
+        <button type="button" className="soc-quick-btn" onClick={() => demo(() => societyActions.addVisits(5))} disabled={busy} data-testid="demo-plus-five">
+          +5
+        </button>
+        <button type="button" className="soc-quick-btn" onClick={() => demo(societyActions.reset)} disabled={busy} data-testid="demo-reset">
+          Reset
+        </button>
+      </div>
+
       <WalletPass name={holder} number={number} stamps={card.stamps} of={STAMPS_FOR_REWARD} tier={shownTier} />
 
       {/* demo tools: tucked into the corner, closed until asked for */}

@@ -336,6 +336,67 @@
   line-height: 48px;
   color: #fff;
 }
+/* the official badge: 48px tall, its own clear space around it */
+.wallet-badge {
+  display: block;
+  padding: 0;
+  border-radius: 24px;
+  line-height: 0;
+}
+.wallet-badge img {
+  display: block;
+  width: auto;
+  height: 48px;
+}
+.wallet-badge:focus-visible {
+  outline: 2px solid var(--sand);
+  outline-offset: 4px;
+}
+@media (max-width: 519px) {
+  .wallet-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+/* the demo row: small buttons under the card */
+.soc-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 1.2rem;
+}
+.soc-quick-label {
+  margin-right: 4px;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgb(246 240 230 / 0.6);
+}
+.soc-quick-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgb(246 240 230 / 0.35);
+  font-size: 0.85rem;
+  color: var(--ivory);
+  transition: background-color 0.2s var(--ease), transform 0.15s var(--ease);
+}
+.soc-quick-btn:hover:not(:disabled) {
+  background: rgb(246 240 230 / 0.1);
+}
+.soc-quick-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.soc-quick-btn:disabled {
+  opacity: 0.45;
+}
+.soc-quick-btn:focus-visible {
+  outline: 2px solid var(--sand);
+  outline-offset: 2px;
+}
 .wallet-btn-small {
   font-size: 0.72rem;
   font-weight: 400;

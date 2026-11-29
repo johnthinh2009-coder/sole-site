@@ -29,9 +29,9 @@ function Qr({ value }: { value: string }) {
  * the member's name, stamps x/8 and a QR code for the counter. No real pass is made: a .pkpass needs an Apple Developer certificate and
  * a signing server, which this front-end demo does not have.
  *
- * The buttons are plain text buttons in the wallets' black. The official "Add to Apple Wallet" and
- * "Add to Google Wallet" badge artwork must be used unaltered and comes from Apple and Google
- * under their guidelines; drop it in here (public/wallet/) once it has been downloaded from them.
+ * Google: the official "Add to Google Wallet" button (public/wallet), unaltered. Apple: a plain
+ * text button until the official "Add to Apple Wallet" badge (downloaded from Apple under its
+ * licence) is dropped into public/wallet/.
  */
 export function WalletPass({ name, number, stamps, of, tier = "member" }: { name: string; number: string; stamps: number; of: number; tier?: "member" | "gold" | "noir" }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -42,8 +42,10 @@ export function WalletPass({ name, number, stamps, of, tier = "member" }: { name
         <button type="button" className="wallet-btn" onClick={open} data-testid="wallet-apple">
           <span className="wallet-btn-small">Add to</span> Apple Wallet
         </button>
-        <button type="button" className="wallet-btn" onClick={open} data-testid="wallet-google">
-          <span className="wallet-btn-small">Add to</span> Google Wallet
+        {/* the official Google Wallet button, unaltered (Google Wallet brand guidelines) */}
+        <button type="button" className="wallet-badge" onClick={open} data-testid="wallet-google" aria-label="Add to Google Wallet">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/wallet/add-to-google-wallet.svg" width={272} height={48} alt="" />
         </button>
       </div>
       <dialog ref={dialog} className="wpass-dialog" aria-labelledby="wpass-title" data-testid="pass-preview" onClick={(event) => event.target === dialog.current && dialog.current?.close()}>
