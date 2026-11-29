@@ -23,7 +23,8 @@
   width: 100%;
   max-width: calc(1800px + var(--pad) * 2);
   margin-inline: auto;
-  padding: clamp(1rem, 3svh, 2.4rem) var(--pad) clamp(2rem, 5svh, 3.5rem);
+  /* at least 24px under the header */
+  padding: max(32px, 3svh) var(--pad) clamp(2rem, 5svh, 3.5rem);
 }
 .cupgate-body {
   display: grid;
@@ -229,18 +230,25 @@
   top: 4%;
   height: 92%;
   z-index: 2;
-  padding: 8% 8% 0;
+  padding: 0 8%;
   container-type: inline-size;
   border-radius: 4px;
   background: #fbf7ef;
   box-shadow: 0 0 0 1px rgb(120 90 60 / 0.14), 0 12px 26px -14px rgb(0 0 0 / 0.5);
   opacity: 0;
 }
+/* the writing sits centred in the part of the letter that is out of the envelope (its top 58%) */
 .inv-ink {
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 58%;
   display: grid;
-  gap: 0.35em;
+  align-content: center;
+  gap: 0.3em;
   /* fits the longest line: smaller as it grows, two lines at most for any one */
-  font-size: clamp(12px, calc(172cqw / var(--len, 12)), 8cqw);
+  font-size: clamp(11px, calc(150cqw / var(--len, 12)), 6.6cqw);
 }
 .inv-ink-line {
   max-height: 2.5em;
@@ -288,8 +296,12 @@
     transform: translate3d(6%, 4%, 0) rotate(3deg);
   }
 }
-.inv:is([data-letter], [data-state="open"]) .inv-env {
-  translate: 0 14%;
+/* room above the envelope is kept for the letter (and the card) at all times: nothing moves when it
+   comes out, and the box clips at its top edge, so nothing ever rises over the header */
+.inv {
+  --ew: min(43vw, 700px);
+  padding-top: calc(var(--ew) * 0.36);
+  clip-path: inset(0 -100vw -100vw -100vw);
 }
 .inv:is([data-letter], [data-state="open"]) .inv-flap {
   animation: inv-open 0.6s cubic-bezier(0.4, 0, 0.3, 1) 0.3s forwards;
@@ -304,7 +316,7 @@
   }
   to {
     opacity: 1;
-    transform: translate3d(0, -60%, 0);
+    transform: translate3d(0, -58%, 0);
   }
 }
 /* success: the letter folds back in, then the member card comes out */
@@ -314,7 +326,7 @@
 @keyframes inv-letter-back {
   from {
     opacity: 1;
-    transform: translate3d(0, -60%, 0);
+    transform: translate3d(0, -58%, 0);
   }
   80% {
     opacity: 1;
@@ -458,13 +470,8 @@
   .inv-env {
     width: 92vw;
   }
-  /* the envelope sits right under the nav: more room above it when it opens */
-  /* the envelope sits right under the nav: room above it is kept for the letter and the card */
   .inv {
-    padding-top: 30vw;
-  }
-  .inv:is([data-letter], [data-state="open"]) .inv-env {
-    translate: none;
+    --ew: 92vw;
   }
   .inv[data-state="open"] .inv-card {
     animation-name: inv-card-sm;
@@ -476,7 +483,7 @@
     }
     to {
       opacity: 1;
-      transform: translate3d(0, -40%, 0);
+      transform: translate3d(0, -58%, 0);
     }
   }
   .cupgate-body {
@@ -511,7 +518,7 @@
   .inv[data-letter] .inv-letter {
     animation: none;
     opacity: 1;
-    transform: translate3d(0, -60%, 0);
+    transform: translate3d(0, -58%, 0);
   }
   .inv[data-letter][data-state="open"] .inv-letter {
     animation: none;
