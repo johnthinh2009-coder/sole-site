@@ -23,15 +23,28 @@ test.describe("/login and /signup: the wax-sealed Society invitation", () => {
     await page.getByLabel("Email").fill("luong.nguyen46@example.com");
     await expect(initials(page)).toHaveText("LN");
     expect(await initials(page).evaluate((el) => getComputedStyle(el).animationName)).toBe("inv-press");
+    // one word: its first two letters
+    await page.getByLabel("Email").fill("johnthinh@example.com");
+    await expect(initials(page)).toHaveText("JO");
     await page.getByLabel("Email").fill("ada@example.com");
-    await expect(initials(page)).toHaveText("A");
+    await expect(initials(page)).toHaveText("AD");
+    // the letter is out: the seal split, the flap open, "Dear ada," and the line, written as typed
+    await expect(page.getByTestId("invitation")).toHaveAttribute("data-letter", "true");
+    await expect(page.locator(".inv-piece")).toHaveCount(3);
+    await expect(page.locator(".inv-piece--a")).toHaveCSS("animation-name", "inv-split-a");
+    await expect(page.locator(".inv-flap")).toHaveCSS("animation-name", "inv-open");
+    await expect(page.getByTestId("letter")).toHaveCSS("animation-name", "inv-letter-up");
+    await expect(page.getByTestId("letter-line-0")).toHaveText("Dear ada,");
+    await expect(page.getByTestId("letter-line-1")).toHaveText("Your table at ŚOLE is waiting.");
+    expect(await page.getByTestId("letter-line-0").locator(".hand-g").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("hand-write");
     await page.getByLabel("Password").fill("secret-words-99");
+    // the password: one ink star a letter
+    await expect(page.getByTestId("letter-line-2")).toHaveText("Signed: ✱✱✱✱✱✱✱✱✱✱✱✱✱✱✱");
     // nothing of the email beyond those letters, nothing of the password, anywhere on the visual
     const visual = await page.getByTestId("invitation").innerText();
     expect(visual).not.toMatch(/ada@|example|secret/i);
-    // the seal warms while the password is in focus
+    // the password in focus: the state is warm (the seal's glow stays off while the letter is out)
     await expect(page.getByTestId("invitation")).toHaveAttribute("data-state", "warm");
-    await expect(page.locator(".inv-warm")).toHaveCSS("animation-name", "inv-warm");
     await page.getByLabel("Email").focus();
     await expect(page.getByTestId("invitation")).toHaveAttribute("data-state", "rest");
   });
@@ -43,6 +56,7 @@ test.describe("/login and /signup: the wax-sealed Society invitation", () => {
     await expect(page.getByTestId("invite-line")).toHaveText("You’re invited");
     await expect(initials(page)).toHaveText("+");
     await page.getByLabel("Your name").fill("Luong Nguyen");
+    await expect(page.getByTestId("letter-line-0")).toHaveText("You’re invited, Luong.");
     await page.getByLabel("Email").fill("luong.nguyen46@example.com");
     await expect(initials(page)).toHaveText("LN");
     await page.getByLabel("Password").fill("demo-pass-123");
@@ -50,6 +64,8 @@ test.describe("/login and /signup: the wax-sealed Society invitation", () => {
     await expect(page.getByTestId("invitation")).toHaveAttribute("data-state", "open");
     await expect(page.locator(".inv-piece")).toHaveCount(3);
     await expect(page.locator(".inv-piece--a")).toHaveCSS("animation-name", "inv-fall-a");
+    // the letter folds back in before the card comes out
+    await expect(page.getByTestId("letter")).toHaveCSS("animation-name", "inv-letter-back");
     await expect(page.locator(".inv-flap")).toHaveCSS("animation-name", "inv-open");
     const card = page.getByTestId("member-card");
     await expect(card).toHaveCSS("animation-name", "inv-card");
@@ -92,7 +108,9 @@ test.describe("/login and /signup: the wax-sealed Society invitation", () => {
     await page.getByLabel("Password").fill("wrong-password");
     await page.getByTestId("login-submit").click();
     await expect(page.getByTestId("invitation")).toHaveAttribute("data-state", "error");
-    await expect(page.getByTestId("envelope")).toHaveCSS("animation-name", "inv-shake");
+    // the envelope (and the letter in it) shakes once; the ink smudges a little
+    await expect.poll(() => page.getByTestId("envelope").evaluate((el) => el.getAnimations().length)).toBeGreaterThan(0);
+    expect(await page.getByTestId("letter-line-0").evaluate((el) => getComputedStyle(el).textShadow)).not.toBe("none");
     const error = page.getByTestId("error-form");
     await expect(error).toBeVisible();
     expect(await error.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
@@ -109,7 +127,7 @@ test.describe("/login and /signup: the wax-sealed Society invitation", () => {
     await page.getByTestId("signup-submit").click();
     for (const field of ["email", "password"]) await expect(page.getByTestId(`error-${field}`)).toBeVisible();
     await expect(page.getByTestId("error-email")).toHaveText("Enter a valid email address.");
-    await expect(page.getByTestId("envelope")).toHaveCSS("animation-name", "inv-shake");
+    await expect(page.getByTestId("invitation")).toHaveAttribute("data-state", "error");
     await expect(page.locator(".gate-fields .note")).toContainText("saved in this browser only");
     const users = await page.evaluate(() => localStorage.getItem("sole.users.v1"));
     expect(users === null || JSON.parse(users).length === 0).toBe(true);

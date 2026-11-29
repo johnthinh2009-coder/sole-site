@@ -190,4 +190,29 @@ test.describe("/society: The ŚOLE Society", () => {
     expect(await page.getByTestId("stamp-1").evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
     await context.close();
   });
+  test("a small Demo row under the card: +1 presses a stamp, +5 adds five and plays the tier-up when it crosses into Gold, Reset clears it; the official Google Wallet button", async ({ page }) => {
+    const row = page.getByTestId("demo-row");
+    await expect(row).toContainText("Demo");
+    await page.getByTestId("demo-plus-one").click();
+    await expect(page.getByTestId("stamps")).toHaveAttribute("data-stamps", "1");
+    await expect(page.getByTestId("tier-line")).toContainText("1 visit");
+    for (let i = 0; i < 3; i++) {
+      await page.getByTestId("demo-plus-five").click();
+      await page.waitForTimeout(150);
+    }
+    // 16 visits: Gold
+    await expect(page.getByTestId("tier-sweep")).toHaveCount(1);
+    await expect(page.getByTestId("tier-welcome")).toHaveText("Welcome to Gold.", { timeout: 5000 });
+    await page.getByTestId("demo-reset").click();
+    await expect(page.getByTestId("stamps")).toHaveAttribute("data-stamps", "0");
+    await expect(page.getByTestId("tier-line")).toContainText("0 visits");
+    // saved in this browser
+    await page.getByTestId("demo-plus-one").click();
+    await page.reload();
+    await expect(page.getByTestId("stamps")).toHaveAttribute("data-stamps", "1");
+    // the official button, unaltered, 48px tall
+    const google = page.getByTestId("wallet-google").locator("img");
+    await expect(google).toHaveAttribute("src", "/wallet/add-to-google-wallet.svg");
+    expect(Math.round((await google.boundingBox())!.height)).toBe(48);
+  });
 });

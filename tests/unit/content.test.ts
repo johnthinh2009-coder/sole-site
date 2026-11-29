@@ -38,7 +38,8 @@ describe("the content layer", () => {
     expect(site.book.quoted).toBe("Quote requested");
     expect(site.society.steps).toEqual(["Order", "Get sealed", "Eighth one's on us."]);
     expect(site.society.title).toBe("The ŚOLE Society.");
-    expect(site.auth).toEqual({ login: "Welcome back.", signup: "Your first stamp is on us." });
+    expect(site.auth).toMatchObject({ login: "Welcome back.", signup: "Your first stamp is on us." });
+    expect(site.auth.letter).toEqual({ dear: "Dear {name},", line: "Your table at ŚOLE is waiting.", invite: "You’re invited, {name}.", signed: "Signed: " });
     expect(site.about.captions).toEqual(["The pendants", "The cups", "The pour", "The counter"]);
     expect(site.about.close).toBe("Find us in St Clair.");
     expect(site.about.quote).toBe("The best moments happen around a table.");

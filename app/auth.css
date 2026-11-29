@@ -263,6 +263,31 @@
 .inv[data-letter] .inv-warm {
   display: none;
 }
+/* the seal splits: its pieces part a little and stay on the envelope, the initials still readable */
+.inv[data-letter]:not([data-state="open"]) .inv-piece--a {
+  animation: inv-split-a 0.5s var(--ease-out) 0.05s forwards;
+}
+.inv[data-letter]:not([data-state="open"]) .inv-piece--b {
+  animation: inv-split-b 0.5s var(--ease-out) 0.05s forwards;
+}
+.inv[data-letter]:not([data-state="open"]) .inv-piece--c {
+  animation: inv-split-c 0.5s var(--ease-out) 0.05s forwards;
+}
+@keyframes inv-split-a {
+  to {
+    transform: translate3d(-7%, 2%, 0) rotate(-6deg);
+  }
+}
+@keyframes inv-split-b {
+  to {
+    transform: translate3d(7%, -3%, 0) rotate(5deg);
+  }
+}
+@keyframes inv-split-c {
+  to {
+    transform: translate3d(6%, 4%, 0) rotate(3deg);
+  }
+}
 .inv:is([data-letter], [data-state="open"]) .inv-env {
   translate: 0 14%;
 }
@@ -476,8 +501,11 @@
     transform: rotateX(178deg);
     z-index: 1;
   }
-  .inv:is([data-letter], [data-state="open"]) .inv-piece {
+  .inv[data-state="open"] .inv-piece {
     display: none;
+  }
+  .inv[data-letter] .inv-piece {
+    animation: none;
   }
   /* the letter is simply out; the words appear without the pen */
   .inv[data-letter] .inv-letter {

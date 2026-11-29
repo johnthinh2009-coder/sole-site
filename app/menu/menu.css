@@ -342,20 +342,31 @@ html:has(.nav[data-hidden]) .mtool {
 /* the + over the photo's bottom-right corner */
 .tile-add {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
+  right: 8px;
+  bottom: 8px;
   z-index: 2;
 }
+/* a 40px circle in a 44px touch target */
 .add-round {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--burgundy);
+  transition: transform 0.2s var(--ease);
+}
+.add-round::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
   border-radius: 50%;
   background: var(--sand);
-  color: var(--burgundy);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
-  transition: transform 0.2s var(--ease);
+}
+.add-round svg {
+  position: relative;
 }
 .add-round:hover {
   transform: scale(1.06);
@@ -463,7 +474,7 @@ html:has(.nav[data-hidden]) .mtool {
 }
 .tile-open {
   min-width: 0;
-  min-height: 28px;
+  min-height: 32px;
   overflow: hidden;
   text-align: left;
   text-overflow: ellipsis;

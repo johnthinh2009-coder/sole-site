@@ -91,7 +91,8 @@ export function Invitation({
     );
   }, [state, attempt]);
   const mark = initials || (signup ? "+" : "Ś");
-  const seal = (
+  // the seal (only the first copy carries the test id; the split halves are copies of it)
+  const sealOf = (main: boolean) => (
     <svg className="inv-seal-svg" viewBox="0 0 160 160" aria-hidden="true">
       <defs>
         <radialGradient id={`${id}-wax`} cx="42%" cy="38%" r="70%">
@@ -120,12 +121,13 @@ export function Invitation({
       <path d={WAX} fill={`url(#${id}-wax)`} />
       <circle cx="80" cy="80" r="52" fill="none" stroke="#3e0a14" strokeWidth="3" opacity="0.7" />
       <circle cx="80" cy="80" r="49" fill="none" stroke="#a63a4c" strokeWidth="1" opacity="0.5" />
-      <text key={mark} className="inv-mono" x="80" y="80" dy="0.35em" textAnchor="middle" fill="#4a0c18" filter={`url(#${id}-press)`} data-testid="seal-initials">
+      <text key={mark} className="inv-mono" x="80" y="80" dy="0.35em" textAnchor="middle" fill="#4a0c18" filter={`url(#${id}-press)`} data-testid={main ? "seal-initials" : undefined}>
         {mark}
       </text>
       <path d={WAX} fill={`url(#${id}-gloss)`} />
     </svg>
   );
+  const seal = sealOf(true);
   return (
     <div className="inv" data-state={state} data-signup={signup || undefined} data-letter={letter || undefined} data-testid="invitation">
       <Spotlight as="span" variant="object" className="inv-light" />
@@ -177,9 +179,9 @@ export function Invitation({
           <span className="inv-warm" aria-hidden="true" />
           {state === "open" || letter ? (
             <>
-              <span className="inv-piece inv-piece--a">{seal}</span>
-              <span className="inv-piece inv-piece--b">{seal}</span>
-              <span className="inv-piece inv-piece--c">{seal}</span>
+              <span className="inv-piece inv-piece--a">{sealOf(true)}</span>
+              <span className="inv-piece inv-piece--b">{sealOf(false)}</span>
+              <span className="inv-piece inv-piece--c">{sealOf(false)}</span>
             </>
           ) : (
             seal

@@ -55,8 +55,11 @@ export function Footer() {
             </Link>
             <p className="ft-motto">
               {/* one sentence a line */}
-              {f.motto.split(/(?<=\.) /).map((line) => (
-                <span key={line}>{line}</span>
+              {f.motto.split(/(?<=\.) /).map((line, i) => (
+                <span key={line}>
+                  {i > 0 && " "}
+                  {line}
+                </span>
               ))}
             </p>
           </div>

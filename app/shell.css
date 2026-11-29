@@ -415,7 +415,10 @@ html:has(main.spot--stage) .nav .cart-count {
     font-size: 21px;
   }
   .ft-link {
-    min-height: 36px;
+    min-height: 44px;
+  }
+  .ft-list {
+    gap: 0;
   }
   .ft-bottom {
     flex-direction: column;

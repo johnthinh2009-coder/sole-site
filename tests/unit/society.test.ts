@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { letterName, monogram } from "@/components/Invitation";
 import {
   STAMPS_FOR_REWARD,
   addStamp,
@@ -78,5 +79,19 @@ describe("ŚOLE Society rules", () => {
     // a stamp is a visit; redeeming never takes visits away; undo does
     expect(addStamp(emptyCard).visits).toBe(1);
     expect(removeStamp(addStamp(emptyCard)).visits).toBe(0);
+  });
+});
+
+
+describe("the seal and the letter", () => {
+  it("takes two initials from the email's local part only", () => {
+    expect(monogram("johnthinh@example.com")).toBe("JO");
+    expect(monogram("luong.nguyen46@example.com")).toBe("LN");
+    expect(monogram("ada@example.com")).toBe("AD");
+    expect(monogram("")).toBe("");
+  });
+  it("names the letter with only what comes before the @", () => {
+    expect(letterName("ada.l@example.com")).toBe("ada.l");
+    expect(letterName("a-very-long-local-part-indeed@example.com")).toBe("a-very-long-local-part-…");
   });
 });

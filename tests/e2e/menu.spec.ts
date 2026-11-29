@@ -43,7 +43,7 @@ test.describe("/menu", () => {
     await expect(page.getByTestId("tab-deli")).toHaveAttribute("aria-current", "true");
   });
 
-  test("the gallery spotlight: each dish in darkness under its own beam; hover brightens and tightens it, lifts the dish 4px, pops the sticker, dims the others", async ({ page }) => {
+  test("compact cards: a square photo (or a burgundy name tile), name and price on one line, one line of description, a round + over the photo; five to a row; hover: the photo comes closer and a warm glow", async ({ page }) => {
     await page.goto("/menu/");
     await ready(page);
     const tiles = page.locator(".mlist .tile");
@@ -51,61 +51,56 @@ test.describe("/menu", () => {
     await expect(page.locator('.mlist .tile[data-photo="true"]')).toHaveCount(12);
     // the page is the dark stage
     expect(await page.locator("main.mpage").evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/radial-gradient\(.*rgb\(42, 10, 16\).*rgb\(26, 6, 9\)/);
-    // a beam and a pool in every niche
-    await expect(page.locator(".mlist .nt-spot .spot-cone")).toHaveCount(30);
-    await expect(page.locator(".mlist .nt-spot .spot-pool")).toHaveCount(30);
-    // four to a row on desktop
-    const tops = await page.locator("#coffee .tile").evaluateAll((els) => els.slice(0, 5).map((el) => Math.round(el.getBoundingClientRect().top)));
-    expect(new Set(tops.slice(0, 4)).size).toBe(1);
-    expect(tops[4]).toBeGreaterThan(tops[0]);
-    // every card has its name, description, price and + Add
+    // no arches, no beams, no stickers on the cards
+    await expect(page.locator(".mlist .nt-arch, .mlist .spot-cone, .mlist .tile-sticker")).toHaveCount(0);
+    // five to a row on desktop, 20px apart
+    const tops = await page.locator("#coffee .tile").evaluateAll((els) => els.slice(0, 6).map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(new Set(tops.slice(0, 5)).size).toBe(1);
+    expect(tops[5]).toBeGreaterThan(tops[0]);
+    expect(await page.locator("#coffee .tiles").evaluate((el) => getComputedStyle(el).columnGap)).toBe("20px");
+    // the picture: square, rounded 14px, about 200px
+    const img = page.locator('[data-item="coffee--cappuccino"] .tile-img');
+    const box = (await img.boundingBox())!;
+    expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+    expect(box.width).toBeGreaterThan(180);
+    expect(await img.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("14px");
+    await expect(img.locator("img")).toHaveAttribute("src", /niche-cappuccino/);
+    // every card: name and price on one line, one line of description, a 40px round +
     for (const tile of await tiles.all()) {
-      await expect(tile.locator(".tile-name")).not.toBeEmpty();
-      await expect(tile.locator(".tile-desc")).not.toBeEmpty();
+      await expect(tile.locator(".tile-open")).not.toBeEmpty();
       await expect(tile.locator(".tile-price")).toHaveText(/^\$\d+\.\d{2}$/);
-      await expect(tile.locator(".tile-add")).toHaveText("Add");
+      await expect(tile.locator(".tile-desc")).not.toBeEmpty();
     }
-    // the words in ivory and sand, + ADD burgundy on sand
     const first = tiles.first();
-    expect(await first.locator(".tile-name").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(246, 240, 230)");
-    expect(await first.locator(".tile-price").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(217, 181, 122)");
-    expect(await first.locator(".tile-add").evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color])).toEqual(["rgb(217, 181, 122)", "rgb(91, 18, 32)"]);
-    const cappuccino = page.locator('[data-item="coffee--cappuccino"]');
-    await expect(cappuccino.locator(".nt-arch img")).toHaveAttribute("src", /niche-cappuccino-tile/);
-    // no photo: a dark arch (no white box), the name large in ivory in the beam, the price beneath
-    const flat = page.locator('[data-item="coffee--flat-white"] .nt-arch--type');
-    expect(await flat.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/rgb\(35, 9, 16\)/);
-    expect(await flat.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).not.toBe("0px");
-    expect(await flat.locator(".nt-type-name").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(246, 240, 230)");
-    await expect(flat.locator(".nt-type-name")).toHaveText("Flat White");
-    await expect(flat.locator(".nt-type-price")).toHaveText("$5.50");
-    expect(await flat.locator(".nt-type-name").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/oswald/i);
-    // each category has its own sticker, hidden until hover
-    await expect(cappuccino.locator(".tile-sticker img")).toHaveAttribute("src", /sticker-moka/);
-    await expect(page.locator('[data-item="bar--aperol-spritz"] .tile-sticker img')).toHaveAttribute("src", /sticker-spritz/);
-    const scale = () => cappuccino.locator(".tile-sticker").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
-    expect(await scale()).toBeLessThan(0.5);
-    const beam = () => cappuccino.locator(".nt-spot .spot-cone").evaluate((el) => [Number(getComputedStyle(el).opacity), new DOMMatrix(getComputedStyle(el).transform).a]);
-    const [restO, restS] = await beam();
-    await cappuccino.locator(".tile-arch-btn").hover();
-    // brighter and tighter
-    await expect.poll(async () => (await beam())[0]).toBeGreaterThan(restO);
-    await expect.poll(async () => (await beam())[1]).toBeLessThan(restS);
-    // the other dishes step back to 70%
-    await expect.poll(() => page.locator('[data-item="coffee--espresso"]').evaluate((el) => getComputedStyle(el).opacity)).toBe("0.7");
-    expect(await cappuccino.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
-    // the arch light runs round once
-    await expect(cappuccino.locator(".arch-led-run")).toHaveCSS("animation-name", "arch-run");
-    await expect.poll(() => cappuccino.locator(".nt-arch").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42)).toBe(-4);
-    await expect.poll(async () => Math.hypot(...(await cappuccino.locator(".tile-sticker").evaluate((el) => { const m = new DOMMatrix(getComputedStyle(el).transform); return [m.a, m.b]; })))).toBeCloseTo(1, 2);
+    const [name, price] = [(await first.locator(".tile-open").boundingBox())!, (await first.locator(".tile-price").boundingBox())!];
+    expect(Math.abs(name.y + name.height / 2 - (price.y + price.height / 2))).toBeLessThan(6);
+    expect(await first.locator(".tile-desc").evaluate((el) => [getComputedStyle(el).whiteSpace, getComputedStyle(el).textOverflow])).toEqual(["nowrap", "ellipsis"]);
+    const add = first.locator(".tile-add");
+    // a 40px circle inside a 44px touch target
+    expect(await add.evaluate((el) => [el.getBoundingClientRect().width, getComputedStyle(el, "::before").inset, getComputedStyle(el, "::before").borderTopLeftRadius])).toEqual([44, "2px", "50%"]);
+    await expect(add).toHaveAttribute("aria-label", /^Add .+ to your order$/);
+    // no photo: the name in the display font on burgundy, a small category label
+    const flat = page.locator('[data-item="coffee--flat-white"] .tile-type');
+    expect(await flat.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(91, 18, 32)");
+    await expect(flat.locator(".tile-type-name")).toHaveText("Flat White");
+    expect(await flat.locator(".tile-type-name").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/cormorant/i);
+    await expect(flat.locator(".tile-type-cat")).toHaveText(/coffee/i);
+    // hover: the photo scales by 4% and the warm glow comes up
+    const scale = () => img.locator("img").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+    const rest = await scale();
+    const glow = () => img.evaluate((el) => Number(getComputedStyle(el, "::after").opacity));
+    expect(await glow()).toBe(0);
+    await img.hover();
+    await expect.poll(async () => (await scale()) / rest).toBeCloseTo(1.04, 2);
+    await expect.poll(glow).toBe(1);
     // nothing says "photo coming soon", and no auto badges
     await expect(page.locator(".mapp")).not.toContainText(/coming soon|new|popular/i);
   });
 
-  test("a click zooms the arch into the drawer (FLIP)", async ({ page }) => {
+  test("a click zooms the photo into the drawer (FLIP)", async ({ page }) => {
     await page.goto("/menu/");
     await ready(page);
-    const tile = page.locator('[data-item="coffee--cappuccino"] .nt-arch');
+    const tile = page.locator('[data-item="coffee--cappuccino"] .tile-img');
     await tile.scrollIntoViewIfNeeded();
     const from = (await tile.boundingBox())!;
     await page.getByTestId("open-coffee--cappuccino").click();
@@ -141,7 +136,7 @@ test.describe("/menu", () => {
     await expect(page.getByTestId("menu-flat").locator(".tile")).toHaveCount(3);
     await page.goto("/menu/?q=spritz&sort=price-desc");
     await ready(page);
-    await expect(page.getByTestId("menu-flat").locator(".tile-name")).toHaveText(["Aperol Spritz", "Limoncello Spritz"]);
+    await expect(page.getByTestId("menu-flat").locator(".tile-open")).toHaveText(["Aperol Spritz", "Limoncello Spritz"]);
   });
 
   test("the item drawer: quantity, Add to order, Esc, and a deep link", async ({ page }) => {
@@ -175,17 +170,34 @@ test.describe("/menu", () => {
     await expect(host).toContainText("Functions & catering");
     await expect(host).toHaveAttribute("href", "/book/?type=function");
     await expect(page.locator(".mnote")).toContainText("Sample menu — our full menu is coming soon.");
+    // it opens from a line as it scrolls in, the title letters rise, then the arrow
+    await expect(host).toHaveAttribute("data-in", "wait");
+    await host.scrollIntoViewIfNeeded();
+    await expect(host).toHaveAttribute("data-in", "go");
+    await expect(host).toHaveCSS("animation-name", "mh-open");
+    await expect(host.locator(".mh-ch").first()).toHaveCSS("animation-name", "mh-rise");
+    // hover: the marquee runs, three of the crew peek up (one a spritz)
+    await page.waitForTimeout(1300);
+    await host.hover();
+    await expect(host.locator(".mh-track")).toHaveCSS("animation-name", "mh-marquee");
+    await expect.poll(() => host.locator(".mh-marquee").evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    await expect(host.locator(".mh-cup")).toHaveCount(3);
+    await expect(host.locator(".mh-cup img").nth(1)).toHaveAttribute("src", /crew-spritz/);
+    // click: the panel grows over the screen, then on to the booking
+    await host.click();
+    await expect(page.locator(".mh-cover")).toHaveCount(1);
+    await expect(page).toHaveURL(/\/book\/\?type=function$/);
   });
 
-  test("phones: two tiles a row, the dish at the middle of the screen takes the light, the drawer is a bottom sheet", async ({ browser }) => {
+  test("phones: two cards a row, 12px apart, no spotlight; the drawer is a bottom sheet", async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
     const page = await context.newPage();
     await page.goto("/menu/");
     await ready(page);
     const latte = page.locator('[data-item="coffee--iced-latte"]');
     await latte.evaluate((el) => el.scrollIntoView({ block: "center" }));
-    await expect(latte).toHaveAttribute("data-spot", "");
-    await expect(page.locator('[data-item="bar--aperol-spritz"]')).not.toHaveAttribute("data-spot", "");
+    await expect(latte).not.toHaveAttribute("data-spot", "");
+    expect(await page.locator("#coffee .tiles").evaluate((el) => getComputedStyle(el).columnGap)).toBe("12px");
     await page.evaluate(() => window.scrollTo(0, 0));
     const boxes = await page.locator("#coffee .tile").evaluateAll((els) => els.slice(0, 3).map((el) => el.getBoundingClientRect().toJSON()));
     expect(boxes[0].top).toBe(boxes[1].top);

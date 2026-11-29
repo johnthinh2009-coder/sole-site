@@ -43,7 +43,7 @@ test.describe("/book: one question at a time, the cup crew under the light", () 
     const digits = page.getByTestId("guests-value").locator(".bks-digits");
     await expect(digits).toHaveText("2");
     // huge, in a fixed two-digit box: the label clear below, the buttons never move
-    expect(parseFloat(await digits.evaluate((el) => getComputedStyle(el).fontSize))).toBe(168);
+    expect(parseFloat(await digits.evaluate((el) => getComputedStyle(el).fontSize))).toBe(132);
     expect(await digits.evaluate((el) => getComputedStyle(el).fontVariantNumeric)).toContain("tabular-nums");
     const unit = (await page.getByTestId("guests-value").locator(".bks-unit").boundingBox())!;
     const num = (await digits.boundingBox())!;
@@ -113,6 +113,12 @@ test.describe("/book: one question at a time, the cup crew under the light", () 
     await expect(members(page).nth(2)).toHaveAttribute("data-who", "spritz");
     await expect(page.getByTestId("party-table")).toHaveCount(1);
     await expect(page.getByTestId("crew-cake")).toHaveCount(1);
+    // the lead cup holds the sign, before any name is given
+    await expect(page.getByTestId("crew-sign")).toHaveCount(1);
+    // the front row stands on the floor in front of the table, not inside it
+    const front = await members(page).evaluateAll((els) => els.filter((el) => el.getAttribute("data-row") === "0").map((el) => el.getBoundingClientRect().bottom));
+    const tableBox = (await page.getByTestId("party-table").boundingBox())!;
+    for (const b of front) expect(b).toBeGreaterThan(tableBox.y + tableBox.height);
     // the cake stands on the tabletop
     const table = (await page.getByTestId("party-table").boundingBox())!;
     const cake = (await page.getByTestId("crew-cake").boundingBox())!;
@@ -187,7 +193,8 @@ test.describe("/book: one question at a time, the cup crew under the light", () 
     await page.getByTestId("book-tab-catering").click();
     await ready(page, "catering");
     await expect(page.getByTestId("people-value").locator(".bks-digits")).toHaveText("12");
-    await expect(members(page)).toHaveCount(12);
+    // a full pyramid is ten boxes; the rest are "+N more"
+    await expect(members(page)).toHaveCount(10);
     await next(page);
     await expect(page.locator('[data-day="2026-11-29"]')).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator('[data-slot="11:00"]')).toHaveAttribute("aria-pressed", "true");
@@ -285,9 +292,12 @@ test.describe("/book: one question at a time, the cup crew under the light", () 
     // stacked: the lower boxes cut to the box, the one on top on its legs
     await expect(page.getByTestId("crew")).toHaveClass(/crew--catering/);
     await expect(page.getByTestId("crew").locator(".crew-door")).toHaveCount(0);
+    // a neat pyramid, 4 / 3 / 2 / 1
+    const levels = await members(page).evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().bottom)));
+    expect([...new Set(levels)].map((y) => levels.filter((l) => l === y).length).sort((a, b) => b - a)).toEqual([4, 3, 2, 1]);
     for (let i = 0; i < 20; i++) await page.getByTestId("people-plus").click();
-    await expect(members(page)).toHaveCount(12);
-    await expect(page.getByTestId("crew-more")).toHaveText("+18 more");
+    await expect(members(page)).toHaveCount(10);
+    await expect(page.getByTestId("crew-more")).toHaveText("+20 more");
     await expect(page.getByTestId("crew").locator('[data-testid="crew-member"]:not([data-clip])')).toHaveCount(1);
     await page.getByTestId("token-method").getByRole("radio", { name: "Delivery" }).click();
     await expect(page.getByTestId("order-line")).toContainText("Delivered to you");

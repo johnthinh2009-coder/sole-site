@@ -84,6 +84,19 @@ test.describe("/visit", () => {
     // how to find us: three lines
     await expect(page.getByTestId("visit-find").locator("h2")).toHaveText("How to find us");
     await expect(page.getByTestId("visit-find").locator("li")).toHaveCount(3);
+    // a walk in: three steps, the picture beside them changing as you go
+    const steps = page.getByTestId("find-steps");
+    await expect(steps.locator(".fu-num")).toHaveText(["01", "02", "03"]);
+    for (const n of [0, 1, 2]) {
+      await steps.locator(`[data-step="${n}"]`).evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await expect(steps.locator(`[data-step="${n}"]`)).toHaveAttribute("data-active", "true");
+      await expect(steps.locator(`.fu-frame [data-scene="${n}"]`)).toHaveAttribute("data-active", "true");
+      // the shopfront draws in while it is the one in view
+      if (n === 1) await expect(steps.locator('.fu-frame [data-scene="1"] .fu-lines path').first()).toHaveCSS("animation-name", "fu-draw");
+    }
+    // the pin, and the barista behind the counter
+    await expect(steps.locator(".fu-frame .fu-pin")).toHaveCount(1);
+    await expect(steps.locator(".fu-frame .fu-barista img")).toHaveAttribute("src", /crew-sand-wave/);
   });
 
   test("an illustrated postcard map of St Clair from OpenStreetMap in the arch window: nothing from Google inside, real labels, a circle where the spot will be; it draws in and opens Google Maps", async ({ page }) => {
