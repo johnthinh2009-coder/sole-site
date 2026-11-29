@@ -779,7 +779,7 @@
 .pscene-light {
   position: absolute;
   inset: 0;
-  z-index: 2000; /* over every layer, the people included */
+  z-index: 1; /* on the room only: the guests are never tinted */
   background: #fff3d6;
   opacity: 0;
   pointer-events: none;
@@ -1147,4 +1147,25 @@
 .bkpage .bk-tabs button[aria-selected="true"] {
   background: var(--burgundy);
   color: var(--ivory);
+}
+/* a guest in two parts: the body above the seat, the legs down to the floor line */
+.pscene-part {
+  position: relative;
+  overflow: hidden;
+}
+.pscene-part > div {
+  position: relative;
+  width: 100%;
+}
+.pscene-person img {
+  filter: none;
+  mix-blend-mode: normal;
+}
+
+/* the tab labels and tabs always clear the header */
+.bkpage {
+  padding-top: calc(var(--nav-h) + 32px);
+}
+.bkpage > .bk {
+  padding-top: 0;
 }
