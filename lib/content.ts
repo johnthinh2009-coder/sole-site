@@ -116,6 +116,9 @@ const siteSchema = z.object({
   }),
   clip: z.object({
     shop: z.string(),
+    book: z.string(),
+    openNow: z.string(),
+    closedOpens: z.string(),
     stats: z.array(z.object({ value: z.string(), label: z.string() })).length(3),
     sauce: z.object({ label: z.string(), question: z.string(), left: z.array(z.string()).length(2), right: z.array(z.string()).length(2) }),
   }),

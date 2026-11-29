@@ -21,11 +21,16 @@ export function RoundMark({ className = "", size = 64, compact = false }: { clas
           </defs>
           <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" strokeWidth="2.2" />
           <circle cx="50" cy="50" r="27" fill="none" stroke="currentColor" strokeWidth="1.2" />
-          <text fontFamily="var(--font-sans)" fontSize="8.2" fontWeight="500" letterSpacing="2.6" fill="currentColor">
-            <textPath href="#round-mark-ring" startOffset="2%">
-              COFFEE HOUSE &amp; BAR · ST CLAIR ·
-            </textPath>
-          </text>
+          {/* the ring of words: two nested turns, so it can speed up on hover without a jump */}
+          <g className="round-mark-spin">
+            <g className="round-mark-spin2">
+              <text fontFamily="var(--font-sans)" fontSize="8.2" fontWeight="500" letterSpacing="2.6" fill="currentColor">
+                <textPath href="#round-mark-ring" startOffset="2%">
+                  COFFEE HOUSE &amp; BAR · ST CLAIR ·
+                </textPath>
+              </text>
+            </g>
+          </g>
           <text x="50" y="62" textAnchor="middle" fontFamily="var(--font-display)" fontWeight="600" fontSize="34" fill="currentColor">
             Ś
           </text>

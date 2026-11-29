@@ -171,6 +171,9 @@
   "clip": {
     "_note": "Home intro, hero and section 2, verbatim from the clip rebuild brief.",
     "shop": "Shop now",
+    "book": "Book a table",
+    "openNow": "Open now",
+    "closedOpens": "Closed · opens {time}",
     "stats": [
       {
         "value": "30+",

@@ -332,7 +332,7 @@ html[data-intro="play"] .clip-stickers .sticker-pop {
 }
 .sticker--croissant {
   --x: 21;
-  --y: 60;
+  --y: 62;
   --w: 10.5;
   --r: -8;
 }
@@ -405,10 +405,161 @@ html[data-intro="play"] .clip-stickers .sticker-pop {
   opacity: clamp(0, calc(1 - var(--p) * 2.6), 1);
   transform: translate3d(0, calc(var(--p) * -40px), 0);
 }
+/* the headline and the seal pressed over its top right, by "charm" */
+.clip-headline {
+  position: relative;
+}
+.clip-seal {
+  position: absolute;
+  top: -76px;
+  right: -64px;
+  width: 92px;
+  height: 92px;
+  rotate: -10deg;
+}
+/* a stamp pressed on paper: the mark on its own round of ivory, a soft shadow from the upper left */
 .clip-mark {
-  width: 58px;
-  height: 58px;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 5%;
+  border-radius: 50%;
+  background: var(--ivory);
+  box-shadow: 2px 3px 8px rgb(30 26 24 / 0.22);
   color: var(--burgundy);
+}
+/* the ring of words turns slowly (40s), and faster on hover (8s) */
+.round-mark-spin,
+.round-mark-spin2 {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+.clip-seal .round-mark-spin {
+  animation: mark-spin 40s linear infinite;
+}
+.clip-seal .round-mark-spin2 {
+  animation: mark-spin 10s linear infinite paused;
+}
+.clip-seal:hover .round-mark-spin2 {
+  animation-play-state: running;
+}
+.clip-seal {
+  pointer-events: auto;
+}
+@keyframes mark-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* the words rise in, one after another, from under their own masks */
+.clip-w {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.2em;
+  padding-bottom: 0.08em;
+  vertical-align: top;
+}
+.clip-wi {
+  display: inline-block;
+  animation: clip-rise 0.7s var(--ease-out) calc(0.15s + var(--w) * 0.07s) both;
+}
+html[data-intro="play"] .clip-wi,
+html[data-intro="play"] .clip-soul-line path {
+  animation-play-state: paused;
+}
+@keyframes clip-rise {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+}
+/* soul: the serif italic, burgundy, underlined by hand */
+.clip-soul {
+  position: relative;
+  display: inline-block;
+  padding-right: 0.06em;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.14em;
+  line-height: 0.9;
+  text-transform: none;
+  color: var(--burgundy);
+}
+.clip-soul-line {
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  bottom: -0.1em;
+  width: 104%;
+  height: 0.28em;
+  overflow: visible;
+}
+.clip-soul-line path {
+  fill: none;
+  stroke: var(--burgundy);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  animation: soul-line 0.9s var(--ease-in-out) 1.05s both;
+}
+@keyframes soul-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.clip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 0.3rem;
+}
+/* Shop now: the primary pill in burgundy on the cream */
+.clip-shop {
+  --btn-bg: var(--burgundy);
+  --btn-fg: var(--ivory);
+  --btn-sweep: var(--burgundy-deep);
+}
+.clip-book {
+  color: var(--burgundy);
+}
+/* open or closed now */
+.clip-status {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 1.4em;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: rgb(30 26 24 / 0.78);
+}
+.clip-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--burgundy);
+}
+.clip-status[data-open] .clip-status-dot {
+  background: #3f7a4a;
+  box-shadow: none;
+  animation: status-breathe 2.4s ease-in-out infinite;
+}
+@keyframes status-breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clip-wi,
+  .clip-soul-line path,
+  .clip-seal .round-mark-spin,
+  .clip-seal .round-mark-spin2,
+  .clip-status-dot {
+    animation: none !important;
+  }
 }
 .clip-title {
   font-family: var(--font-cond);
@@ -421,22 +572,6 @@ html[data-intro="play"] .clip-stickers .sticker-pop {
 .clip-line {
   display: block;
   white-space: nowrap;
-}
-.clip-shop {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 1.1rem;
-  border-radius: 3px;
-  background: var(--burgundy);
-  color: var(--ivory);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  transition: background-color 0.2s;
-}
-.clip-shop:hover {
-  background: var(--burgundy-deep);
 }
 
 /* ── Secret Sauce: the words split round the centred cup ── */
@@ -757,16 +892,27 @@ html[data-intro="play"] .cup--sand .cup-in {
     bottom: 5svh;
     gap: 0.7rem;
   }
-  .clip-mark {
-    width: 46px;
-    height: 46px;
+  /* phones: the seal tucked at the headline's top right, the buttons full width, stacked */
+  .clip-copy {
+    right: var(--pad);
+    justify-items: stretch;
+  }
+  .clip-seal {
+    top: -82px;
+    right: 0;
+    width: 74px;
+    height: 74px;
+  }
+  .clip-actions {
+    flex-direction: column;
+  }
+  .clip-actions .btn {
+    width: 100%;
   }
   .clip-title {
     font-size: clamp(1.7rem, 7.6vw, 2.4rem);
   }
-  .clip-shop {
-    min-height: 44px;
-  }
+
   .sauce-head {
     font-size: 10vw;
   }
@@ -795,6 +941,25 @@ html[data-intro="play"] .cup--sand .cup-in {
   .cup,
   .cup-float,
   .sticker-pop {
+    animation: none;
+  }
+}
+
+/* the croissant floats, slowly (±6px over 5s) */
+.sticker--croissant .sticker-pop picture {
+  animation: croissant-float 5s ease-in-out infinite;
+}
+@keyframes croissant-float {
+  0%,
+  100% {
+    transform: translate3d(0, -6px, 0);
+  }
+  50% {
+    transform: translate3d(0, 6px, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sticker--croissant .sticker-pop picture {
     animation: none;
   }
 }
