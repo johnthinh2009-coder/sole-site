@@ -141,10 +141,11 @@ test("the footer on deep burgundy: the mark, the motto and the place; Explore an
   await expect(page.getByTestId("footer-functions")).toHaveAttribute("href", "/book/?type=function");
   await expect(page.getByTestId("footer-status")).toHaveText(/^(Open now · until \d{1,2}:\d{2}[ap]m|Closed now( · opens (\w+ )?\d{1,2}:\d{2}[ap]m)?)$/);
   await expect(page.getByTestId("footer-visit")).toContainText("St Clair Village408 Cheltenham ParadeSt Clair SA 5011");
-  // no Society join any more; brass arches and line drawings behind the words
+  // clean: no join block, no arches or drawings, only the grain; brass hairlines at the top and above the band
   await expect(page.getByTestId("footer-join")).toHaveCount(0);
-  await expect(footer.locator(".ft-arches .ft-arch")).toHaveCount(2);
-  expect(await footer.locator(".ft-arches").evaluate((el) => Number(getComputedStyle(el).opacity))).toBeLessThanOrEqual(0.1);
+  await expect(footer.locator(".ft-arches, .ft-icon")).toHaveCount(0);
+  expect(await footer.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe("rgb(176, 141, 87)");
+  expect(await footer.locator(".ft-band").evaluate((el) => getComputedStyle(el).borderTopColor)).toBe("rgb(176, 141, 87)");
   // the hours are real now: no sample marking on them
   await expect(page.getByTestId("footer-visit").locator("[data-demo]")).toHaveCount(0);
   await expect(footer.getByRole("link", { name: /sole\.coffee\.house\.bar/ })).toHaveAttribute("href", "https://www.instagram.com/sole.coffee.house.bar/");
