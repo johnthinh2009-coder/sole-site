@@ -549,6 +549,206 @@ html:has(.nav[data-hidden]) .mtool {
   color: var(--sand);
 }
 
+/* ── Functions & Catering: the panel ── */
+.mh {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.4rem 2rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+.mh .mhost-q {
+  grid-column: 1 / -1;
+}
+.mh-title {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.mh-word,
+.mh-marquee {
+  grid-area: 1 / 1;
+}
+.mh-word {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  white-space: nowrap;
+  transition: opacity 0.4s var(--ease);
+}
+.mh-ch {
+  display: inline-block;
+}
+.mh-marquee {
+  align-self: center;
+  overflow: hidden;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1;
+  color: var(--sand);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+.mh-track {
+  display: inline-flex;
+  will-change: transform;
+}
+.mh-arrow {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1;
+  color: var(--sand);
+}
+.mh-arrow-mag {
+  display: inline-block;
+  transition: transform 0.25s var(--ease);
+}
+/* the light that follows the pointer */
+.mh-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(232 185 135 / 0.2), rgb(232 185 135 / 0));
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+  pointer-events: none;
+}
+/* the crew, below the bottom edge until hover */
+.mh-crew {
+  position: absolute;
+  right: clamp(84px, 12vw, 160px);
+  bottom: 0;
+  display: flex;
+  gap: 4px;
+  pointer-events: none;
+}
+.mh-cup {
+  width: clamp(48px, 5vw, 66px);
+  transform: translate3d(0, 105%, 0);
+  transition: transform 0.45s var(--ease-out);
+  transition-delay: calc(var(--c) * 60ms);
+}
+.mh-cup img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* the click: the panel's shape grows to cover the screen */
+.mh-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--burgundy);
+  clip-path: inset(var(--t) var(--r) var(--b) var(--l) round 14px);
+  animation: mh-cover 0.5s var(--ease-in-out) forwards;
+}
+@keyframes mh-cover {
+  to {
+    clip-path: inset(0 0 0 0 round 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* in: from a thin line in the middle, then the letters rise, then the arrow */
+  .mh[data-in="wait"] {
+    clip-path: inset(50% 0 50% 0 round 14px);
+  }
+  .mh[data-in="wait"] .mh-ch {
+    transform: translate3d(0, 110%, 0);
+  }
+  .mh[data-in="wait"] .mh-arrow {
+    transform: translate3d(-24px, 0, 0);
+    opacity: 0;
+  }
+  .mh[data-in="go"] {
+    animation: mh-open 0.6s var(--ease-in-out) both;
+  }
+  .mh[data-in="go"] .mh-ch {
+    animation: mh-rise 0.55s var(--ease-out) both;
+    animation-delay: calc(560ms + var(--i) * 28ms);
+  }
+  .mh[data-in="go"] .mh-arrow {
+    animation: mh-arrow 0.5s var(--ease-out) both;
+    animation-delay: 1.15s;
+  }
+  @keyframes mh-open {
+    from {
+      clip-path: inset(50% 0 50% 0 round 14px);
+    }
+    to {
+      clip-path: inset(0 0 0 0 round 14px);
+    }
+  }
+  @keyframes mh-rise {
+    from {
+      transform: translate3d(0, 110%, 0);
+    }
+  }
+  @keyframes mh-arrow {
+    from {
+      transform: translate3d(-24px, 0, 0);
+      opacity: 0;
+    }
+  }
+}
+/* hover, on fine pointers only: the marquee and the crew */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .mh:hover .mh-light {
+    opacity: 1;
+  }
+  .mh:hover .mh-word {
+    opacity: 0;
+  }
+  .mh:hover .mh-marquee {
+    opacity: 1;
+  }
+  .mh:hover .mh-track {
+    animation: mh-marquee 16s linear infinite;
+  }
+  .mh:hover .mh-cup {
+    transform: translate3d(0, 38%, 0);
+  }
+  .mh:hover .mh-cup:first-child {
+    animation: mh-clink-l 0.5s var(--ease) 0.55s both;
+  }
+  .mh:hover .mh-cup:last-child {
+    animation: mh-clink-r 0.5s var(--ease) 0.55s both;
+  }
+  @keyframes mh-marquee {
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+  @keyframes mh-clink-l {
+    0%,
+    100% {
+      transform: translate3d(0, 38%, 0) rotate(0);
+    }
+    50% {
+      transform: translate3d(6px, 38%, 0) rotate(8deg);
+    }
+  }
+  @keyframes mh-clink-r {
+    0%,
+    100% {
+      transform: translate3d(0, 38%, 0) rotate(0);
+    }
+    50% {
+      transform: translate3d(-6px, 38%, 0) rotate(-8deg);
+    }
+  }
+}
+@media (max-width: 599px) {
+  .mh-crew {
+    display: none;
+  }
+}
+
 /* ── item drawer: from the right on desktop, a bottom sheet on phones ── */
 .isheet {
   position: fixed;

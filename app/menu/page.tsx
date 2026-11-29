@@ -1,8 +1,8 @@
 import "./menu.css";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { business, clipImages, menu, menuIsDemo, opening, site } from "@/lib/content";
 import { MenuApp } from "@/components/MenuApp";
+import { HostBanner } from "@/components/HostBanner";
 import { Pill } from "@/components/graphic/Pill";
 import { Spotlight } from "@/components/graphic/Spotlight";
 import { IconArrowUpRight } from "@/components/Icons";
@@ -54,12 +54,7 @@ export default function MenuPage() {
       <MenuApp groups={menu} />
 
       <aside className="mhost container" aria-label="Functions and catering">
-        <Link href="/book/?type=function" className="mhost-link" data-testid="menu-functions">
-          <span className="mhost-q">{site.menu.hostQuestion}</span>
-          <span className="mhost-a cond">
-            {site.menu.hostAnswer} <span aria-hidden="true">&rarr;</span>
-          </span>
-        </Link>
+        <HostBanner />
         {menuIsDemo && (
           <p className="note mnote">
             {site.menu.demoNote}

@@ -92,6 +92,7 @@ const siteSchema = z.object({
     sub: z.string(),
     demoNote: z.string(),
     hostQuestion: z.string(),
+    hostMarquee: z.string(),
     hostAnswer: z.string(),
     tabs: z.array(z.object({ id: z.string(), label: z.string() })).min(1),
   }),
