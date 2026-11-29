@@ -1318,3 +1318,160 @@ html:has(.nav[data-capsule]) .mapp .mtabs {
     font-size: 0.82rem;
   }
 }
+
+/* ───────────────────────── Round 13: the categories as a printed bar-menu card; search not sticky ───────────────────────── */
+.mapp .mtool {
+  position: static;
+  background: none;
+}
+.mtabs-title {
+  display: none;
+}
+.mtab-dots {
+  display: none;
+}
+.mtab-thumb {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .mapp .mlayout {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+  .mapp .mtabs {
+    padding: 24px;
+    border: 1px solid rgb(91 18 32 / 0.35);
+    border-radius: 16px;
+    background: #fbf5ec;
+  }
+  .mtabs-title {
+    display: block;
+    margin-bottom: 0.8rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 1.35rem;
+    color: var(--burgundy);
+  }
+  .mapp .mtabs-row {
+    gap: 4px;
+    padding: 0;
+  }
+  .mapp .mtabs-row::before {
+    display: none;
+  }
+  .mapp .mtab {
+    position: relative;
+    z-index: 1;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 48px;
+    padding: 0 0.7rem 0 0.45rem;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.15rem;
+    color: var(--ink);
+    transition: color 0.25s var(--ease);
+  }
+  .mapp .mtab[aria-current] {
+    color: var(--ivory);
+    font-weight: 600;
+  }
+  .mtab-thumb {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #f1e2cf;
+    color: var(--gold-deep);
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  }
+  .mtab-thumb picture,
+  .mtab-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 78%;
+  }
+  .mtab[aria-current] .mtab-thumb {
+    box-shadow: 0 0 0 2px var(--gold);
+    color: var(--gold-light);
+    background: rgb(246 240 230 / 0.1);
+  }
+  .mtab-name {
+    transition: transform 0.25s var(--ease);
+  }
+  .mtab:hover:not(:disabled) .mtab-thumb {
+    transform: scale(1.08);
+  }
+  .mtab:hover:not(:disabled) .mtab-name {
+    transform: translate3d(4px, 0, 0);
+  }
+  .mapp .mtab:hover:not(:disabled):not([aria-current]) {
+    color: var(--burgundy);
+  }
+  .mtab-dots {
+    display: block;
+    flex: 1;
+    min-width: 12px;
+    align-self: center;
+    margin-top: 0.5em;
+    border-bottom: 2px dotted currentColor;
+    opacity: 0.35;
+  }
+  .mapp .mtab .mtab-n {
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    color: inherit;
+    opacity: 0.7;
+  }
+  /* one burgundy fill behind the current row, sliding */
+  .mtab-bar {
+    left: 0;
+    width: 100%;
+    z-index: 0;
+    border-radius: 999px;
+    background: var(--burgundy);
+  }
+}
+/* the section titles: the serif, sentence case, burgundy */
+.mapp .mgroup-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--burgundy);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mtab-thumb,
+  .mtab-name {
+    transition: none;
+  }
+}
+@media (min-width: 1024px) {
+  .mtab-thumb img {
+    object-position: 50% 100%;
+    transform: scale(2.2);
+    transform-origin: 50% 72%;
+  }
+}
+@media (min-width: 1024px) {
+  .mapp .mtab-thumb picture,
+  .mapp .mtab-thumb img {
+    width: 32px !important;
+    height: 32px !important;
+    max-width: none;
+  }
+  .mapp .mtab-thumb img {
+    object-fit: cover;
+    object-position: 50% 92%;
+    transform: scale(1.9);
+    transform-origin: 50% 82%;
+  }
+}
