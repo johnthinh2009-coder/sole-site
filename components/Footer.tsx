@@ -7,7 +7,6 @@ import { adelaideNow, daysOf, openState } from "@/lib/hours";
 import { DEMO_NOTE_ID, Demo } from "@/components/Demo";
 import { IconInstagram } from "@/components/Icons";
 import { RoundMark } from "@/components/graphic/RoundMark";
-import { FooterArt } from "@/components/FooterArt";
 
 /** the painted shopfront's widths (public/img/footer, from npm run footer-art) */
 const WIDE = [1280, 1920, 2560, 3072];
@@ -53,10 +52,9 @@ export function Footer() {
 
   return (
     <footer className="ft" data-testid="footer">
-      {/* a fine paper grain over the burgundy, and the brass drawings behind the words */}
+      {/* a fine paper grain over the burgundy */}
       <span className="ft-grain" aria-hidden="true" />
       <div className="ft-in ft-in--top">
-        <FooterArt />
         <div className="ft-top">
           <div className="ft-brand">
             <Link href="/" className="ft-logo" aria-label={`${business.fullName}: home`} data-no-tr="">

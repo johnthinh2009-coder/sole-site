@@ -1311,56 +1311,6 @@ html[data-lang-fade="out"] .nav-links {
   white-space: nowrap;
 }
 
-/* ── round 13: brass arches and small line drawings behind the footer's words ── */
-.ft-art {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: var(--ft-top-h, 520px);
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-.ft-arches {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: min(760px, 60vw);
-  height: 88%;
-  translate: -50% 0;
-  opacity: 0.1;
-}
-.ft-arches .ft-arch path:first-child {
-  opacity: 1;
-}
-.ft-icon {
-  position: absolute;
-  opacity: 0.07;
-  translate: -50% -50%;
-  transform: translate3d(0, calc(var(--d, 0) * var(--k, 0) * 1px), 0);
-}
-@media (max-width: 767px) {
-  .ft-arch--2,
-  .ft-icon--wide {
-    display: none;
-  }
-  .ft-arches {
-    width: 120vw;
-    height: 60%;
-  }
-}
-.ft-in--top {
-  position: relative;
-  isolation: isolate;
-}
-.ft-in--top > .ft-art {
-  left: 50%;
-  width: 100vw;
-  height: 100%;
-  translate: -50% 0;
-}
-
 /* ───────────── round 13: past 120px the header becomes a slim floating glass bar ───────────── */
 .nav::before {
   content: "";
@@ -1480,5 +1430,34 @@ html[data-lang-fade="out"] .nav-links {
 @media (max-width: 1023px) {
   .ft-top {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ── round 14: the footer clean, on a 12-column grid; brass hairlines at the top and above the band ── */
+.ft-top {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(20px, 2.5vw, 40px);
+  align-items: start;
+}
+.ft-brand {
+  grid-column: span 5;
+}
+.ft-cols {
+  grid-column: span 7;
+  grid-template-columns: 3fr 4fr;
+  column-gap: clamp(20px, 2.5vw, 40px);
+}
+.ft-band {
+  border-top: 1px solid var(--gold);
+}
+@media (max-width: 1023px) {
+  .ft-brand,
+  .ft-cols {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 767px) {
+  .ft-cols {
+    grid-template-columns: 1fr 1fr;
   }
 }
