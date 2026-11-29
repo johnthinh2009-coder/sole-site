@@ -110,15 +110,6 @@ function Tile({ item, query, showCategory, onOpen }: { item: MenuItem; query: st
   );
 }
 
-/* ───────────── the category card: a thumbnail of a typical dish, or a small brass cup ───────────── */
-
-const thumbOf = (group: MenuGroup) => group.items.find((item) => item.tile)?.tile;
-const TabIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M5 9h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9ZM16 10h1.5a2.5 2.5 0 0 1 0 5H16M9 4c0 1 1 1.5 1 2.5M12 4c0 1 1 1.5 1 2.5" />
-  </svg>
-);
-
 /* ───────────── sort: a compact text control with a small rounded popover ───────────── */
 
 const SHORT: Record<Sort, string> = { recommended: "Recommended", "price-asc": "Price ↑", "price-desc": "Price ↓", az: "A–Z" };
@@ -303,11 +294,7 @@ export function MenuApp({ groups }: { groups: MenuGroup[] }) {
           <ul ref={tabsRef} className="mtabs-row">
             <li>
               <button type="button" className="mtab" aria-current={(!grouped && !view.cat) || undefined} onClick={() => chooseCategory("")} data-testid="tab-all">
-                <span className="mtab-thumb" aria-hidden="true">
-                  <TabIcon />
-                </span>
                 <span className="mtab-name">All</span>
-                <span className="mtab-dots" aria-hidden="true" />
                 <span className="mtab-n">{matching.length}</span>
               </button>
             </li>
@@ -316,12 +303,8 @@ export function MenuApp({ groups }: { groups: MenuGroup[] }) {
               return (
                 <li key={group.id}>
                   <button type="button" className="mtab" aria-current={active === group.id || undefined} disabled={count === 0} onClick={() => chooseCategory(group.id)} data-testid={`tab-${group.id}`}>
-                    <span className="mtab-thumb" aria-hidden="true">
-                      {thumbOf(group) ? <Picture image={thumbOf(group)!} sizes="40px" alt="" /> : <TabIcon />}
-                    </span>
                     <span className="mtab-name">{group.label}</span>
-                    <span className="mtab-dots" aria-hidden="true" />
-                    <span className="mtab-n">{count}</span>
+                        <span className="mtab-n">{count}</span>
                   </button>
                 </li>
               );

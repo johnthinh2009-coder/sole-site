@@ -31,9 +31,9 @@ test.describe("/menu", () => {
     await expect(page.locator("#bar")).toBeInViewport();
     await expect(page.getByTestId("tab-bar")).toHaveAttribute("aria-current", "true");
     await expect(page.getByTestId("menu-tabs")).toBeInViewport();
-    // the current row: cream on the sliding burgundy fill
+    // the current row: burgundy, semi-bold, the brass bar beside it
     await page.mouse.move(700, 600);
-    await expect.poll(() => page.getByTestId("tab-bar").evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).fontWeight])).toEqual(["rgb(246, 240, 230)", "600"]);
+    await expect.poll(() => page.getByTestId("tab-bar").evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).fontWeight])).toEqual(["rgb(91, 18, 32)", "600"]);
     await expect.poll(async () => { const bar = (await page.locator(".mtab-bar").boundingBox())!; const tab = (await page.getByTestId("tab-bar").boundingBox())!; return Math.abs(bar.y - tab.y) < 2; }).toBe(true);
     // Little Treats sit under Deli, with their own small heading
     await expect(page.locator("#deli .tile")).toHaveCount(10);
