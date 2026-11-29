@@ -87,6 +87,8 @@ function Tile({ item, query, showCategory, onOpen }: { item: MenuItem; query: st
               <span className="tile-type-name">{item.name}</span>
             </span>
           )}
+          {/* the spotlight: a soft cone of warm light from the top onto the dish (or its name), the edges falling away to dark */}
+          <span className="tile-cone" aria-hidden="true" />
         </button>
         <AddButton id={item.id} name={item.name} variant="round" className="tile-add" />
       </div>

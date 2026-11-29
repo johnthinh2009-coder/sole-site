@@ -312,17 +312,62 @@ html:has(.nav[data-hidden]) .mtool {
 .tile:has(.tile-open:focus-visible) .tile-img::after {
   opacity: 1;
 }
-/* no photo: the name on burgundy, a small category label */
+/* no photo: the name on burgundy, in the light, a small category label */
 .tile-type {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 16px 58px 18px 16px;
-  background: var(--burgundy);
-  text-align: left;
+  padding: 30% 16px 16px;
+  background: var(--burgundy-deep);
+  text-align: center;
+}
+/* the spotlight on every card: a warm cone from the top, the edges falling away to dark */
+.tile-cone {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 42% 30% at 50% 74%, rgb(255 226 184 / 0.22), rgb(255 226 184 / 0) 100%),
+    radial-gradient(ellipse 30% 105% at 50% -6%, rgb(255 226 184 / 0.4), rgb(255 226 184 / 0.12) 55%, rgb(255 226 184 / 0) 100%);
+  opacity: 0.65;
+  transition: opacity 0.35s var(--ease);
+  pointer-events: none;
+}
+.tile-img::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 70% 78% at 50% 46%, rgb(12 2 5 / 0) 55%, rgb(12 2 5 / 0.62) 100%);
+  pointer-events: none;
+}
+.tile-type > * {
+  position: relative;
+  z-index: 2;
+}
+.tile:hover .tile-cone,
+.tile:has(.tile-open:focus-visible) .tile-cone {
+  opacity: 1;
+}
+.tile:hover .tile-type-name,
+.tile:has(.tile-open:focus-visible) .tile-type-name {
+  transform: scale(1.04);
+}
+.tile-type-name {
+  transition: transform 0.5s var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile-cone,
+  .tile-type-name,
+  .tile-img img {
+    transition: none;
+  }
 }
 .tile-type-cat {
   font-size: 0.6rem;
