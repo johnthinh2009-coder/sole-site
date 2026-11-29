@@ -1,83 +1,30 @@
-import type { CSSProperties } from "react";
-import data from "@/content/book-sole.json";
+"use client";
+
+import { useEffect, useState } from "react";
+import data from "@/content/book-frames.json";
 
 /**
- * The Book page's scenes: one painted ŚOLE room per tab, filled with ŚOLE's own cast (G01–G24) from the
- * slot maps (_reference/book-sole/slots-*.json, scripts/build-book-scenes.mjs). Every place is drawn from
- * the start and the first `count` are on, so a click fades exactly one person in (+1) or the last one
- * added out (−1).
- *  - Seated: the pose that matches the chair (side-on facing left or right, or from behind); the body
- *    above the seat at the chair's scale, the legs reaching down to its floor line; the table and chair
- *    backs (cut from the painting) drawn over them.
- *  - Standing: feet on the floor at the spot's scale. Catering: the six-place queue, front to back.
- * Tables and functions fill the seats first, then the standing spots. Every place is a different guest.
- * The guests are never tinted. Reduced motion: no fades.
+ * The Book page's scenes, pre-rendered (scripts/build-book-frames.mjs): one finished picture per guest count,
+ * composited from the slot maps exactly as Codex's proofs. +1 / −1 crossfades to the next picture (220ms,
+ * the new one rising 6px). Only the frames either side of the current one are preloaded.
+ *   table 0–8 · function 0–18, then "+N more" · catering: a 12-person queue, a box on the counter every
+ *   5 people (to 40), "+N more" for the people not shown.
  */
-
 export type SceneKind = "table" | "function" | "catering";
-type Slot = { id: string; kind: "seat" | "stand" | "queue"; orientation?: string; x: number; y: number; foot: number | null; scale: number; z: number; flip: boolean };
-type Figure = { file: string; widths: number[]; w: number; h: number; anchorX: number; anchorY: number };
-type Occluder = { file: string; width: number; left: number; top: number; w: number; h: number; z: number };
+const F = data.frames as Record<SceneKind, { file: string; min: number; max: number }>;
+const CAPS = data.caps as Record<SceneKind, number>;
+const [SMALL, LARGE] = data.widths;
 
-const W = data.canvas.width;
-const H = data.canvas.height;
-const SCENES = data.scenes as Record<SceneKind, { file: string; widths: number[] }>;
-const SLOTS = data.slots as Record<SceneKind, Slot[]>;
-const FIGURES = data.figures as Record<string, Figure>;
-const OCCLUDERS = data.occluders as Record<SceneKind, Occluder[]>;
-const OFFSET: Record<SceneKind, number> = { table: 0, function: 5, catering: 11 };
+const frameOf = (kind: SceneKind, count: number) => Math.max(F[kind].min, Math.min(F[kind].max, count));
+const src = (kind: SceneKind, n: number, ext: string) => `${F[kind].file}-${n}-${SMALL}.${ext} ${SMALL}w, ${F[kind].file}-${n}-${LARGE}.${ext} ${LARGE}w`;
 
-/** how many people each room shows before the rest are counted */
-export const sceneCap = (kind: SceneKind) => SLOTS[kind].length;
-
-/** who sits at place i: a different one of the 24 at every place in a room */
-export const guestFor = (kind: SceneKind, i: number) => `G${String(((i * 7 + OFFSET[kind]) % 24) + 1).padStart(2, "0")}`;
-
-const pct = (left: number, top: number, w: number, h: number, z: number): CSSProperties => ({
-  left: `${(left / W) * 100}%`,
-  top: `${(top / H) * 100}%`,
-  width: `${(w / W) * 100}%`,
-  height: `${(h / H) * 100}%`,
-  zIndex: z,
-});
-
-function Img({ file, widths, sizes, w, h, eager }: { file: string; widths: number[]; sizes: string; w: number; h: number; eager?: boolean }) {
-  const set = (ext: string) => widths.map((x) => `${file}-${x}.${ext} ${x}w`).join(", ");
+function Frame({ kind, n, eager }: { kind: SceneKind; n: number; eager?: boolean }) {
   return (
     <picture>
-      <source type="image/avif" srcSet={set("avif")} sizes={sizes} />
-      <source type="image/webp" srcSet={set("webp")} sizes={sizes} />
-      <img src={`${file}-${widths.at(-1)}.webp`} width={w} height={h} alt="" loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} />
+      <source type="image/avif" srcSet={src(kind, n, "avif")} sizes="(max-width: 899px) 100vw, 50vw" />
+      <source type="image/webp" srcSet={src(kind, n, "webp")} sizes="(max-width: 899px) 100vw, 50vw" />
+      <img src={`${F[kind].file}-${n}-${LARGE}.webp`} width={data.canvas.width} height={data.canvas.height} alt="" loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} />
     </picture>
-  );
-}
-
-/** one guest at a place: uniform above the anchor; for a seat with a floor line, the legs stretched to it */
-function Person({ slot, sprite, on, index }: { slot: Slot; sprite: string; on: boolean; index: number }) {
-  const f = FIGURES[sprite];
-  const k = slot.scale / f.h;
-  const w = f.w * k;
-  const left = slot.x - (slot.flip ? f.w - f.anchorX : f.anchorX) * k;
-  const top = slot.y - f.anchorY * k;
-  const legs = slot.foot !== null && f.anchorY < f.h ? (slot.foot - slot.y) / (f.h - f.anchorY) : k;
-  const total = f.anchorY * k + (f.h - f.anchorY) * legs;
-  const sizes = "(max-width: 899px) 25vw, 140px";
-  const flip = slot.flip ? { transform: "scaleX(-1)" } : undefined;
-  return (
-    <div className="pscene-person" data-on={on || undefined} data-person={on || undefined} data-slot={index} data-pose={slot.kind} data-guest={sprite} style={pct(left, top, w, total, slot.z)}>
-      <div className="pscene-part" style={{ height: `${((f.anchorY * k) / total) * 100}%`, ...flip }}>
-        <div style={{ height: `${(f.h / f.anchorY) * 100}%` }}>
-          <Img file={f.file} widths={f.widths} sizes={sizes} w={f.w} h={f.h} />
-        </div>
-      </div>
-      {f.anchorY < f.h && (
-        <div className="pscene-part" style={{ height: `${(((f.h - f.anchorY) * legs) / total) * 100}%`, ...flip }}>
-          <div style={{ height: `${(f.h / (f.h - f.anchorY)) * 100}%`, transform: `translateY(${(-f.anchorY / f.h) * 100}%)` }}>
-            <Img file={f.file} widths={f.widths} sizes={sizes} w={f.w} h={f.h} />
-          </div>
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -91,37 +38,49 @@ export function BookScene({
   testId,
 }: {
   kind: SceneKind;
-  /** guests (table / function) or people (catering) */
   count: number;
   done?: boolean;
   occasion?: string;
-  /** a click past a limit: each new value shakes the scene once */
   bump?: number;
   method?: "pick-up" | "delivery";
   caption?: string;
   label: string;
   testId?: string;
 }) {
-  const slots = SLOTS[kind];
-  const shown = Math.max(kind === "table" ? 1 : 0, Math.min(slots.length, count));
-  const more = kind === "table" ? 0 : Math.max(0, count - slots.length);
+  const n = frameOf(kind, count);
+  // the picture going out sits under the one coming in until the crossfade is done
+  const [prev, setPrev] = useState<{ kind: SceneKind; n: number } | null>(null);
+  const [shown, setShown] = useState({ kind, n });
+  if (shown.kind !== kind || shown.n !== n) {
+    setPrev(shown.kind === kind ? shown : null);
+    setShown({ kind, n });
+  }
+  useEffect(() => {
+    if (!prev) return;
+    const id = window.setTimeout(() => setPrev(null), 240);
+    return () => window.clearTimeout(id);
+  }, [prev]);
+  // preload the next and the previous picture
+  useEffect(() => {
+    for (const m of [n - 1, n + 1]) {
+      if (m < F[kind].min || m > F[kind].max) continue;
+      const img = new Image();
+      img.src = `${F[kind].file}-${m}-${window.innerWidth < 900 ? SMALL : LARGE}.webp`;
+    }
+  }, [kind, n]);
+  const people = kind === "catering" ? Math.min(count, CAPS.catering) : n;
+  const more = Math.max(0, count - (kind === "catering" ? CAPS.catering : F[kind].max));
   return (
-    <figure className="pscene" role="img" aria-label={label} data-testid={testId} data-kind={kind} data-shown={shown} data-done={done || undefined} data-bump={bump ? (bump % 2 ? "a" : "b") : undefined}>
+    <figure className="pscene pscene--frames" role="img" aria-label={label} data-testid={testId} data-kind={kind} data-shown={people} data-frame={n} data-done={done || undefined} data-bump={bump ? (bump % 2 ? "a" : "b") : undefined}>
       <div className="pscene-stage">
-        <div className="pscene-layer pscene-base" style={pct(0, 0, W, H, 0)}>
-          <Img file={SCENES[kind].file} widths={SCENES[kind].widths} sizes="(max-width: 899px) 100vw, 50vw" w={W} h={H} eager />
-        </div>
-        {slots.map((slot, i) => {
-          const g = guestFor(kind, i);
-          const sprite = slot.kind === "seat" ? `${g}-seat-${slot.orientation}` : `${g}-${slot.kind}`;
-          return <Person key={i} slot={slot} sprite={sprite} on={i < shown} index={i} />;
-        })}
-        {OCCLUDERS[kind].map((o) => (
-          <div key={o.file} className="pscene-layer pscene-mask" style={pct(o.left, o.top, o.w, o.h, o.z)}>
-            <Img file={o.file} widths={[o.width]} sizes="(max-width: 899px) 50vw, 400px" w={o.w} h={o.h} />
+        {prev && (
+          <div key={`p${prev.n}`} className="pscene-frame pscene-frame--out">
+            <Frame kind={prev.kind} n={prev.n} />
           </div>
-        ))}
-        <div className="pscene-light" />
+        )}
+        <div key={`f${kind}-${n}`} className={`pscene-frame${prev ? " pscene-frame--in" : ""}`}>
+          <Frame kind={kind} n={n} eager />
+        </div>
       </div>
       {more > 0 && (
         <p className="pscene-more" data-testid="scene-more">

@@ -1,7 +1,7 @@
 import { type Page, expect, test } from "@playwright/test";
 
 /** Book, after Le Bon's: the request as one sentence, and a painted ŚOLE room filling with guests. */
-const on = (page: Page, scene: string) => page.getByTestId(scene).locator(".pscene-person[data-on]");
+const frame = async (page: Page, scene: string) => Number(await page.getByTestId(scene).getAttribute("data-frame"));
 const ready = (page: Page) => page.locator("[data-testid=booking-form], [data-testid=enquiry-form], form.bk-form").first().waitFor();
 
 test.describe("/book: Le Bon's booking, in ŚOLE style", () => {
@@ -19,27 +19,19 @@ test.describe("/book: Le Bon's booking, in ŚOLE style", () => {
     await expect(page.locator("h1")).toHaveText("Focaccia, by the tray.");
   });
 
-  test("table: exactly one guest per click, −1 takes the last one added; seated behind the near chairs; 8 at most, then a function is offered", async ({ page }) => {
+  test("table: one pre-rendered picture per guest count; +1 moves to the next, −1 back; 8 at most, then a function is offered", async ({ page }) => {
     await page.goto("/book/");
     await ready(page);
     await expect(page.getByTestId("guests-value")).toHaveText("2 guests");
-    await expect(on(page, "table-scene")).toHaveCount(2);
+    await expect(page.getByTestId("table-scene")).toHaveAttribute("data-frame", "2");
+    await expect(page.getByTestId("table-scene").locator("img").last()).toHaveAttribute("src", /\/book\/frames\/table-2-/);
     await page.getByTestId("guests-plus").click();
-    await expect(on(page, "table-scene")).toHaveCount(3);
-    await expect(page.getByTestId("table-scene").locator('.pscene-person[data-slot="2"]')).toHaveAttribute("data-on", "true");
+    await expect(page.getByTestId("table-scene")).toHaveAttribute("data-frame", "3");
     await page.getByTestId("guests-minus").click();
-    await expect(on(page, "table-scene")).toHaveCount(2);
-    await expect(page.getByTestId("table-scene").locator('.pscene-person[data-slot="2"]')).not.toHaveAttribute("data-on");
-    // the near chairs' backs are drawn over the seated guests
-    const z = await page.getByTestId("table-scene").evaluate((el) => {
-      const person = el.querySelector<HTMLElement>('.pscene-person[data-slot="0"]')!;
-      const masks = [...el.querySelectorAll<HTMLElement>(".pscene-mask")].map((m) => Number(m.style.zIndex));
-      return [Number(person.style.zIndex), Math.max(...masks)];
-    });
-    expect(z[1]).toBeGreaterThan(z[0]);
+    await expect(page.getByTestId("table-scene")).toHaveAttribute("data-frame", "2");
     for (let i = 0; i < 8; i++) await page.getByTestId("guests-plus").click();
     await expect(page.getByTestId("guests-value")).toHaveText("8 guests");
-    await expect(on(page, "table-scene")).toHaveCount(8);
+    await expect(page.getByTestId("table-scene")).toHaveAttribute("data-frame", "8");
     await expect(page.getByTestId("suggest-function")).toBeVisible();
   });
 
@@ -61,30 +53,25 @@ test.describe("/book: Le Bon's booking, in ŚOLE style", () => {
     expect(saved.length).toBe(1);
   });
 
-  test("function: the near chairs first, then standing round the room; past the room's places, +N more", async ({ page }) => {
+  test("function: a picture for every count to 18, then +N more", async ({ page }) => {
     await page.goto("/book/?type=function");
     await ready(page);
-    const value = page.getByTestId("people-value");
-    const n = parseInt(await value.innerText());
-    await expect(on(page, "function-scene")).toHaveCount(Math.min(n, 16));
+    const n = parseInt(await page.getByTestId("people-value").innerText());
+    expect(await frame(page, "function-scene")).toBe(Math.min(n, 18));
     await page.getByTestId("people-plus").click();
-    await expect(on(page, "function-scene")).toHaveCount(Math.min(n + 1, 16));
-    await expect(page.getByTestId("function-scene").locator('.pscene-person[data-slot="0"]')).toHaveAttribute("data-pose", "seat");
-    await expect(page.getByTestId("function-scene").locator('.pscene-person[data-slot="10"]')).toHaveAttribute("data-pose", "stand");
-    // every place a different guest
-    const guests = await page.getByTestId("function-scene").locator(".pscene-person").evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.guest!.slice(0, 3)));
-    expect(new Set(guests).size).toBe(guests.length);
-    await expect(page.getByTestId("scene-more")).toHaveText(`+${n + 1 - 16} more`);
+    expect(await frame(page, "function-scene")).toBe(Math.min(n + 1, 18));
+    if (n + 1 > 18) await expect(page.getByTestId("scene-more")).toHaveText(`+${n + 1 - 18} more`);
   });
 
-  test("catering: the queue on the customer side, 6 at most, then +N more; a quote request is saved", async ({ page }) => {
+  test("catering: the queue to 12 and a box on the counter every 5 people, so every click changes the picture; +N more counts the people not shown", async ({ page }) => {
     await page.goto("/book/?type=catering");
     await ready(page);
     const n = parseInt(await page.getByTestId("people-value").innerText());
-    await expect(on(page, "platter-scene")).toHaveCount(Math.min(n, 6));
-    await expect(page.getByTestId("platter-scene").locator(".pscene-person").first()).toHaveAttribute("data-pose", "queue");
-    if (n > 6) await expect(page.getByTestId("scene-more")).toHaveText(`+${n - 6} more`);
-    await page.getByTestId("people-minus").click().catch(() => {});
+    expect(await frame(page, "platter-scene")).toBe(n);
+    await page.getByTestId("people-plus").click();
+    expect(await frame(page, "platter-scene")).toBe(n + 1);
+    await expect(page.getByTestId("platter-scene")).toHaveAttribute("data-shown", String(Math.min(n + 1, 12)));
+    if (n + 1 > 12) await expect(page.getByTestId("scene-more")).toHaveText(`+${n + 1 - 12} more`);
   });
 
   test("what's typed carries over between the tabs", async ({ page }) => {
