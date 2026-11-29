@@ -189,8 +189,8 @@
   display: grid;
   justify-items: center;
   gap: 12px;
-  width: 1.12em;
-  font-size: min(17vw, 168px);
+  width: 1.3em;
+  font-size: min(14vw, 132px);
   perspective: 600px;
 }
 .bks-digits {
@@ -221,6 +221,7 @@
 }
 .bks-unit {
   display: block;
+  padding-top: 0.15em;
   font-size: 0.72rem;
   line-height: 1;
   font-weight: 500;
@@ -535,29 +536,34 @@
   display: grid;
   justify-items: center;
   gap: 0.8rem;
-  padding-top: 1rem;
+  /* the stage starts level with the page title */
+  padding-top: clamp(1rem, 7vw, 6.5rem);
 }
 /* the stage: a floor under the spotlight; every guest has a fixed place on it (set in CupCrew) */
 .crew {
-  --cone-a: 22deg;
+  --cone-a: 34deg;
   --cone-o: 0.85;
-  --pool-y: 13%;
-  --pool-w: 92%;
+  --pool-y: 14%;
+  --pool-w: 96%;
   --pool-o: 0.9;
   position: relative;
   width: 100%;
-  max-width: 620px;
   overflow: hidden;
+  /* no edges: the light and the floor fade out at the sides and the bottom */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to top, transparent, #000 6%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to top, transparent, #000 6%);
+  mask-composite: intersect;
 }
 /* the floor: a soft lit ellipse, no edges */
 .crew-floor {
   position: absolute;
-  left: 4%;
-  right: 4%;
-  bottom: 2%;
-  height: 46%;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 60%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(246 240 230 / 0.12), rgb(246 240 230 / 0.05) 60%, rgb(246 240 230 / 0));
+  background: radial-gradient(closest-side, rgb(246 240 230 / 0.12), rgb(246 240 230 / 0.05) 55%, rgb(246 240 230 / 0) 98%);
 }
 /* the tables, drawn: a round café table (marble top, brass pedestal); a long party table under a cream cloth */
 .crew-table,
@@ -985,7 +991,7 @@
     order: 2;
   }
   .crew {
-    max-width: 440px;
+    max-width: none;
   }
   .bko-line {
     font-size: 1.15rem;
