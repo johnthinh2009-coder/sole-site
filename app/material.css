@@ -32,8 +32,7 @@
 .bistro-story-mark { border-color:#a7785b; background:var(--board-weave),#66263a; box-shadow:4px 5px 0 #8d6549,8px 12px 20px #7e594347; }
 .about-opening h1 { font-size:clamp(3.3rem,6vw,6.2rem); }
 .nav { border-block-end-color:#b3906b; background:#faf3e6; }
-.ft { background: linear-gradient(#4a192895,#4a192895),var(--board-weave),#4a1928; }
-.ft-art { aspect-ratio: 1440 / 564; background:#c9bea9; }
+.ft { border-block-start: 0; background: linear-gradient(#4a192895,#4a192895),var(--board-weave),#4a1928; }
 .ft-top { column-gap:clamp(1.5rem,4.2vw,4rem); }
 .ft-motto { max-width:16ch; }
 
@@ -42,10 +41,20 @@
   .bistro-hero h1 { font-size:clamp(3.45rem,12vw,5.4rem); }
   .photo-space[data-photo-slot="home"] { aspect-ratio:1.66; }
   .photo-space-sign .mark { width:65px; }
-  .ft-art { aspect-ratio:1.35; }
 }
 
-.ft-art { aspect-ratio: 2001 / 786; }
+.ft-art {
+  --storefront-cream: #feeddb;
+  aspect-ratio: auto;
+  border: 0;
+  background: var(--storefront-cream);
+}
+.ft-art::before {
+  content: "";
+  display: block;
+  height: clamp(12px, 2vw, 30px);
+  background: linear-gradient(var(--cream), var(--storefront-cream));
+}
 .ft-art-canvas { width: 100%; }
 .ft-art-canvas img { display: block; width: 100%; height: auto; }
 .ft-engraving {
