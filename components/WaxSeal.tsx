@@ -1,21 +1,11 @@
 import { useId } from "react";
-import { image } from "@/lib/content";
 
-const wax = image("wax-seal");
-const srcSet = (ext: string) => wax.widths.map((w) => `${wax.file}-${w}.${ext} ${w}w`).join(", ");
 
-/**
- * A burgundy wax seal with ŚOLE's Ś pressed into it. The wax is a photo of a
- * blank seal; the letter is live SVG, raised out of the wax by a highlight on
- * its upper-left edges and a shadow on its lower-right ones (the light comes
- * from the upper left, as everywhere on the site). `pressing` plays the press
- * once: down onto the paper with a small squash.
- */
+/** A vector wax seal with the existing Ś monogram and optional press motion. */
 export function WaxSeal({
   tilt = 0,
   pressing = false,
   size,
-  sizes = "72px",
   className = "",
   testId,
 }: {
@@ -36,11 +26,6 @@ export function WaxSeal({
       data-seal=""
     >
       <span className="wax-shadow" aria-hidden="true" />
-      <picture>
-        <source type="image/avif" srcSet={srcSet("avif")} sizes={sizes} />
-        <source type="image/webp" srcSet={srcSet("webp")} sizes={sizes} />
-        <img src={`${wax.file}-${wax.widths[1]}.webp`} width={wax.width} height={wax.height} alt="" decoding="async" draggable={false} />
-      </picture>
       <svg className="wax-letter" viewBox="0 0 100 100" aria-hidden="true">
         <defs>
           <linearGradient id={`${id}-g`} x1="0" y1="0" x2="1" y2="1">
@@ -61,7 +46,10 @@ export function WaxSeal({
             </feMerge>
           </filter>
         </defs>
-        <text x="50" y="68" textAnchor="middle" fontSize="54" fill={`url(#${id}-g)`} filter={`url(#${id}-f)`}>
+        <path d="M49 5c12-3 19 2 26 9 9 4 19 10 18 21 8 13 3 23-3 32-2 17-19 26-31 27-12 5-27-1-35-6-10-4-13-12-17-23C2 54 3 45 8 36c1-10 8-18 18-22 7-8 16-10 23-9Z" fill={`url(#${id}-g)`} stroke="#63192a" strokeWidth="2" />
+        <circle cx="50" cy="50" r="34" fill="none" stroke="#b46468" strokeOpacity=".65" strokeWidth="1.6" />
+        <circle cx="50" cy="50" r="31" fill="none" stroke="#4c1523" strokeOpacity=".65" />
+        <text x="50" y="68" textAnchor="middle" fontSize="54" fill="#832c3e" filter={`url(#${id}-f)`}>
           Ś
         </text>
       </svg>

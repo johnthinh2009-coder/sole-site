@@ -3,8 +3,8 @@
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { site } from "@/lib/content";
 
-export type BookType = "table" | "function" | "catering";
-/** the tabs, grouped: at ŚOLE (a table, a function) and at your place (catering) */
+export type BookType = "table" | "function";
+/** The original At ŚOLE group, now limited to on-site bookings. */
 const GROUPS: Array<[string, Array<[BookType, string]>]> = [
   [
     site.book.groups.here,
@@ -13,10 +13,9 @@ const GROUPS: Array<[string, Array<[BookType, string]>]> = [
       ["function", "Function"],
     ],
   ],
-  [site.book.groups.away, [["catering", "Catering"]]],
 ];
 
-// the tab lives in the URL (?type=table|function|catering) so it can be linked to
+// the tab lives in the URL (?type=table|function) so it can be linked to
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -28,7 +27,7 @@ const subscribe = (listener: () => void) => {
 };
 const read = (): BookType => {
   const type = new URLSearchParams(window.location.search).get("type");
-  return type === "function" || type === "catering" ? type : "table";
+  return type === "function" || type === "catering" ? "function" : "table";
 };
 
 /** switch tab from anywhere on /book (the suggestion cards); what was typed carries over (lib/book-draft) */
@@ -38,8 +37,8 @@ export function goToBookTab(next: BookType) {
   window.dispatchEvent(new Event("book:tab"));
 }
 
-/** At ŚOLE: Table · Function, and At your place: Catering, at the top of /book. Table is the default. */
-export function BookTabs({ table, fn, catering }: { table: ReactNode; fn: ReactNode; catering: ReactNode }) {
+/** Table is the default. Old catering links open the closest available on-site option. */
+export function BookTabs({ table, fn }: { table: ReactNode; fn: ReactNode }) {
   const type = useSyncExternalStore(subscribe, read, () => "table" as BookType);
   // the swap animation plays only when the visitor changes tab, never on the first paint
   const [changed, setChanged] = useState(false);
@@ -70,7 +69,7 @@ export function BookTabs({ table, fn, catering }: { table: ReactNode; fn: ReactN
       <div id="book-panel" role="tabpanel" aria-labelledby={`book-tab-${type}`} data-type={type} data-testid="book-panel">
         {/* a change of tab cross-fades and slides the new form and scene in */}
         <div key={type} className={changed ? "bk-swap" : undefined}>
-          {type === "table" ? table : type === "function" ? fn : catering}
+          {type === "table" ? table : fn}
         </div>
       </div>
     </>

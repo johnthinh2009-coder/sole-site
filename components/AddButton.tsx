@@ -32,6 +32,7 @@ export function AddButton({ id, name, variant = "text", className = "" }: Props)
   if (variant === "round") {
     return (
       <button type="button" onClick={add} className={`add-round ${className}`} aria-label={`Add ${name} to your order`} data-add={id}>
+        <span className="sr-only" role="status">{added ? `${name} added to your order` : ""}</span>
         {added ? <IconCheck size={18} /> : <IconPlus size={18} />}
       </button>
     );

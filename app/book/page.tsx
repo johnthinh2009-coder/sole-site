@@ -8,14 +8,14 @@ import { OpeningList } from "@/components/OpeningList";
 
 export const metadata: Metadata = {
   title: "Book",
-  description: `Request a table, a function or catering at ${business.fullName}, ${business.suburb.value}. We will call you to confirm or with a quote.`,
+  description: `Request a table or a function at ${business.fullName}, ${business.suburb.value}. We will call you to confirm or with a quote.`,
   alternates: { canonical: "/book/" },
 };
 
 /** Book, after Le Bon's: the grouped tabs, the request as one sentence, and the painted ŚOLE room filling with guests (or, before the doors open, the opening list). */
 export default function BookPage() {
   return (
-    <main className="bkpage">
+    <main id="main-content" tabIndex={-1} className="bkpage">
       {opening.book === "list" ? (
         <section className="bk container" aria-label="The opening list">
           <div className="bk-main">
@@ -25,8 +25,8 @@ export default function BookPage() {
           </div>
         </section>
       ) : (
-        <section className="bk container" aria-label="Book a table, a function or catering">
-          <BookTabs table={<BookingTable />} fn={<EnquiryForm kind="function" />} catering={<EnquiryForm kind="catering" />} />
+        <section className="bk container" aria-label="Book a table or a function">
+          <BookTabs table={<BookingTable />} fn={<EnquiryForm kind="function" />} />
         </section>
       )}
     </main>

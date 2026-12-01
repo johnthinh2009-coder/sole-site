@@ -936,3 +936,17 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* The arrival pairs the heading with the practical information. */
+.vsl { padding-top: 0; }
+.vsl .vsl-arrival { display: block; }
+.vsl-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.8rem, 6vw, 7rem);
+}
+.vsl-practical .vsl-facts { margin-top: .55rem; }
+@media (max-width: 699px) {
+  .vsl-intro { grid-template-columns: minmax(0, 1fr); gap: 1.55rem; }
+}

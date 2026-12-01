@@ -392,15 +392,6 @@ export function EnquiryForm({ kind }: { kind: EnquiryKind }) {
           </div>
         )}
         <p className="pg-quiet">Demo pricing, from the sample menu prices; your quote may differ.</p>
-        {kind === "function" && (
-          <p className="bk-quiet-line" data-testid="suggest-catering">
-            Hosting at home instead?{" "}
-            <button type="button" onClick={() => goToBookTab("catering")} data-testid="suggest-catering-link">
-              Let us cater it <IconArrowRight size={14} />
-            </button>
-          </p>
-        )}
-
         <div className="bk-fields">
           <div className="bk-field">
             <label htmlFor={`${uid}-phone`}>Phone</label>

@@ -68,19 +68,19 @@
   height: 100%;
 }
 .sh-flutes {
-  stroke: rgb(236 230 221 / 0.5);
+  stroke: #997a61;
   stroke-width: 2;
 }
 .sh-title {
   font-size: clamp(1.4rem, 2.2vw, 1.9rem);
   line-height: 1.05;
   text-transform: uppercase;
-  color: var(--ivory);
+  color: var(--burgundy);
 }
 .sh-line {
   max-width: 26ch;
   font-size: 1rem;
-  color: rgb(246 240 230 / 0.75);
+  color: var(--ink-soft);
 }
 /* 1. the cup on the counter */
 .sh-cup {

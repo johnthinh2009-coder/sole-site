@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Your account", alternates: { canonic
 
 export default function Account() {
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <section className="acct container" aria-label="Your account">
         <AccountPage />
       </section>

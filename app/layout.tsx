@@ -3,12 +3,14 @@ import localFont from "next/font/local";
 import "./globals.css";
 import "./shell.css";
 import "./handwriting.css";
+import "./bistro.css";
+import "./bistro-shell.css";
+import "./material.css";
 import { business, hasDemoContent, opening, pageTitle, siteUrl } from "@/lib/content";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CartButton } from "@/components/CartButton";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
-import { Translator } from "@/components/Translator";
 
 // Subset locally to Latin + Ś (scripts/build-fonts.mjs), so the name never falls back to another face.
 const cormorant = localFont({
@@ -51,6 +53,7 @@ const jostMedium = localFont({
 const oswald = localFont({
   variable: "--font-oswald",
   display: "swap",
+  preload: false,
   src: [
     { path: "./fonts/oswald-500.woff2", weight: "500", style: "normal" },
     { path: "./fonts/oswald-700.woff2", weight: "700", style: "normal" },
@@ -91,7 +94,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#5b1220",
+  themeColor: "#671e30",
   width: "device-width",
   initialScale: 1,
 };
@@ -115,13 +118,12 @@ const jsonLd = hasDemoContent
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-AU" className={`${cormorant.variable} ${cormorantText.variable} ${jost.variable} ${jostMedium.variable} ${oswald.variable} ${marker.variable}`} suppressHydrationWarning>
+    <html lang="en-AU" className={`${cormorant.variable} ${cormorantText.variable} ${jost.variable} ${jostMedium.variable} ${oswald.variable} ${marker.variable}`}>
       <body>
         <div id="top" />
         <Nav />
         {children}
         <Footer />
-        <Translator />
         {opening.shop && <CartButton floating />}
         {opening.shop && <CartDrawer />}
         {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}

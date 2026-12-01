@@ -1,13 +1,11 @@
 "use client";
 
 import { type CSSProperties, Fragment } from "react";
-import { useT } from "@/lib/i18n";
 
 /** a line of the hero headline, in the chosen language, word by word, each rising in from under its own mask; `soul` gets the serif italic and the drawn underline */
 export function HeroWords({ text, from, soul }: { text: string; from: number; soul?: string }) {
-  const t = useT();
-  const line = t(text);
-  const accent = soul ? t(soul) : undefined;
+  const line = text;
+  const accent = soul;
   return (
     <span data-no-tr="">
       {line.split(" ").map((word, i) => {

@@ -2,7 +2,7 @@ import { Button } from "@/components/Button";
 
 export default function NotFound() {
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <section className="page-head container notfound">
         <p className="caps caps--gold">404</p>
         <h1 className="page-title">Not on the menu.</h1>

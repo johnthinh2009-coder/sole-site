@@ -92,19 +92,24 @@ export function Invitation({
   }, [state, attempt]);
   const mark = initials || (signup ? "+" : "Ś");
   // the seal (only the first copy carries the test id; the split halves are copies of it)
-  const sealOf = (main: boolean) => (
+  const sealOf = (main: boolean, piece: string) => {
+    const waxId = `${id}-${piece}`;
+    return (
     <svg className="inv-seal-svg" viewBox="0 0 160 160" aria-hidden="true">
       <defs>
-        <radialGradient id={`${id}-wax`} cx="42%" cy="38%" r="70%">
-          <stop offset="0" stopColor="#8a2032" />
-          <stop offset="0.55" stopColor="#5b1220" />
-          <stop offset="1" stopColor="#3a0912" />
+        <radialGradient id={`${waxId}-wax`} cx="37%" cy="33%" r="72%">
+          <stop offset="0" stopColor="#9f3b50" />
+          <stop offset=".54" stopColor="#732338" />
+          <stop offset=".81" stopColor="#541826" />
+          <stop offset=".96" stopColor="#42141f" />
+          <stop offset="1" stopColor="#6e2e40" />
         </radialGradient>
-        <radialGradient id={`${id}-gloss`} cx="35%" cy="28%" r="40%">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.5" />
+        <radialGradient id={`${waxId}-gloss`} cx="28%" cy="22%" r="62%">
+          <stop offset="0" stopColor="#ffd8be" stopOpacity=".18" />
+          <stop offset=".5" stopColor="#ffc4ae" stopOpacity=".05" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </radialGradient>
-        <filter id={`${id}-press`} x="-20%" y="-20%" width="140%" height="140%">
+        <filter id={`${waxId}-press`} x="-20%" y="-20%" width="140%" height="140%">
           <feOffset in="SourceAlpha" dx="1.4" dy="1.6" result="down" />
           <feFlood floodColor="#14020a" floodOpacity="0.9" />
           <feComposite in2="down" operator="in" result="shade" />
@@ -118,16 +123,18 @@ export function Invitation({
           </feMerge>
         </filter>
       </defs>
-      <path d={WAX} fill={`url(#${id}-wax)`} />
-      <circle cx="80" cy="80" r="52" fill="none" stroke="#3e0a14" strokeWidth="3" opacity="0.7" />
-      <circle cx="80" cy="80" r="49" fill="none" stroke="#a63a4c" strokeWidth="1" opacity="0.5" />
-      <text key={mark} className="inv-mono" x="80" y="80" dy="0.35em" textAnchor="middle" fill="#4a0c18" filter={`url(#${id}-press)`} data-testid={main ? "seal-initials" : undefined}>
+      <path d={WAX} fill={`url(#${waxId}-wax)`} stroke="#49202a" strokeWidth=".9" />
+      <circle cx="80" cy="81" r="53" fill="none" stroke="#3e0a14" strokeWidth="2.7" opacity=".68" />
+      <circle cx="80" cy="79" r="50" fill="none" stroke="#e59691" strokeWidth="1.3" opacity=".48" />
+      <circle cx="80" cy="80" r="45.5" fill="none" stroke="#642434" strokeWidth="1.2" />
+      <text key={mark} className="inv-mono" x="80" y="80" dy="0.35em" textAnchor="middle" fill="#541927" filter={`url(#${waxId}-press)`} data-testid={main ? "seal-initials" : undefined}>
         {mark}
       </text>
-      <path d={WAX} fill={`url(#${id}-gloss)`} />
+      <path d={WAX} fill={`url(#${waxId}-gloss)`} />
     </svg>
-  );
-  const seal = sealOf(true);
+    );
+  };
+  const seal = sealOf(true, "whole");
   return (
     <div className="inv" data-state={state} data-signup={signup || undefined} data-letter={letter || undefined} data-testid="invitation">
       <Spotlight as="span" variant="object" className="inv-light" />
@@ -136,6 +143,10 @@ export function Invitation({
         <span className="inv-inside" aria-hidden="true" />
         {/* the letter: out of the envelope while the form is filled in, the words written on it as they are typed */}
         <div className="inv-letter" aria-hidden="true" data-testid="letter" data-no-tr="">
+          <div className="inv-letterhead">
+            <span className="mark mark-wordmark" />
+            <span>The ŚOLE Society</span>
+          </div>
           <div className="inv-ink" style={{ ["--len" as string]: Math.max(12, ...lines.map((l) => l.length)) }}>
             {lines.map((line, i) => (
               <p key={i} className="inv-ink-line">
@@ -153,17 +164,18 @@ export function Invitation({
         {/* the back of the envelope: the side and bottom flaps (a pocket), then the top flap, closed */}
         <svg className="inv-pocket" viewBox="0 0 620 420" preserveAspectRatio="none" aria-hidden="true">
           <defs>
-            <filter id={`${id}-fibre`} x="0" y="0" width="100%" height="100%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.9 0.25" numOctaves="2" seed="4" result="n" />
-              <feColorMatrix in="n" values="0 0 0 0 0.45 0 0 0 0 0.36 0 0 0 0 0.25 0 0 0 0.09 0" result="f" />
-              <feComposite in="f" in2="SourceGraphic" operator="in" result="fi" />
-              <feMerge>
-                <feMergeNode in="SourceGraphic" />
-                <feMergeNode in="fi" />
-              </feMerge>
-            </filter>
+            <linearGradient id={`${id}-pocket`} x2=".72" y2="1">
+              <stop stopColor="#fcf4e5" />
+              <stop offset=".68" stopColor="#eee0c9" />
+              <stop offset="1" stopColor="#e4d2b6" />
+            </linearGradient>
+            <pattern id={`${id}-fibre`} width="180" height="180" patternUnits="userSpaceOnUse">
+              <image href="/material/paper.png" width="180" height="180" />
+            </pattern>
           </defs>
-          <path d="M0 0L310 230L620 0V420H0Z" fill="#f2e9d8" filter={`url(#${id}-fibre)`} />
+          <path d="M0 0L310 230L620 0V420H0Z" fill={`url(#${id}-pocket)`} />
+          <path d="M0 0L310 230L620 0V420H0Z" fill={`url(#${id}-fibre)`} opacity=".23" style={{ mixBlendMode: "multiply" }} />
+          <path d="M0 420L250 210M620 420L370 210" transform="translate(0 1.6)" stroke="#fff6e6" strokeOpacity=".8" strokeWidth="1.2" fill="none" />
           <path d="M0 420L250 210M620 420L370 210" stroke="rgb(120 90 60 / 0.18)" strokeWidth="1.5" fill="none" />
           <path d="M0 0L310 230L620 0" stroke="rgb(120 90 60 / 0.12)" strokeWidth="1" fill="none" />
         </svg>
@@ -171,17 +183,18 @@ export function Invitation({
           {signup ? "You’re invited" : "The ŚOLE Society · St Clair"}
         </p>
         <svg className="inv-flap" viewBox="0 0 620 250" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 0H620L318 242Q310 248 302 242Z" fill="#f6eee0" filter={`url(#${id}-fibre)`} />
-          <path d="M0 0L302 242Q310 248 318 242L620 0" stroke="rgb(120 90 60 / 0.2)" strokeWidth="1.5" fill="none" />
+          <path d="M0 0H620L318 242Q310 248 302 242Z" fill="#f6ebd7" />
+          <path d="M0 0H620L318 242Q310 248 302 242Z" fill={`url(#${id}-fibre)`} opacity=".26" style={{ mixBlendMode: "multiply" }} />
+          <path d="M0 0L302 242Q310 248 318 242L620 0" stroke="#e2caab" strokeWidth="2.4" fill="none" />
         </svg>
         {/* the seal, at the flap's point; on success it cracks in three and falls away */}
         <span className="inv-seal" data-testid="wax-seal">
           <span className="inv-warm" aria-hidden="true" />
           {state === "open" || letter ? (
             <>
-              <span className="inv-piece inv-piece--a">{sealOf(true)}</span>
-              <span className="inv-piece inv-piece--b">{sealOf(false)}</span>
-              <span className="inv-piece inv-piece--c">{sealOf(false)}</span>
+              <span className="inv-piece inv-piece--a">{sealOf(true, "a")}</span>
+              <span className="inv-piece inv-piece--b">{sealOf(false, "b")}</span>
+              <span className="inv-piece inv-piece--c">{sealOf(false, "c")}</span>
             </>
           ) : (
             seal

@@ -1,8 +1,6 @@
 import "./about.css";
 import type { Metadata } from "next";
-import { business, clipImages, image, moments, site } from "@/lib/content";
-import { Picture } from "@/components/Picture";
-import { Pill } from "@/components/graphic/Pill";
+import { business, moments, site } from "@/lib/content";
 import { Button } from "@/components/Button";
 
 export const metadata: Metadata = {
@@ -10,8 +8,6 @@ export const metadata: Metadata = {
   description: business.story.paragraphs[0],
   alternates: { canonical: "/about/" },
 };
-
-const BAND_STICKERS = { coffee: "moka", brunch: "croissant", deli: "arch", bar: "spritz" } as const;
 
 /**
  * About: the condensed opening (the headline split over two lines, an image
@@ -23,13 +19,13 @@ export default function AboutPage() {
   const [first, second, third, fourth] = business.story.paragraphs;
   const [lineA, lineB] = site.hero.headline.replace(/\.$/, "").split(", ");
   return (
-    <main className="ab">
+    <main className="ab" id="main-content" tabIndex={-1}>
       <header className="split-head split-head--stack container ab-open" data-testid="about-hero">
         <div>
           <p className="label">{business.story.headline}</p>
           <h1 className="cond cond-xl ab-title">
             <span className="ab-line">
-              {lineA} <Pill image={clipImages.pills.latte} eager />
+              {lineA} <span className="ab-photo-placeholder ab-photo-pill" aria-hidden="true" />
             </span>{" "}
             <span className="ab-line tone-sand">{lineB}</span>
           </h1>
@@ -39,12 +35,8 @@ export default function AboutPage() {
 
       {/* the mosaic: one large, one tall, offset */}
       <section className="ab-mosaic container" aria-label="The café" data-testid="about-mosaic">
-        <figure className="ab-mosaic-big">
-          <Picture image={image("about-hero-land")} sizes="(max-width: 767px) 100vw, 62vw" priority />
-        </figure>
-        <figure className="ab-mosaic-tall">
-          <Picture image={image("about-detail-pendant")} sizes="(max-width: 767px) 60vw, 30vw" />
-        </figure>
+        <div className="ab-mosaic-big ab-photo-placeholder" aria-hidden="true" />
+        <div className="ab-mosaic-tall ab-photo-placeholder" aria-hidden="true" />
       </section>
 
       <article className="ab-story container" aria-label="Our story" data-testid="about-story">
@@ -65,13 +57,8 @@ export default function AboutPage() {
       <section className="ab-band on-dark" aria-label="Coffee, brunch, deli and bar" data-testid="about-band">
         <ul className="container ab-band-row">
           {moments.map((moment) => {
-            const key = moment.key as keyof typeof BAND_STICKERS;
-            const sticker = clipImages.stickers[BAND_STICKERS[key]];
             return (
               <li key={moment.key} className="ab-band-col">
-                <span className="ab-band-sticker" aria-hidden="true">
-                  <Picture image={sticker} sizes="64px" alt="" />
-                </span>
                 <h3 className="cond ab-band-title">{moment.label.split(" · ")[1]}</h3>
                 <p>{moment.line}</p>
               </li>
@@ -81,14 +68,10 @@ export default function AboutPage() {
       </section>
 
       <section className="ab-details container" aria-label="Details from the café" data-testid="about-grid">
-        {[
-          [image("about-detail-cups"), site.about.captions[1]],
-          [image("about-detail-hands"), site.about.captions[2]],
-          [image("about-detail-counter"), site.about.captions[3]],
-        ].map(([img, caption]) => (
-          <figure key={caption as string} className="ab-detail">
-            <Picture image={img as ReturnType<typeof image>} sizes="(max-width: 767px) 100vw, 32vw" />
-            <figcaption className="label">{caption as string}</figcaption>
+        {site.about.captions.slice(1, 4).map((caption) => (
+          <figure key={caption} className="ab-detail">
+            <div className="ab-photo-placeholder ab-detail-photo" aria-hidden="true" />
+            <figcaption className="label">{caption}</figcaption>
           </figure>
         ))}
       </section>

@@ -2,12 +2,11 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { STAMPS_FOR_REWARD, type Tier, alignStampLog, canRedeem, memberNumber, stampDate, stampTilt, stampsRemaining, tierFor, tierInfo, tierProgress } from "@/lib/society";
-import { clipImages, site, societyRules } from "@/lib/content";
+import { site, societyRules } from "@/lib/content";
 import { societyActions, stampFallback, useAccount, useSocietyCard, useStampLog } from "@/lib/store";
 import { RoundMark } from "@/components/graphic/RoundMark";
 import { WaxSeal } from "@/components/WaxSeal";
 import { WalletPass } from "@/components/WalletPass";
-import { Picture } from "@/components/Picture";
 import { useTilt } from "@/lib/useTilt";
 import { Button } from "@/components/Button";
 
@@ -132,12 +131,6 @@ export function SocietyCard() {
       </p>
 
       <div className="soc-scene" data-testid="society-scene" data-flash={upgrade || undefined}>
-        <span className="soc-prop soc-prop--cup" aria-hidden="true">
-          <Picture image={clipImages.cups.sand} sizes="(max-width: 767px) 22vw, 160px" alt="" />
-        </span>
-        <span className="soc-prop soc-prop--moka" aria-hidden="true">
-          <Picture image={clipImages.stickers.moka} sizes="(max-width: 767px) 20vw, 130px" alt="" />
-        </span>
         <span className="soc-counter" aria-hidden="true" />
         <span className="soc-pool" aria-hidden="true" />
 

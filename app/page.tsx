@@ -12,7 +12,7 @@ export default function HomePage() {
   preloadImage(image("bean-r"), "(max-width: 767px) 46vw, 26vw");
 
   return (
-    <main className="home">
+    <main className="home" id="main-content" tabIndex={-1}>
       <Clip />
     </main>
   );

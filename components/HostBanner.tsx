@@ -5,12 +5,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { crew, site } from "@/lib/content";
 import { Picture } from "@/components/Picture";
-import { useT } from "@/lib/i18n";
 
 const HREF = "/book/?type=function";
 
 /**
- * "Hosting something?": the burgundy Functions & Catering panel at the foot of /menu.
+ * "Hosting something?": the burgundy Functions panel at the foot of /menu.
  * It opens from a thin line in the middle as it scrolls in, the title letters rise in, then the
  * arrow. Pointer inside: a soft light follows it and the arrow leans towards it. Hover (fine
  * pointers): the title gives way to a slow marquee and three of the crew peek up and clink.
@@ -96,9 +95,8 @@ export function HostBanner() {
   };
 
   // the title is split into letters, so it is put in the chosen language first
-  const t = useT();
-  const answer = t(m.hostAnswer);
-  const marquee = t(m.hostMarquee);
+  const answer = m.hostAnswer;
+  const marquee = m.hostMarquee;
   const letters = [...answer];
   return (
     <>

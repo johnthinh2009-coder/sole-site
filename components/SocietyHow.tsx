@@ -1,19 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { crew, site } from "@/lib/content";
-import { Picture } from "@/components/Picture";
+import { site } from "@/lib/content";
 
 /** 1. Order: a cup of the crew slides along the counter */
 const OrderArt = () => (
   <span className="sh-art sh-art--order">
     <svg className="sh-svg" viewBox="0 0 200 120" aria-hidden="true">
-      <rect x="10" y="86" width="180" height="8" rx="2" fill="#ece6dd" />
-      <path d="M18 94v20M182 94v20" stroke="#ece6dd" strokeWidth="2" />
+      <rect x="10" y="86" width="180" height="8" rx="2" fill="#ac8d72" />
+      <path d="M18 94v20M182 94v20" stroke="#997a61" strokeWidth="2" />
       <path className="sh-flutes" d={Array.from({ length: 11 }, (_, k) => `M${28 + k * 15} 98v14`).join("")} />
     </svg>
     <span className="sh-cup">
-      <Picture image={crew("sand", "stand")} sizes="64px" alt="" />
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M15 22h34l-5 29H20z" fill="#b88e68" /><path d="M12 21h40M20 53h24m5-27h4a8 8 0 0 1 0 16h-7" fill="none" stroke="#895d45" strokeWidth="3" strokeLinecap="round" /></svg>
     </span>
   </span>
 );
@@ -123,7 +122,7 @@ export function SocietyHow() {
       <div className="sh-track" aria-hidden="true">
         <span ref={walkerRef} className="sh-walker">
           <span className="sh-walker-fig">
-            <Picture image={crew("burgundy", "walk-a")} sizes="40px" alt="" />
+            <span className="sh-trail-dot" />
           </span>
         </span>
       </div>

@@ -2,10 +2,8 @@ import "./society.css";
 import "./how.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { clipImages, site } from "@/lib/content";
-import { Pill } from "@/components/graphic/Pill";
+import { site } from "@/lib/content";
 import { SocietyCard } from "@/components/SocietyCard";
-import { Spotlight } from "@/components/graphic/Spotlight";
 import { SocietyHow } from "@/components/SocietyHow";
 
 export const metadata: Metadata = {
@@ -16,16 +14,11 @@ export const metadata: Metadata = {
 
 export default function SocietyPage() {
   return (
-    <Spotlight as="main" className="socpage">
-      <header className="split-head container soc-header">
+    <main className="socpage" id="main-content" tabIndex={-1}>
+      <header className="container soc-header bistro-soc-header">
         <div>
-          <p className="label">Loyalty</p>
-          <h1 className="cond cond-xl">
-            <span className="soc-title-line">
-              {site.society.title.replace(/ Society\.$/, "")} <Pill image={clipImages.pills.latte} eager />
-            </span>
-            <span className="soc-title-line tone-sand">Society.</span>
-          </h1>
+          <p className="bistro-kicker">Loyalty</p>
+          <h1>The ŚOLE Society</h1>
         </div>
         <p className="page-sub split-intro">{site.society.sub}</p>
       </header>
@@ -48,6 +41,6 @@ export default function SocietyPage() {
           adds a stamp too.
         </p>
       </section>
-    </Spotlight>
+    </main>
   );
 }

@@ -108,7 +108,7 @@ export function AccountPage() {
           {rows.length === 0 ? (
             <p className="acct-empty">
               Nothing yet. <Link href="/book/" className="text-link">Book a table</Link> or ask about a{" "}
-              <Link href="/book/?type=function" className="text-link">function or catering</Link>.
+              <Link href="/book/?type=function" className="text-link">function</Link>.
             </p>
           ) : (
             <ul className="acct-list">

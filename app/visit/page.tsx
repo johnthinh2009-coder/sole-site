@@ -12,9 +12,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/visit/" },
 };
 
-/** the real shop, painted (the footer's 3:2 painting), in the arch */
-const PHOTO = [480, 768, 1080];
-
 /**
  * Visit, after Lumi Lane's Visit page: the arrival (a kicker, the big title with one italic accent, a
  * deck line, the facts in ruled rows: address, hours with the live open/closed line, Instagram; Book a
@@ -24,76 +21,70 @@ const PHOTO = [480, 768, 1080];
 export default function VisitPage() {
   const v = site.visit;
   return (
-    <main className="vsl">
+    <main id="main-content" tabIndex={-1} className="vsl">
       <section className="vsl-arrival container" aria-labelledby="visit-title">
         <div className="vsl-intro">
-          <p className="vsl-kicker">{v.kicker}</p>
-          <h1 className="vsl-title" id="visit-title">
-            {v.heading[0]} <em>{v.heading[1]}</em>
-          </h1>
-          <p className="vsl-deck">{v.deck}</p>
-          {opening.visitNotice && (
-            <p className="vsl-opening" data-testid="visit-opening">
-              {v.opening}{" "}
-              <a href={business.instagramUrl} target="_blank" rel="noreferrer" className="vsl-link">
-                {business.instagramHandle}
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </p>
-          )}
-          <dl className="vsl-facts" data-testid="visit-facts">
-            <div>
-              <dt>{v.labels.address}</dt>
-              <dd>
-                <address data-testid="visit-address">{business.address.value}</address>
-              </dd>
-            </div>
-            <div>
-              <dt>{v.labels.hours}</dt>
-              <dd>
-                <ul className="vsl-hours">
-                  {business.hours.value.map((row) => (
-                    <li key={row.days}>
-                      <span>{row.days}</span>
-                      <span className="price">
-                        {row.open} – {row.close}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <VisitStatus />
-              </dd>
-            </div>
-            <div>
-              <dt>{v.labels.follow}</dt>
-              <dd>
-                <a href={business.instagramUrl} target="_blank" rel="noreferrer" className="vsl-link vsl-ig">
-                  <IconInstagram size={16} />
-                  <span data-no-tr="">{business.instagramHandle}</span>
+          <div className="vsl-heading">
+            <p className="vsl-kicker">{v.kicker}</p>
+            <h1 className="vsl-title" id="visit-title">
+              {v.heading[0]} <em>{v.heading[1]}</em>
+            </h1>
+            <p className="vsl-deck">{v.deck}</p>
+            {opening.visitNotice && (
+              <p className="vsl-opening" data-testid="visit-opening">
+                {v.opening}{" "}
+                <a href={business.instagramUrl} target="_blank" rel="noreferrer" className="vsl-link">
+                  {business.instagramHandle}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
-              </dd>
+              </p>
+            )}
+          </div>
+          <div className="vsl-practical">
+            <dl className="vsl-facts" data-testid="visit-facts">
+              <div>
+                <dt>{v.labels.address}</dt>
+                <dd>
+                  <address data-testid="visit-address">{business.address.value}</address>
+                </dd>
+              </div>
+              <div>
+                <dt>{v.labels.hours}</dt>
+                <dd>
+                  <ul className="vsl-hours">
+                    {business.hours.value.map((row) => (
+                      <li key={row.days}>
+                        <span>{row.days}</span>
+                        <span className="price">
+                          {row.open} – {row.close}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <VisitStatus />
+                </dd>
+              </div>
+              <div>
+                <dt>{v.labels.follow}</dt>
+                <dd>
+                  <a href={business.instagramUrl} target="_blank" rel="noreferrer" className="vsl-link vsl-ig">
+                    <IconInstagram size={16} />
+                    <span data-no-tr="">{business.instagramHandle}</span>
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </dd>
+              </div>
+            </dl>
+            <div className="vsl-actions">
+              <Button href={business.mapsUrl} external target="_blank" rel="noreferrer" data-testid="visit-directions">
+                {v.directions}
+              </Button>
+              <Button href="/book/" variant="secondary">
+                {site.clip.book}
+              </Button>
             </div>
-          </dl>
-          <div className="vsl-actions">
-            <Button href={business.mapsUrl} external target="_blank" rel="noreferrer" data-testid="visit-directions">
-              {v.directions}
-            </Button>
-            <Button href="/book/" variant="secondary">
-              {site.clip.book}
-            </Button>
           </div>
         </div>
-        <figure className="vsl-photo">
-          <div className="vsl-arch">
-            <picture>
-              <source type="image/avif" srcSet={PHOTO.map((w) => `/img/footer/sole-footer-real-3x2-${w}.avif ${w}w`).join(", ")} sizes="(max-width: 899px) 92vw, 44vw" />
-              <source type="image/webp" srcSet={PHOTO.map((w) => `/img/footer/sole-footer-real-3x2-${w}.webp ${w}w`).join(", ")} sizes="(max-width: 899px) 92vw, 44vw" />
-              <img src="/img/footer/sole-footer-real-3x2-1080.webp" width={1080} height={720} alt="The ŚOLE shopfront at St Clair Village, painted" />
-            </picture>
-          </div>
-          <figcaption>{v.photoCaption}</figcaption>
-        </figure>
       </section>
 
       <section className="vsl-map container" aria-labelledby="map-title">

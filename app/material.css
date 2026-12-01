@@ -1,0 +1,80 @@
+:root {
+  --paper-fibre: url("/material/paper.png");
+  --board-weave: url("/material/bookcloth.png");
+  --oxblood: #581f30;
+  --bone: #f7efdf;
+  --copper-ink: #704b3a;
+}
+.bistro-hero { background: linear-gradient(#591d3077,#591d3077), var(--board-weave), #591d30; color: #f8ecdb; border-bottom: 4px solid #aa7d58; }
+.bistro-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(26px, 5vw, 78px); min-height: 0; padding-block: clamp(42px, 6.5vw, 100px); }
+.bistro-hero h1 { color: #fff4e3; font-size: clamp(3.5rem, 5.55vw, 6.5rem); }
+.bistro-hero .bistro-kicker, .bistro-hero .bistro-kicker span, .bistro-hero .clip-status { color: #eecda7; }
+.bistro-hero .clip-status-dot { background: #d49970; }
+.bistro-hero .btn-ghost { color: #fff0db; }
+.bistro-home .bistro-hero .btn:focus-visible { outline-color: #fff0db; }
+.bistro-hero-visual { margin: 0; }
+.photo-space { border: 1px solid #957455; }
+.photo-space[data-photo-slot="home"] { aspect-ratio: 1.13; }
+.photo-space[data-photo-slot="home"] .photo-space-plane { background: var(--paper-fibre), linear-gradient(157deg,#d6c9ab 0 25%,#b09c7e 25.4% 33%,#292d2a 33.2% 66%,#84705a 66.3% 78%,#bda989 78.4%); }
+.photo-space-mullions { position:absolute; inset: 15% 0 11%; background: repeating-linear-gradient(90deg,transparent 0 15.5%,#302c25 15.7% 17%,#e2d5bb 17.2% 18.2%,transparent 18.3% 22%); opacity: .82; transform: skewY(4deg); }
+.photo-space-counter { position:absolute; inset:43% 9% 12% 14%; clip-path:polygon(0 21%,66% 0,100% 25%,100% 89%,41% 100%,0 66%); background: linear-gradient(163deg,#f1dbc4 0 23%,transparent 23.4%),linear-gradient(151deg,transparent 0 45%,#96745688 45.3% 47%,transparent 47.2%), var(--paper-fibre), repeating-linear-gradient(88deg,#bdab91 0 3px,#e1d3b7 4px 11px); box-shadow: inset -35px -18px 60px #37201790; }
+.photo-space-daylight { position:absolute; inset:0; background: repeating-linear-gradient(124deg,transparent 0 45px,#fff4d118 49px,#fff4d14f 53px 84px,transparent 89px 171px); pointer-events:none; }
+.photo-space-sign {
+  position:absolute; inset:auto 7% 7% auto; width:40%; padding:7% 5% 6%; aspect-ratio:1.47;
+  color:#774756; text-align:center; display:grid; place-content:center; font-size:clamp(.5rem,1vw,.76rem);
+  background:var(--paper-fibre),linear-gradient(144deg,#fff6df,#e8d6b8); border:3px double #9d7059; transform:rotate(-8deg);
+  box-shadow:3px 4px 0 #b5a181,9px 14px 16px #20161188;
+}
+.photo-space-sign .mark { width:clamp(45px,8vw,125px); margin:auto; }
+.bistro-offer { padding-block:clamp(2.7rem,6vw,5rem); }
+.bistro-story { background:var(--paper-fibre), #e8d6bb; color:var(--ink); border-block:1px solid #b3926e; }
+.bistro-story h2,.bistro-story .bistro-text-link,.bistro-story .bistro-kicker { color:var(--oxblood); }
+.bistro-story-mark { border-color:#a7785b; background:var(--board-weave),#66263a; box-shadow:4px 5px 0 #8d6549,8px 12px 20px #7e594347; }
+.about-opening h1 { font-size:clamp(3.3rem,6vw,6.2rem); }
+.nav { border-block-end-color:#b3906b; background:#faf3e6; }
+.ft { background: linear-gradient(#4a192895,#4a192895),var(--board-weave),#4a1928; }
+.ft-art { aspect-ratio: 1440 / 564; background:#c9bea9; }
+.ft-top { column-gap:clamp(1.5rem,4.2vw,4rem); }
+.ft-motto { max-width:16ch; }
+
+@media (max-width:759px) {
+  .bistro-hero-grid { grid-template-columns:1fr; padding-block:2.1rem; gap:1.45rem; }
+  .bistro-hero h1 { font-size:clamp(3.45rem,12vw,5.4rem); }
+  .photo-space[data-photo-slot="home"] { aspect-ratio:1.66; }
+  .photo-space-sign .mark { width:65px; }
+  .ft-art { aspect-ratio:1.35; }
+}
+
+/* The whole façade stays visible on wide screens. Small screens crop only the edges. */
+.ft-art { display: grid; place-items: center; aspect-ratio: 1536 / 826; overflow: hidden; background: #e5ceb6; }
+.ft-art-canvas { position: relative; width: 100%; aspect-ratio: 1536 / 826; }
+.ft-art-canvas picture, .ft-art-canvas img { display: block; width: 100%; height: 100%; }
+.ft-art-canvas img { object-fit: cover; }
+.ft-art-sign {
+  position: absolute;
+  inset: 12.85% auto auto 49.8%;
+  width: 7.7%;
+  color: #643044;
+  transform: translate(-50%, -50%);
+}
+.ft-engraving {
+  height: clamp(82px, 12vw, 155px);
+  margin-block: 1.25rem 0;
+  background: url("/venue/footer-engraving.webp") center bottom / auto 100% no-repeat;
+  opacity: .86;
+}
+.ft-engraving + .ft-bottom { margin-block-start: -.1rem; }
+.ft .ft-in { position: relative; }
+.ft .ft-in::before {
+  content: "";
+  position: absolute;
+  inset: 9px var(--pad) auto;
+  height: 5px;
+  border-block: 1px solid #dab98a64;
+  pointer-events: none;
+}
+@media (max-width: 699px) {
+  .ft-art { aspect-ratio: 1.47; }
+  .ft-art-canvas { width: 126.5%; justify-self: center; }
+  .ft-engraving { background-size: min(100%, 410px) auto; }
+}

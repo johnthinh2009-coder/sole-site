@@ -8,3 +8,16 @@
   inherits: true;
   initial-value: 0px;
 }
+.home {
+  --burgundy: #5b1220;
+  --burgundy-deep: #3a0b14;
+  --burgundy-night: #1a0609;
+  --ivory: #f6f0e6;
+  --ivory-deep: #ece2d0;
+  --cream: #f3e9dd;
+  --gold: #b08d57;
+  --gold-light: #c9a56b;
+  --gold-deep: #84643a;
+  --ink: #1e1a18;
+  --ink-soft: rgb(30 26 24 / .74);
+}

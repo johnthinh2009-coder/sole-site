@@ -6,7 +6,6 @@ import { STAMPS_FOR_REWARD } from "@/lib/society";
 import { business, menuItem, site } from "@/lib/content";
 import { cart, cartDrawer, societyActions, useCart, useCartDrawer, useSocietyCard } from "@/lib/store";
 import { IconArrowUpRight, IconCheck, IconClose, IconMinus, IconPlus } from "@/components/Icons";
-import { Picture } from "@/components/Picture";
 import { Button } from "@/components/Button";
 
 /** The cart: an ivory slide-over with a gold hairline. Demo only: no payment is taken. */
@@ -21,9 +20,25 @@ export function CartDrawer() {
   useEffect(() => {
     if (!open) return;
     lastFocus.current = document.activeElement as HTMLElement | null;
-    panelRef.current?.focus();
+    const panel = panelRef.current;
+    panel?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") cartDrawer.close();
+      if (event.key === "Escape") {
+        setPlaced(null);
+        cartDrawer.close();
+        return;
+      }
+      if (event.key !== "Tab" || !panel) return;
+      const controls = Array.from(panel.querySelectorAll<HTMLElement>("button:not([disabled]), a[href]"));
+      const first = controls[0];
+      const last = controls.at(-1);
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
     const { overflow } = document.documentElement.style;
@@ -31,7 +46,7 @@ export function CartDrawer() {
     return () => {
       document.removeEventListener("keydown", onKey);
       document.documentElement.style.overflow = overflow;
-      lastFocus.current?.focus?.();
+      lastFocus.current?.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -106,7 +121,7 @@ export function CartDrawer() {
                 return (
                   <li key={line.id} className="drawer-line" data-testid={`cart-line-${line.id}`}>
                     <div className="drawer-thumb">
-                      {item.tile ? <Picture image={item.tile} sizes="56px" alt="" /> : <span aria-hidden="true">{item.name.charAt(0)}</span>}
+                      <span aria-hidden="true">{item.name.charAt(0)}</span>
                     </div>
                     <div className="drawer-line-main">
                       <p className="drawer-line-name">{item.name}</p>
