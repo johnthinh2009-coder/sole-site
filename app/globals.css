@@ -580,8 +580,8 @@ hr {
   mask: var(--mark) center / contain no-repeat;
 }
 .mark-wordmark {
-  --mark: url("/brand/wordmark-sole.svg");
-  aspect-ratio: 506 / 290;
+  --mark: url("/brand/sole-official.png");
+  aspect-ratio: 771 / 350;
 }
 
 /* ───────── the clip's type: huge condensed display with inline image pills ───────── */

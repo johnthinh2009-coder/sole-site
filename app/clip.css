@@ -562,8 +562,8 @@ html[data-intro="play"] .clip-soul-line path {
   }
 }
 .clip-title {
-  font-family: var(--font-cond);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: 600;
   font-size: clamp(2rem, 2.85vw, 2.75rem);
   line-height: 1.02;
   letter-spacing: -0.005em;

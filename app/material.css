@@ -45,18 +45,9 @@
   .ft-art { aspect-ratio:1.35; }
 }
 
-/* The whole façade stays visible on wide screens. Small screens crop only the edges. */
-.ft-art { display: grid; place-items: center; aspect-ratio: 1536 / 826; overflow: hidden; background: #e5ceb6; }
-.ft-art-canvas { position: relative; width: 100%; aspect-ratio: 1536 / 826; }
-.ft-art-canvas picture, .ft-art-canvas img { display: block; width: 100%; height: 100%; }
-.ft-art-canvas img { object-fit: cover; }
-.ft-art-sign {
-  position: absolute;
-  inset: 12.85% auto auto 49.8%;
-  width: 7.7%;
-  color: #643044;
-  transform: translate(-50%, -50%);
-}
+.ft-art { aspect-ratio: 2001 / 786; }
+.ft-art-canvas { width: 100%; }
+.ft-art-canvas img { display: block; width: 100%; height: auto; }
 .ft-engraving {
   height: clamp(82px, 12vw, 155px);
   margin-block: 1.25rem 0;
@@ -74,7 +65,5 @@
   pointer-events: none;
 }
 @media (max-width: 699px) {
-  .ft-art { aspect-ratio: 1.47; }
-  .ft-art-canvas { width: 126.5%; justify-self: center; }
   .ft-engraving { background-size: min(100%, 410px) auto; }
 }

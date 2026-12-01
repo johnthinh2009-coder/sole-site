@@ -1,20 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Picture } from "@/components/Picture";
-import type { ImageAsset } from "@/lib/content";
-
-const storefront: ImageAsset = {
-  id: "illustrated-storefront",
-  file: "/venue/illustrated-storefront",
-  width: 1536,
-  height: 826,
-  widths: [640, 1024, 1536],
-  alt: "Illustration of ŚOLE’s glazed storefront, warm café interior and woven outdoor chairs",
-  source: "rendered",
-  demo: false,
-};
-
 export function FooterArtwork() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -32,8 +18,9 @@ export function FooterArtwork() {
   return (
     <div ref={ref} className="ft-art" data-testid="footer-art">
       <div className="ft-art-canvas ft-art-light">
-        <Picture image={storefront} sizes="(max-width: 699px) 128vw, 100vw" />
-        <span className="mark mark-wordmark ft-art-sign" aria-hidden="true" />
+        {/* Render the approved source at its native ratio, without a crop. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/venue/sole-storefront-approved.png" width={2001} height={786} alt="Illustration of ŚOLE Coffee House &amp; Bar in St Clair Village" loading="lazy" decoding="async" />
       </div>
     </div>
   );

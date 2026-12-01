@@ -8,7 +8,6 @@ import { NAV_MAIN } from "@/lib/nav";
 import { useSession } from "@/lib/auth";
 import { AccountMenu } from "@/components/AccountMenu";
 import { CartButton } from "@/components/CartButton";
-import { RoundMark } from "@/components/graphic/RoundMark";
 import { IconClose } from "@/components/Icons";
 
 const current = (path: string, href: string) => path.replace(/\/$/, "") === href.replace(/\/$/, "");
@@ -25,7 +24,6 @@ export function Nav() {
       <header className="nav" data-testid="site-nav">
         <div className="nav-inner">
           <Link href="/" className="nav-logo" aria-label={`${business.fullName} home`} data-testid="nav-logo">
-            <RoundMark size={38} compact />
             <span className="mark mark-wordmark" aria-hidden="true" />
           </Link>
           <nav className="nav-links" aria-label="Main">
@@ -88,7 +86,7 @@ function Sheet({ path, onClose }: { path: string; onClose: () => void }) {
   return (
     <div className="sheet" id="nav-sheet" role="dialog" aria-modal="true" aria-label="Site navigation" ref={ref} data-testid="nav-sheet">
       <div className="sheet-top">
-        <RoundMark size={40} compact />
+        <span className="mark mark-wordmark" role="img" aria-label="ŚOLE Coffee House &amp; Bar" />
         <button type="button" className="sheet-close" onClick={onClose}><IconClose size={18} /> Close</button>
       </div>
       <nav aria-label="Mobile">

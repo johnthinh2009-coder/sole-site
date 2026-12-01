@@ -55,7 +55,7 @@ export function WalletPass({ name, number, stamps, of, tier = "member" }: { name
         <div className="wpass-wrap">
           <div className="wpass" data-tier={tier} data-testid="pass">
             <div className="wpass-top">
-              <RoundMark className="wpass-mark" size={40} compact />
+              <RoundMark className="wpass-mark" size={40} />
               <span className="wpass-brand">ŚOLE</span>
               <span className="wpass-kind">{tier === "member" ? "Society" : tier === "gold" ? "Gold" : "Noir"}</span>
             </div>

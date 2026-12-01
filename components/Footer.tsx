@@ -6,7 +6,6 @@ import { business, hasDemoContent, site } from "@/lib/content";
 import { adelaideNow, openState } from "@/lib/hours";
 import { DEMO_NOTE_ID, Demo } from "@/components/Demo";
 import { IconInstagram } from "@/components/Icons";
-import { RoundMark } from "@/components/graphic/RoundMark";
 import { FooterArtwork } from "@/components/FooterArtwork";
 
 export function Footer() {
@@ -32,7 +31,6 @@ export function Footer() {
         <div className="ft-top">
           <div className="ft-brand">
             <Link href="/" className="ft-logo" aria-label={`${business.fullName} home`}>
-              <RoundMark size={58} compact />
               <span className="mark mark-wordmark" aria-hidden="true" />
             </Link>
             <p className="ft-motto">A little European charm.<br />A lot of soul.</p>
