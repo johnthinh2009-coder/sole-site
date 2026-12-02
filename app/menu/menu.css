@@ -102,7 +102,6 @@
 .menu-cover-corners i:nth-child(4) { bottom: 0; left: 0; rotate: 270deg; }
 .menu-cover-mark { display: block; width: clamp(84px, 13vw, 118px); color: var(--burgundy); }
 .menu-cover-mark .mark { width: 100%; }
-.menu-cover-brand { font-size: 0.71rem; letter-spacing: 0.12em; text-transform: uppercase; margin-top: -0.2rem; }
 .menu-cover-title { font: 600 clamp(3.2rem, 7vw, 4.5rem)/0.95 var(--font-display); color: var(--burgundy); margin-top: 0.62em; }
 .menu-cover-place { font-size: 0.78rem; margin-top: 0.8rem; }
 .menu-spread {
@@ -412,10 +411,7 @@
 .menu-cover-face::before,.menu-cover-face::after { display:none; }
 .menu-ornament { position:absolute; inset:5.7% 6.2%; width:87.6%; height:88.6%; color:#8d634c; pointer-events:none; }
 .menu-cover-face .menu-cover-mark { color:#79513d; width:clamp(106px,14vw,163px); }
-.menu-cover-brand,.menu-cover-place { font-family:var(--font-display); text-transform:uppercase; letter-spacing:.14em; }
-.menu-cover-brand { display:flex; align-items:center; gap:6px; margin-top:-.65rem; font-size:.76rem; }
-.menu-cover-brand::before,.menu-cover-brand::after { content:""; width:17px; border-top:1px solid #9d755f; }
-.menu-cover-place { font-size:.58rem; margin-top:0; }
+.menu-cover-place { font: 600 .72rem/1.4 var(--font-display); letter-spacing: .12em; text-transform: uppercase; margin-top: .65rem; }
 .menu-cover-action { inset:auto 0 10%; text-decoration:underline; text-underline-offset:5px; }
 .menu-spread { border:1px solid #987c5e; border-radius:4px; box-shadow:2px 3px 0 #c0a783,4px 5px 0 #efdfbf,6px 7px 0 #b59b76,8px 9px 0 #eddbba,11px 11px 0 #83644b,16px 23px 23px #553a2b73,30px 45px 52px #5338272d; }
 .menu-leaf,.menu-turn-face { padding:clamp(1.55rem,3.9vw,3.4rem); min-height:clamp(460px,39vw,560px); }
@@ -445,3 +441,29 @@
 
 .menu-leaf .menu-ornament, .menu-turn-face > .menu-ornament { opacity:.62; inset:3% 3.35%; width:93.3%; height:94%; }
 .menu-leaf .menu-cover-mark { width:53px; }
+
+/* The open spread sets the frame for both book states. */
+.menu-stage { --spread-block: clamp(600px, 46vw, 680px); block-size: calc(var(--spread-block) + 1.2rem); align-items: start; }
+.menu-spread { block-size: 100%; min-block-size: 0; }
+.menu-spread .menu-leaf { min-block-size: 0; overflow: auto; }
+.menu-pagination[data-closed] { visibility: hidden; }
+.menu-leaf-heading h2 { line-height: 1.12; }
+.menu-line h3 { line-height: 1.16; }
+.menu-item-name { overflow-wrap: anywhere; }
+.menu-cover-face .menu-cover-mark { width: min(70%, 185px); }
+
+@media (max-width: 759px) {
+  .menu-stage { --spread-block: clamp(570px, 172vw, 660px); }
+  .menu-stage .menu-turn:is([data-direction="open"], [data-direction="close"]) {
+    inset-block-end: auto;
+    aspect-ratio: .775;
+    animation-name: menu-phone-cover;
+  }
+}
+@keyframes menu-phone-cover {
+  from { transform: rotate(-1.25deg) rotateY(0); opacity: 1; }
+  75%, to { transform: rotate(0) rotateY(-88deg); opacity: 0; }
+}
+@media (max-width: 759px) and (prefers-reduced-motion: no-preference) {
+  .menu-stage[data-transition="open"] .menu-spread { animation: menu-uncover 360ms ease-out both; }
+}

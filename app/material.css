@@ -43,8 +43,9 @@
   .photo-space-sign .mark { width:65px; }
 }
 
+.ft-logo .mark-wordmark { background-color: #dfbf8d; }
 .ft-art {
-  --storefront-cream: #feeddb;
+  --storefront-cream: #fdeddd;
   aspect-ratio: auto;
   border: 0;
   background: var(--storefront-cream);

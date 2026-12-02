@@ -20,7 +20,7 @@ export function FooterArtwork() {
       <div className="ft-art-canvas ft-art-light">
         {/* Render the approved source at its native ratio, without a crop. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/venue/sole-storefront-st-clair.png" width={2001} height={786} alt="Illustration of ŚOLE Coffee House &amp; Bar in St Clair Village" loading="lazy" decoding="async" />
+        <img src="/venue/sole-storefront-st-clair-v2.png" width={1672} height={941} alt="Illustration of ŚOLE Coffee House &amp; Bar in St Clair Village" loading="lazy" decoding="async" />
       </div>
     </div>
   );

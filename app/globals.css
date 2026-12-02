@@ -580,8 +580,8 @@ hr {
   mask: var(--mark) center / contain no-repeat;
 }
 .mark-wordmark {
-  background-color: #97784c;
-  --mark: url("/brand/sole-official.png");
+  background-color: #5b1220;
+  --mark: url("/brand/sole-maroon.png");
   aspect-ratio: 771 / 350;
 }
 

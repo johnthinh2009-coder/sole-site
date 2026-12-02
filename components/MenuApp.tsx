@@ -103,7 +103,6 @@ function LeafContent({ leaf, onOpen }: { leaf: Leaf; onOpen?: (id: string) => vo
         <div className="menu-journey">
           {business.story.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
           <p>{business.story.closing}</p>
-          <span className="menu-cover-mark" aria-hidden="true"><span className="mark mark-wordmark" /></span>
         </div>
       ) : (
         <div className="menu-lines">
@@ -124,7 +123,6 @@ function CoverFace() {
     <span className="menu-cover-face">
       <PrintFrame />
       <span className="menu-cover-mark"><span className="mark mark-wordmark" /></span>
-      <span className="menu-cover-brand">Coffee House &amp; Bar</span>
       <span className="menu-cover-place">Est. 2026</span>
     </span>
   );
@@ -368,16 +366,14 @@ export function MenuApp({ groups }: { groups: MenuGroup[] }) {
               </div>
             )}
           </div>
-          {isOpen && (
-            <nav className="menu-pagination" aria-label="Menu pages">
+          <nav className="menu-pagination" aria-label="Menu pages" inert={!isOpen} data-closed={!isOpen || undefined}>
               <button type="button" aria-label="Previous page" onClick={() => flip(-1)} disabled={start === 0} data-testid="menu-prev"><span aria-hidden="true">←</span> <span>Previous</span></button>
               <span className="menu-page-position" aria-live="polite" aria-atomic="true">
                 {pageLabel}<span className="sr-only">. {visible.map((leaf) => leaf.label).join(", ")}</span>
               </span>
               <button type="button" aria-label="Next page" onClick={() => flip(1)} disabled={start + step >= leaves.length} data-testid="menu-next"><span>Next</span> <span aria-hidden="true">→</span></button>
               <button type="button" className="menu-close menu-link" onClick={closeBook} data-testid="menu-close">Close menu</button>
-            </nav>
-          )}
+          </nav>
         </div>
       )}
       {selectedItem && <ItemSheet key={selectedItem.id} item={selectedItem} onClose={() => {
