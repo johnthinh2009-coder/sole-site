@@ -1,0 +1,48 @@
+.frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 1px solid #b79a70;
+  border-radius: 12px;
+  background: linear-gradient(#faf3e8bb, #faf3e8bb), var(--paper-fibre), #faf3e8;
+}
+
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: clamp(4px, 1vw, 9px);
+  border: 1px solid #b79a70;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.content {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(5px, 1.3vw, 14px);
+  padding-inline: 12%;
+  text-align: center;
+}
+
+.logo {
+  inline-size: clamp(30px, 10vw, 148px);
+  max-inline-size: 100%;
+  aspect-ratio: 771 / 350;
+  background: url("/brand/sole-official.png") center / contain no-repeat;
+}
+
+.label {
+  color: #6f5437;
+  font: 500 clamp(.5rem, 1vw, .75rem)/1.2 var(--font-sans);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.frame[data-compact] { display: inline-block; border-radius: 999px; }
+.frame[data-compact]::before { inset: 2px; }
+.frame[data-compact] .content { gap: 1px; padding-inline: 3px; }
+.frame[data-compact] .logo { inline-size: clamp(15px, 2.6vw, 39px); }
+.frame[data-compact] .label { font-size: clamp(.275rem, .53vw, .625rem); letter-spacing: .035em; }

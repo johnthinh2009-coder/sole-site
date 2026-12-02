@@ -13,7 +13,13 @@ const STORY = "journey";
 
 type Section = { id: string; label: string; items: MenuItem[]; note?: string };
 type Leaf = { id: string; label: string; items: MenuItem[]; note?: string; part: number; parts: number };
-type Turn = { id: number; direction: "next" | "previous" | "open" | "close"; front?: Leaf; back?: Leaf };
+type Turn = {
+  id: number;
+  direction: "next" | "previous" | "open" | "close";
+  front?: Leaf;
+  back?: Leaf;
+  closingPages?: Leaf[];
+};
 
 function subscribeWidth(callback: () => void) {
   const list = window.matchMedia(desktop);
@@ -124,6 +130,7 @@ function CoverFace() {
       <PrintFrame />
       <span className="menu-cover-mark"><span className="mark mark-wordmark" /></span>
       <span className="menu-cover-place">Est. 2026</span>
+      <span className="menu-cover-action">Open the menu <span aria-hidden="true">↗</span></span>
     </span>
   );
 }
@@ -159,21 +166,12 @@ export function MenuApp({ groups }: { groups: MenuGroup[] }) {
   const gesture = useRef<{ id: number; x: number; y: number } | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const coverRef = useRef<HTMLButtonElement>(null);
-  const turnRef = useRef<HTMLDivElement>(null);
   const explorerRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => { store.sync(); }, [store]);
   useLayoutEffect(() => {
     explorerRef.current?.closest("main")?.removeAttribute("data-menu-pending");
   }, [view]);
-
-  useLayoutEffect(() => {
-    const overlay = turnRef.current;
-    if (!overlay || !wide || (turn?.direction !== "open" && turn?.direction !== "close")) return;
-    const coverWidth = 334;
-    overlay.style.setProperty("--cover-scale-x", String(coverWidth / overlay.offsetWidth));
-    overlay.style.setProperty("--cover-scale-y", String(coverWidth / .775 / overlay.offsetHeight));
-  }, [turn, wide]);
 
   const query = view.q.trim();
   const selectedItem = allItems.find((item) => item.id === view.item);
@@ -198,7 +196,7 @@ export function MenuApp({ groups }: { groups: MenuGroup[] }) {
   const visible = leaves.slice(start, start + step);
   const results = useMemo(() => query ? sortItems(allItems.filter((item) => matches(item, query)), view.sort) : [], [allItems, query, view.sort]);
 
-  function animate(direction: Turn["direction"], front?: Leaf, back?: Leaf) {
+  function animate({ direction, ...pages }: Omit<Turn, "id">) {
     const now = performance.now();
     const paging = direction === "next" || direction === "previous";
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || (paging && now < turnUntil.current)) {
@@ -206,12 +204,12 @@ export function MenuApp({ groups }: { groups: MenuGroup[] }) {
       return;
     }
     turnUntil.current = now + (wide ? 570 : 360);
-    setTurn({ id: ++sequence.current, direction, front, back });
+    setTurn({ id: ++sequence.current, direction, ...pages });
   }
 
   function openBook() {
     setOpened(true);
-    animate("open", undefined, leaves[0]);
+    animate({ direction: "open", back: leaves[0] });
     requestAnimationFrame(() => stageRef.current?.focus({ preventScroll: true }));
   }
 
@@ -219,14 +217,18 @@ export function MenuApp({ groups }: { groups: MenuGroup[] }) {
     setOpened(false);
     setPosition(null);
     store.set({ q: "", cat: "", item: "" });
-    animate("close", undefined, visible[0]);
+    animate({ direction: "close", back: visible[0], closingPages: visible });
     requestAnimationFrame(() => coverRef.current?.focus({ preventScroll: true }));
   }
 
   function flip(direction: -1 | 1) {
     const next = start + direction * step;
     if (next < 0 || next >= leaves.length) return;
-    animate(direction > 0 ? "next" : "previous", direction > 0 ? visible.at(-1) : visible[0], leaves[next + (direction < 0 && wide ? 1 : 0)]);
+    animate({
+      direction: direction > 0 ? "next" : "previous",
+      front: direction > 0 ? visible.at(-1) : visible[0],
+      back: leaves[next + (direction < 0 && wide ? 1 : 0)],
+    });
     setPosition({ category, index: next });
     const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.testid : undefined;
     if ((next === 0 && focused === "menu-prev") || (next + step >= leaves.length && focused === "menu-next")) {
@@ -337,24 +339,24 @@ export function MenuApp({ groups }: { groups: MenuGroup[] }) {
             onPointerUp={finishSwipe}
             onPointerCancel={(event) => resetSwipe(event.currentTarget)}
           >
-            {isOpen ? (
-              <div className="menu-spread" data-testid="menu-spread">
-                {visible.map((leaf) => (
+            {(isOpen || turn?.closingPages) && (
+              <div className="menu-spread" data-testid="menu-spread" inert={!isOpen}>
+                {(turn?.closingPages ?? visible).map((leaf) => (
                   <section key={`${leaf.id}-${leaf.part}`} className="menu-leaf" aria-label={leaf.label}>
                     <LeafContent leaf={leaf} onOpen={openItem} />
                   </section>
                 ))}
-                {wide && visible.length === 1 && <div className="menu-leaf menu-blank" aria-hidden="true" />}
+                {wide && (turn?.closingPages ?? visible).length === 1 && <div className="menu-leaf menu-blank" aria-hidden="true" />}
               </div>
-            ) : (
+            )}
+            {!isOpen && (
               <button type="button" className="menu-cover" ref={coverRef} onClick={openBook} data-testid="menu-cover" aria-label="Open the menu">
                 <CoverFace />
-                <span className="menu-cover-action">Open the menu <span aria-hidden="true">↗</span></span>
               </button>
             )}
 
             {turn && (
-              <div key={turn.id} ref={turnRef} className="menu-turn" data-direction={turn.direction} onAnimationEnd={(event) => {
+              <div key={turn.id} className="menu-turn" data-direction={turn.direction} onAnimationEnd={(event) => {
                 if (event.currentTarget === event.target) setTurn((current) => current?.id === turn.id ? null : current);
               }} aria-hidden="true" inert>
                 <div className="menu-turn-face menu-turn-front">

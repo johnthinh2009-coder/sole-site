@@ -181,18 +181,10 @@
   }
 }
 
-/* Neutral frames reserve the original photo proportions for the client photography. */
-.ab-photo-placeholder {
-  background: #e9e2d8;
-  border: 1px solid #d6cabc;
-  border-radius: 12px;
-}
 .ab-photo-pill {
-  display: inline-block;
   vertical-align: .08em;
   width: 1.28em;
   height: .59em;
-  border-radius: 999px;
 }
 .ab-detail-photo { aspect-ratio: 4 / 5; }
 .ab-title .tone-sand { color: var(--gold-deep); }

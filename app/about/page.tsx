@@ -2,6 +2,7 @@ import "./about.css";
 import type { Metadata } from "next";
 import { business, moments, site } from "@/lib/content";
 import { Button } from "@/components/Button";
+import { ImagePlaceholder } from "@/components/ImagePlaceholder";
 
 export const metadata: Metadata = {
   title: "About",
@@ -25,7 +26,7 @@ export default function AboutPage() {
           <p className="label">{business.story.headline}</p>
           <h1 className="cond cond-xl ab-title">
             <span className="ab-line">
-              {lineA} <span className="ab-photo-placeholder ab-photo-pill" aria-hidden="true" />
+              {lineA} <ImagePlaceholder className="ab-photo-pill" compact />
             </span>{" "}
             <span className="ab-line tone-sand">{lineB}</span>
           </h1>
@@ -35,8 +36,8 @@ export default function AboutPage() {
 
       {/* the mosaic: one large, one tall, offset */}
       <section className="ab-mosaic container" aria-label="The café" data-testid="about-mosaic">
-        <div className="ab-mosaic-big ab-photo-placeholder" aria-hidden="true" />
-        <div className="ab-mosaic-tall ab-photo-placeholder" aria-hidden="true" />
+        <ImagePlaceholder className="ab-mosaic-big" />
+        <ImagePlaceholder className="ab-mosaic-tall" />
       </section>
 
       <article className="ab-story container" aria-label="Our story" data-testid="about-story">
@@ -70,7 +71,7 @@ export default function AboutPage() {
       <section className="ab-details container" aria-label="Details from the café" data-testid="about-grid">
         {site.about.captions.slice(1, 4).map((caption) => (
           <figure key={caption} className="ab-detail">
-            <div className="ab-photo-placeholder ab-detail-photo" aria-hidden="true" />
+            <ImagePlaceholder className="ab-detail-photo" />
             <figcaption className="label">{caption}</figcaption>
           </figure>
         ))}
