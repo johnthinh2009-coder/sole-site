@@ -2,7 +2,6 @@ import type { CSSProperties, ReactNode } from "react";
 import { type ImageAsset, clipImages, image, site } from "@/lib/content";
 import { tearLeft, tearRight } from "@/lib/tear";
 import { TearLip } from "@/components/graphic/TearLip";
-import { RoundMark } from "@/components/graphic/RoundMark";
 import { ClipMotion } from "@/components/home/ClipMotion";
 import { HeroStatus } from "@/components/home/HeroStatus";
 import { HeroWords } from "@/components/home/HeroWords";
@@ -158,10 +157,6 @@ export function Clip() {
                 <HeroWords text={second} from={first.split(" ").length} soul="soul" />
               </span>
             </h1>
-            {/* the round seal, pressed on the paper over the end of "charm" */}
-            <span className="clip-seal" aria-hidden="true">
-              <RoundMark className="clip-mark" />
-            </span>
           </div>
           <div className="clip-actions">
             <Button href="/menu/" className="clip-shop" data-testid="shop-now">

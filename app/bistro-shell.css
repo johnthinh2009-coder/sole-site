@@ -29,7 +29,7 @@
   column-gap: clamp(0.6rem, 2.4vw, 2.7rem);
 }
 .nav-logo { display: inline-flex; width: fit-content; align-items: center; gap: 0.4rem; min-height: 44px; }
-.nav-logo .mark, .sheet-top .mark { width: 91px; }
+.nav-wordmark { display: block; width: 91px; aspect-ratio: 771 / 350; background: url("/brand/sole-official.png") center / contain no-repeat; }
 .nav-links, .nav-end { display: flex; align-items: center; }
 .nav-links { gap: clamp(0.85rem, 2.4vw, 2.1rem); }
 .nav-end { justify-self: end; gap: clamp(0.4rem, 1.05vw, 1rem); }
